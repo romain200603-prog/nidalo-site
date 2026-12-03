@@ -51,7 +51,7 @@
   /* « Toutes les conversations » : petites capitales grises. */
   .dm-side .dm-list-title { margin: 0; padding: 6px 12px 8px; color: var(--app-text-dark); font-size: 13px; font-weight: 700; line-height: 19px; letter-spacing: 0.06em; text-transform: uppercase; }
   /* Lignes sans carte ni trait : 12 px de marge, rayon 16 ; la conversation ouverte sur fond bleu clair. */
-  .dm-side .dm-list { gap: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .dm-side .dm-list { gap: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
   .dm-side .dm-list > li + li::before { content: none; }
   .dm .dm-side .dm-list > li > .dm-row { align-items: flex-start; gap: 12px; padding: 12px; border-radius: 16px; }
   .dm-side .dm-row:hover { background: var(--m-hover); }
