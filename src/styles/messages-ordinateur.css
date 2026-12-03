@@ -36,14 +36,14 @@
   .dm-side .dm-compose { width: 44px; height: 44px; }
   .dm-side .dm-compose .icon { width: 20px; height: 20px; }
   /* Recherche : 46 de haut, fond de page, rayon 14 ; elle ouvre l'écran de recherche, comme sur téléphone. */
-  .dm-side .dm-search-open { gap: 10px; height: 46px; margin-top: 16px; padding: 0 14px; border-color: var(--d-field-border); border-radius: 14px; background: var(--app-page); }
+  .dm-side .dm-search-open { gap: 10px; height: 46px; margin-top: 16px; padding: 0 14px; border-color: var(--d-field-border); border-radius: 14px; background: var(--app-inset); }
   .dm-side .dm-search-open > .icon { width: 18px; height: 18px; color: var(--app-text-dark); }
   .dm-side .dm-search-open > span { color: var(--app-text-dark); }
-  .dm-side .dm-search-open:hover { border-color: #DAD7D1; }
+  .dm-side .dm-search-open:hover { border-color: #D6DAE0; }
   /* Filtres : capsules de 34 sur deux lignes au besoin, le nombre après le titre. */
   .dm-side .dm-tabs { flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; overflow: visible; }
   .dm-side .dm-tab { gap: 5px; height: 34px; padding: 0 14px; border-color: var(--d-field-border); font-weight: 500; }
-  .dm-side .dm-tab:hover { border-color: #DAD7D1; }
+  .dm-side .dm-tab:hover { border-color: #D6DAE0; }
   .dm-side .dm-tab[aria-pressed="true"] { border-color: var(--app-brand); font-weight: 600; }
   .dm-side .dm-tab-count { color: var(--app-text-dark); }
   .dm-side .dm-tab[aria-pressed="true"] .dm-tab-count { color: rgba(255, 255, 255, 0.85); }
@@ -103,7 +103,7 @@
   /* Carte de l'annonce : filet, fond de page, photo de 64 × 48 ; à droite le prix et « Voir l'annonce › ». */
   .dm-main .dm-banner-wrap { padding: 14px 24px 0; }
   .dm-main .dm-banner { gap: 14px; padding: 10px 14px 10px 10px; border: 1px solid var(--app-border); border-radius: 16px; background: var(--app-page); box-shadow: none; }
-  .dm-main a.dm-banner:hover { border-color: #DAD7D1; }
+  .dm-main a.dm-banner:hover { border-color: #D6DAE0; }
   .dm-main .dm-banner-photo { width: 64px; height: 48px; border-radius: 10px; }
   .dm-main .dm-banner-text { gap: 0; }
   .dm-main .dm-banner-title { font-size: 15px; font-weight: 600; line-height: 22px; }
@@ -114,7 +114,7 @@
   .dm-main .dm-banner-link .icon { width: 16px; height: 16px; stroke-width: 2.2; }
 
   /* ——— Fil : 28 / 24 px (le fondu de 28 px en haut du fil reste celui du téléphone : le premier jour n'y est pas
-     pâli) ; reçus beiges, envoyés bleus (rayon 18, coin de 6), 62 % au plus, l'heure (et les coches) sous le texte,
+     pâli) ; reçus gris clair, envoyés bleus (rayon 18, coin de 6), 62 % au plus, l'heure (et les coches) sous le texte,
      dans la bulle ; le jour dans une capsule ——— */
   .dm-main .dm-thread-inner { padding: 28px 24px 8px; }
   .dm-main .dm-day-pill { top: 8px; }
@@ -162,7 +162,7 @@
   .dm-main .dm-composer { align-items: flex-end; gap: 10px; padding: 6px 6px 6px 8px; border: 1px solid var(--d-field-border); border-radius: 18px; background: #FFFFFF; }
   .dm-main .dm-composer:has(textarea:focus) { border-color: var(--app-brand); box-shadow: 0 0 0 3px rgba(60, 92, 176, 0.14); }
   .dm-main .dm-plus { width: 44px; height: 44px; margin: 0; border-radius: 12px; background: var(--app-segment); color: var(--app-navy); }
-  .dm-main .dm-plus:hover { background: #E9E6E0; }
+  .dm-main .dm-plus:hover { background: #E5E8EC; }
   .dm-main .dm-plus .icon { width: 20px; height: 20px; stroke-width: 2; }
   .dm-main .dm-field, .dm-main .dm-field:focus-within { min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
   .dm-main .dm-field textarea { height: 44px; max-height: 110px; padding: 11px 0; font-size: 15px; line-height: 22px; }

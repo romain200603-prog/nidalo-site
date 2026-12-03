@@ -626,7 +626,7 @@ async function checkChrome(page, name, { signedIn, current = null, footer = 'sli
   expectSame(name, 'élément de la page', info.current, current ? [current] : []);
   if (!signedIn && info.badges) problems.push(`${name} : sans compte, ${info.badges} pastille(s)`);
   if (!info.font.startsWith('"Nidalo Inter"') || !info.interLoaded) problems.push(`${name} : police ${info.font} (Inter chargée : ${info.interLoaded})`);
-  if (info.bodyBackground !== 'rgb(250, 249, 246)') problems.push(`${name} : fond ${info.bodyBackground} au lieu de #FAF9F6`);
+  if (info.bodyBackground !== 'rgb(255, 255, 255)') problems.push(`${name} : fond ${info.bodyBackground} au lieu de #FFFFFF`);
   if (info.bodyPadding !== '0px') problems.push(`${name} : ${info.bodyPadding} gardés sous la page pour la barre d'onglets`);
   if (info.overflowX > 0) problems.push(`${name} : la page déborde en largeur de ${info.overflowX} px`);
   if (footer === null) {
@@ -3390,7 +3390,7 @@ try {
     // messages reçus d'une conversation à deux.
     expectSame(M, 'conversation ouverte', opened, {
       row: 'Agence Démo Lyon', list: true, tabbar: false, bodyPadding: '0px', pane: [card[0] + 1 + sideWidth, card[1] - 2 - sideWidth, 73 + 24 + 1, -(24 + 1)], unread: null,
-      sent: ['rgb(60, 92, 176)', 'rgb(255, 255, 255)', '18px 18px 6px'], received: ['rgb(242, 240, 236)', 'rgb(36, 45, 56)', '18px 18px 18px 6px'],
+      sent: ['rgb(60, 92, 176)', 'rgb(255, 255, 255)', '18px 18px 6px'], received: ['rgb(241, 243, 245)', 'rgb(36, 45, 56)', '18px 18px 18px 6px'],
       receivedLeft: [24], sentRight: [24], gaps: ['12px', '4px'], avatars: opened.avatars.map(() => 0), fresh: 0,
     });
     // En-tête de l'app : le nom et le bien ; à droite Appeler et « … » (pas de « Proposer une visite » : la visite passe
@@ -7186,9 +7186,9 @@ try {
       };
     });
     page = await open(context, '/aide/', `${T} aide`);
-    // Sur toutes les largeurs (plus de barre blanche en haut sur ordinateur) : le fond de page de l'app.
+    // Sur toutes les largeurs (plus de barre blanche en haut sur ordinateur) : le fond de page du site, blanc (version A).
     expectSame(T, 'couleur de la barre du navigateur', await page.$$eval('meta[name="theme-color"]', (metas) => metas.map((meta) => [meta.getAttribute('content'), meta.getAttribute('media')])),
-      [['#FAF9F6', null]]);
+      [['#FFFFFF', null]]);
     await page.close();
     const unknownListing = '6b0f6c1e-1d1a-4c55-9a51-0c3d7c2f1aff';
     for (const [path, title, back, file] of [['/aide/', 'Aide', '/', 'aide'], ['/conditions/', 'Conditions d’utilisation', '/', 'conditions'],
@@ -7199,7 +7199,7 @@ try {
       const name = file === '404' ? `404 ${T}` : `${T} ${file}`;
       page = await open(context, path, name);
       await page.waitForSelector('.phone-page-head .app-page-header', { timeout: 8000 }).catch(() => problems.push(`${name} : ni retour ni titre`));
-      expectSame(name, 'haut de la page', await topOf(page), { band: true, background: 'rgb(250, 249, 246)', header: [6, back, 'Retour', title, 'P', 'true'], h1: [[title, true]] });
+      expectSame(name, 'haut de la page', await topOf(page), { band: true, background: 'rgb(255, 255, 255)', header: [6, back, 'Retour', title, 'P', 'true'], h1: [[title, true]] });
       await phoneFits(page, name);
       await page.screenshot({ path: join(out, `haut-telephone-${file}.png`) });
       await page.close();
@@ -7210,7 +7210,7 @@ try {
     await page.waitForSelector('.ppub-head h1', { timeout: 8000 }).catch(() => problems.push(`${T} publier : en-tête de l'assistant absent`));
     expectSame(`${T} publier`, 'haut de la page', [await topOf(page), await page.evaluate(() => [Math.round(document.querySelector('.ppub-head').getBoundingClientRect().top),
       document.querySelector('.ppub-back')?.getAttribute('aria-label') ?? null, [...document.querySelectorAll('.tabbar')].every((bar) => getComputedStyle(bar).display === 'none')])],
-    [{ band: true, background: 'rgb(250, 249, 246)', header: null, h1: [['Publier une annonce', false]] }, [0, 'Fermer la publication', true]]);
+    [{ band: true, background: 'rgb(255, 255, 255)', header: null, h1: [['Publier une annonce', false]] }, [0, 'Fermer la publication', true]]);
     await phoneFits(page, `${T} publier`);
     await page.screenshot({ path: join(out, 'haut-telephone-publier.png') });
     await page.close();
@@ -7222,7 +7222,7 @@ try {
       [...document.querySelectorAll('.topbar')].every((bar) => getComputedStyle(bar).display === 'none'), getComputedStyle(document.body).backgroundColor,
       document.querySelector('.cmpm h1').textContent, Math.round(document.querySelector('.cmpm h1').getBoundingClientRect().top) <= 24,
       document.querySelector('.cmpm-close')?.textContent.trim(), document.querySelectorAll('.phone-page-head').length, getComputedStyle(document.querySelector('.tabbar')).display]),
-    [true, 'rgb(250, 249, 246)', 'Comparer', true, 'Fermer', 0, 'none']);
+    [true, 'rgb(255, 255, 255)', 'Comparer', true, 'Fermer', 0, 'none']);
     await phoneFits(page, `${T} comparer`);
     await page.screenshot({ path: join(out, 'haut-telephone-comparer.png') });
     await Promise.all([page.waitForURL(`${base}/recherche/`, { timeout: 8000 }).catch(() => problems.push(`${T} : « Fermer » de Comparer ouvert seul mène à ${page.url()}`)),
@@ -7237,7 +7237,7 @@ try {
       await page.waitForSelector(selector, { timeout: 8000 }).catch(() => problems.push(`${T} ${file} : grand titre absent`));
       const facts = await page.evaluate((sel) => [[...document.querySelectorAll('.topbar')].every((bar) => getComputedStyle(bar).display === 'none'),
         getComputedStyle(document.body).backgroundColor, Math.round(document.querySelector(sel).getBoundingClientRect().top) <= 16, document.querySelectorAll('.phone-page-head').length], selector);
-      expectSame(`${T} ${file}`, '[sans en-tête bleu, fond, grand titre en haut, sans retour]', facts, [true, 'rgb(250, 249, 246)', true, 0]);
+      expectSame(`${T} ${file}`, '[sans en-tête bleu, fond, grand titre en haut, sans retour]', facts, [true, 'rgb(255, 255, 255)', true, 0]);
       await page.screenshot({ path: join(out, `haut-telephone-${file}.png`) });
       await page.close();
     }

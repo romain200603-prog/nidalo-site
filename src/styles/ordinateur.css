@@ -19,15 +19,16 @@
   /* ——— Valeurs communes de la maquette ——— */
   :root {
     --d-font: 'Nidalo Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --d-bg: #FAF9F6;
+    --d-bg: #FFFFFF;
+    --d-inset: #F6F7F9;
     --d-text: #242D38;
     --d-grey: #75808B;
     --d-help: #9AA2AA;
     --d-icon: #5B6571;
     --d-chevron: #A7AEB5;
-    --d-card-border: #ECEAE6;
-    --d-separator: #F2F0EC;
-    --d-field-border: #E3E0DA;
+    --d-card-border: #E6E9EE;
+    --d-separator: #F1F3F5;
+    --d-field-border: #DFE2E7;
     --d-blue: #3C5CB0;
     --d-blue-hover: #2F4A92;
     --d-blue-light: #EEF2FA;
@@ -43,7 +44,7 @@
     --d-band: #1F5BC6;
     --d-band-text: rgba(255, 255, 255, 0.88);
     --d-band-line: rgba(255, 255, 255, 0.24);
-    --d-hover: #F4F2EE;
+    --d-hover: #F2F4F7;
     --d-content: 1200px;
     --d-margin: 48px;
     --d-card-radius: 18px;

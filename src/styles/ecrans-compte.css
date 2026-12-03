@@ -7,15 +7,16 @@
    fenêtre « Bien concerné » (.dsc-picker), Mon agenda, Mes recherches et Mes annonces (leur menu « … ») les reçoivent
    aussi. */
 :is(.dsc, .dsc-picker, .notifications-screen, .app-agenda, .saved-searches-screen, .my-listings-screen) {
-  --d-bg: #FAF9F6;
+  --d-bg: #FFFFFF;
+  --d-inset: #F6F7F9;
   --d-text: #242D38;
   --d-grey: #75808B;
   --d-help: #9AA2AA;
   --d-icon: #5B6571;
   --d-chevron: #A7AEB5;
-  --d-card-border: #ECEAE6;
-  --d-separator: #F2F0EC;
-  --d-field-border: #E3E0DA;
+  --d-card-border: #E6E9EE;
+  --d-separator: #F1F3F5;
+  --d-field-border: #DFE2E7;
   --d-blue: #3C5CB0;
   --d-blue-hover: #2F4A92;
   --d-blue-light: #EEF2FA;
@@ -24,7 +25,7 @@
   --d-green-pill: #E9F0E8;
   --d-green-text: #3F6650;
   --d-red: #C0392B;
-  --d-hover: #F4F2EE;
+  --d-hover: #F2F4F7;
   --d-card-radius: 18px;
   --d-card-hover-shadow: 0 10px 28px rgba(36, 45, 56, 0.08);
   --d-button-height: 44px;
@@ -102,14 +103,14 @@
 .dsc-empty h2 { margin-top: 4px; color: var(--d-text); font-size: 17px; font-weight: 700; line-height: 22px; }
 .dsc-empty p { max-width: 400px; color: var(--d-grey); font-size: 14px; line-height: 20px; }
 .dsc-empty .dsc-button { margin-top: 10px; }
-.dsc-thumb { flex: none; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 10px; background: #F2F0EC; color: var(--d-help); }
+.dsc-thumb { flex: none; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 10px; background: #F1F3F5; color: var(--d-help); }
 .dsc-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .dsc-thumb > .icon { width: 22px; height: 22px; }
 
 /* Menu « … » et menus à libellé */
 .dsc-menu { position: relative; flex: none; }
-.dsc-menu-button { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 0; border-radius: 50%; background: #F2F0EC; color: var(--d-blue); cursor: pointer; }
-.dsc-menu-button:hover { background: #E9E6E0; }
+.dsc-menu-button { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 0; border-radius: 50%; background: #F1F3F5; color: var(--d-blue); cursor: pointer; }
+.dsc-menu-button:hover { background: #E5E8EC; }
 .dsc-menu-button .icon { width: 20px; height: 20px; }
 .dsc-menu-list { position: absolute; z-index: 30; right: 0; top: calc(100% + 6px); display: flex; flex-direction: column; min-width: 240px; padding: 6px; border: 1px solid var(--d-card-border); border-radius: 14px; background: #FFFFFF; box-shadow: 0 12px 30px rgba(36, 45, 56, 0.14); }
 .dsc-small-row .dsc-menu-list { right: auto; left: 0; }
@@ -123,7 +124,7 @@
 .dsc-tab { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--d-text); font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; }
 .dsc-tab:hover { background: var(--d-hover); }
 .dsc-tab[aria-selected="true"] { background: var(--d-blue); color: #FFFFFF; font-weight: 700; }
-.dsc-tab-count { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #F2F0EC; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dsc-tab-count { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #F1F3F5; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .dsc-tab[aria-selected="true"] .dsc-tab-count { background: rgba(255, 255, 255, 0.22); }
 
 /* Formulaires (Nouvelle visite, Mon projet) : champs, pastilles et interrupteurs du téléphone à la taille de l'ordinateur */
@@ -224,13 +225,13 @@
 .dsc-picker-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: var(--d-text); font-size: 15px; outline: none; }
 .dsc-picker-search input::placeholder { color: var(--d-help); }
 .dsc-picker-manual, .dsc-picker-row { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; color: var(--d-text); text-align: left; cursor: pointer; }
-.dsc-picker-manual { padding: 14px; border-radius: 18px; background: #FFFFFF; }
+.dsc-picker-manual { padding: 14px; border-radius: 18px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E6E9EE; }
 .dsc-picker-manual:hover, .dsc-picker-row:hover { background: var(--d-hover); }
 .dsc-picker-manual > .icon:first-child { flex: none; width: 20px; height: 20px; color: var(--d-icon); }
 .dsc-picker-section { display: flex; flex-direction: column; gap: 8px; }
 .dsc-picker-section h3 { color: var(--d-text); font-size: 15px; font-weight: 700; }
 .dsc-picker-empty { padding: 4px 0; color: var(--d-grey); font-size: 14px; line-height: 20px; }
-.dsc-picker-list { margin: 0; padding: 0; list-style: none; overflow: hidden; border-radius: 18px; background: #FFFFFF; }
+.dsc-picker-list { margin: 0; padding: 0; list-style: none; overflow: hidden; border-radius: 18px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E6E9EE; }
 .dsc-picker-list li + li { border-top: 1px solid var(--d-separator); }
 .dsc-picker-row { padding: 9px 12px; }
 .dsc-picker-photo { width: 54px; height: 46px; border-radius: 9px; }
@@ -260,7 +261,7 @@
 .dsc-steps { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .dsc-step { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 6px; border: 0; border-radius: 12px; background: none; color: var(--d-text); text-align: left; cursor: pointer; }
 .dsc-step:hover { background: var(--d-hover); }
-.dsc-step-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 2px solid #D3D0CA; border-radius: 50%; color: #FFFFFF; }
+.dsc-step-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 2px solid #CFD3DA; border-radius: 50%; color: #FFFFFF; }
 .dsc-step-mark.is-done { border-color: var(--d-green); background: var(--d-green); }
 .dsc-step-mark .icon { width: 13px; height: 13px; stroke-width: 3; }
 .dsc-step-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -284,7 +285,7 @@
 .dsc-report-reason { color: var(--d-text); font-size: 16px; font-weight: 700; line-height: 22px; }
 .dsc-report-meta { color: var(--d-grey); font-size: 13.5px; line-height: 19px; }
 .dsc-report-details { color: var(--d-text); font-size: 14.5px; line-height: 21px; white-space: pre-line; overflow-wrap: anywhere; }
-.dsc-report-body { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; background: #F6F4F0; }
+.dsc-report-body { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; background: #F3F5F7; }
 .dsc-report-title { color: var(--d-text); font-size: 15px; font-weight: 700; line-height: 21px; overflow-wrap: anywhere; }
 .dsc-report-line { color: var(--d-grey); font-size: 13.5px; line-height: 19px; }
 .dsc-report-text { color: var(--d-text); font-size: 14.5px; line-height: 21px; white-space: pre-line; overflow-wrap: anywhere; }
@@ -333,7 +334,7 @@
 .notification-body { color: var(--app-text-secondary); font-size: 13px; line-height: 18px; }
 .notification-photo {
   display: inline-flex; flex: none; align-items: center; justify-content: center; width: 46px; height: 46px; overflow: hidden; border-radius: 12px;
-  background: #F1F0EC; color: rgba(36, 45, 56, 0.35);
+  background: #F1F3F5; color: rgba(36, 45, 56, 0.35);
 }
 .notification-photo img { width: 100%; height: 100%; object-fit: cover; }
 .notification-photo .icon { width: 20px; height: 20px; }
@@ -344,7 +345,7 @@
 .notification-row:focus-visible { outline: 3px solid var(--app-brand); outline-offset: -3px; border-radius: 22px; }
 .notifications-read-all:focus-visible { outline: 3px solid var(--app-brand); outline-offset: 2px; border-radius: 8px; }
 @media (hover: hover) {
-  .notification-row:hover { background: #FAF9F7; }
+  .notification-row:hover { background: #F8F9FA; }
 }
 
 /* ——— Les mêmes écrans aux mesures de l'app (celles du téléphone), sur toutes les largeurs ——— */
@@ -387,10 +388,10 @@
 .project-intro, .project-intro p { color: var(--app-text-secondary); font: 500 13px/1.4 var(--app-font); }
 .project-intro p { margin: 0; }
 .dsc-project-screen.is-phone .dsc-active { height: 26px; margin-top: 4px; padding: 0 10px; background: #E9F0E8; color: #577965; font: 700 12px/1 var(--app-font); }
-.dsc-project-screen.is-phone .dsc-card { gap: 14px; padding: 16px; border-color: #ECEAE6; border-radius: 22px; box-shadow: var(--shadow); }
+.dsc-project-screen.is-phone .dsc-card { gap: 14px; padding: 16px; border-color: #E6E9EE; border-radius: 22px; box-shadow: var(--shadow); }
 .dsc-project-screen.is-phone .dsc-card-title { font: 700 16px/1.3 var(--app-font); }
 .dsc-project-screen.is-phone .dsc-kinds { gap: 10px; }
-.dsc-project-screen.is-phone .dsc-kind { gap: 8px; padding: 12px; border-color: #ECEAE6; }
+.dsc-project-screen.is-phone .dsc-kind { gap: 8px; padding: 12px; border-color: #E6E9EE; }
 .dsc-project-screen.is-phone .dsc-kind[aria-pressed="true"] { padding: 11.5px; }
 .dsc-project-screen.is-phone .dsc-kind > .icon { width: 20px; height: 20px; margin: 7px; color: #5B6571; }
 .dsc-project-screen.is-phone .dsc-kind-title { font: 800 15px/1.25 var(--app-font); }
@@ -409,7 +410,7 @@
 /* Anneau « Projet complété » (ProgressRing). */
 .dsc-project-screen.is-phone .dsp-ring { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; }
 .dsc-project-screen.is-phone .dsp-ring svg { position: absolute; inset: 0; }
-.dsc-project-screen.is-phone .dsp-ring-track { stroke: #EEEBE6; }
+.dsc-project-screen.is-phone .dsp-ring-track { stroke: #ECEEF1; }
 .dsc-project-screen.is-phone .dsp-ring-value { stroke: var(--d-blue); }
 .dsc-project-screen.is-phone .dsp-ring-label { position: relative; color: var(--d-text); font: 700 14px/1 var(--app-font); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dsc-project-screen.is-phone .dsc-summary { gap: 14px; }

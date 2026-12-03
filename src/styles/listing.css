@@ -10,13 +10,13 @@
   --spec-gray: #75808B;
   --spec-blue: #3C5CB0;
   --spec-value-blue: #3C5CB0;
-  --spec-rule: #F2F0EC;
-  --spec-card-border: #ECEAE6;
+  --spec-rule: #F1F3F5;
+  --spec-card-border: #E6E9EE;
   --spec-circle: #EEF2FA;
   --spec-banner-label: #DCE3F3;
-  --spec-light-box: #FAF9F6;
-  --spec-light-border: #ECEAE6;
-  --spec-track: #F2F0EC;
+  --spec-light-box: #F6F7F9;
+  --spec-light-border: #E6E9EE;
+  --spec-track: #F1F3F5;
 }
 @media (min-width: 600px) { .listing { --k: 1; } }
 
@@ -126,9 +126,9 @@ a.hc-offer { text-decoration: none; }
 .hc-title { margin: 0.8px 0 0; color: var(--ink); font-size: 17px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.366; }
 .hc-location { margin: 2.8px 0 0; display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 12px; font-weight: 500; letter-spacing: -0.018em; }
 .hc-location .icon { width: 13px; height: 13px; }
-.hc-facts { margin: 14.3px 0 0; padding: 13.1px 0 16.1px; border-top: 1px solid #F2F0EC; display: flex; }
+.hc-facts { margin: 14.3px 0 0; padding: 13.1px 0 16.1px; border-top: 1px solid #F1F3F5; display: flex; }
 .hc-fact { flex: 1 1 0; min-width: 0; height: 36px; display: flex; flex-direction: column-reverse; justify-content: flex-end; align-items: center; gap: 2.15px; }
-.hc-fact + .hc-fact { border-left: 1px solid #F2F0EC; }
+.hc-fact + .hc-fact { border-left: 1px solid #F1F3F5; }
 .hc-fact dd { max-width: 100%; margin: 0; color: var(--ink); font-size: 14.5px; font-weight: 700; letter-spacing: -0.007em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hc-fact dt { color: var(--text-secondary); font-size: 11px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.2; white-space: nowrap; }
 .hc-end { height: 15.5px; }
@@ -155,7 +155,7 @@ a.visit-card { color: inherit; text-decoration: none; }
    (Display P3) ; le bleu est celui de l'app (#3C5CB0, qui s'affiche #435BAA en Display P3). L'app est en mode clair :
    la barre aussi. */
 .duo-bar { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; padding: 0 20px max(10px, env(safe-area-inset-bottom) + 2px); pointer-events: none; }
-.duo-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 112px; background: linear-gradient(rgba(250, 249, 246, 0), rgba(250, 249, 246, 0.7) 50%, rgba(250, 249, 246, 0.94)); pointer-events: none; }
+.duo-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 112px; background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0.94)); pointer-events: none; }
 /* Tablette : les capsules gardent la largeur de l'ancienne barre (520 px), au centre. */
 .duo-bar .duo-row { max-width: 520px; margin: 0 auto; }
 
@@ -309,7 +309,7 @@ a.visit-card { color: inherit; text-decoration: none; }
 .spec-bar-track span { display: block; height: 100%; border-radius: 0 calc(5px * var(--k)) calc(5px * var(--k)) 0; transition: width 0.45s ease-out; }
 .spec-badge { flex: none; display: inline-flex; align-items: center; height: calc(26px * var(--k)); padding: 0 calc(10px * var(--k)); border-radius: 999px; font-size: calc(13px * var(--k)); font-weight: 700; white-space: nowrap; }
 .spec-badge-listing { background: #EEF2FA; color: var(--spec-blue); }
-.spec-badge-legal { background: #F2F0EC; color: #5B6571; }
+.spec-badge-legal { background: #F1F3F5; color: #5B6571; }
 .spec-badge-simulation { background: #EEF2FA; color: var(--spec-blue); }
 
 /* « Votre mois type » (MonthTypeBar de l'app) : barre de 14 à 16 sous le titre, segments posés à leur place (2 entre
@@ -436,7 +436,7 @@ a.visit-card { color: inherit; text-decoration: none; }
 .publisher-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .publisher-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .publisher-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ink); font-size: 16px; font-weight: 700; }
-.publisher-badge { display: inline-flex; align-items: center; padding: 2.5px 7px; border: 1px solid var(--border); border-radius: 999px; background: var(--page); color: var(--text-secondary); font-size: 11px; font-weight: 700; line-height: 1.2; }
+.publisher-badge { display: inline-flex; align-items: center; padding: 2.5px 7px; border: 1px solid var(--border); border-radius: 999px; background: var(--page-inset); color: var(--text-secondary); font-size: 11px; font-weight: 700; line-height: 1.2; }
 .publisher-badge.pro { border-color: transparent; background: var(--blue); color: #FFFFFF; }
 .publisher-line { color: var(--text-secondary); font-size: 12.5px; font-weight: 500; }
 
@@ -445,7 +445,7 @@ a.visit-card { color: inherit; text-decoration: none; }
 .listing .btn-block .icon { width: 18px; height: 18px; }
 
 .location { display: flex; flex-direction: column; gap: 8px; }
-.mini-map { position: relative; height: 180px; overflow: hidden; border-radius: 12px; background: #F2F0EC; }
+.mini-map { position: relative; height: 180px; overflow: hidden; border-radius: 12px; background: #F1F3F5; }
 .mini-map > .location-map { position: absolute; inset: 0; }
 .mini-map-open { position: absolute; inset: 0; z-index: 2; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; }
 .mini-map-open:focus-visible { outline-offset: -3px; }
@@ -463,7 +463,7 @@ a.visit-card { color: inherit; text-decoration: none; }
 .publisher-fees-link { align-self: flex-start; color: var(--text-secondary); font-size: 13px; font-weight: 500; text-decoration: underline; }
 
 /* ——— Cartes de localisation ——— */
-.location-map { position: relative; width: 100%; height: 100%; overflow: hidden; background: #F2F0EC; }
+.location-map { position: relative; width: 100%; height: 100%; overflow: hidden; background: #F1F3F5; }
 /* Plus précis que la feuille du moteur de carte (.maplibregl-map), chargée après. */
 .location-map > .location-map-canvas { position: absolute; inset: 0; }
 .location-map.map-failed { display: flex; align-items: center; justify-content: center; padding: 16px; color: var(--text-secondary); font-size: 14px; text-align: center; }
@@ -474,7 +474,7 @@ a.visit-card { color: inherit; text-decoration: none; }
 .map-attribution a { color: inherit; text-decoration: none; }
 .map-attribution a:hover { text-decoration: underline; }
 
-.listing-dialog.map-dialog { width: 100vw; height: 100dvh; max-width: 100vw; max-height: 100dvh; margin: 0; padding: 0; border: 0; background: #F2F0EC; }
+.listing-dialog.map-dialog { width: 100vw; height: 100dvh; max-width: 100vw; max-height: 100dvh; margin: 0; padding: 0; border: 0; background: #F1F3F5; }
 .listing-dialog.map-dialog::backdrop { background: rgba(36, 45, 56, 0.45); }
 .full-map { position: relative; width: 100%; height: 100%; }
 .full-map > .location-map { position: absolute; inset: 0; }
@@ -488,7 +488,7 @@ a.visit-card { color: inherit; text-decoration: none; }
 .full-map-bottom > * { pointer-events: auto; }
 .full-map-card { width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 4px 28px rgba(36, 45, 56, 0.14); }
 .full-map-listing { width: 100%; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.full-map-photo { flex: none; width: 72px; height: 60px; overflow: hidden; border-radius: 9px; background: #F2F0EC; }
+.full-map-photo { flex: none; width: 72px; height: 60px; overflow: hidden; border-radius: 9px; background: #F1F3F5; }
 .full-map-photo .photo-empty .icon { width: 22px; height: 22px; }
 .full-map-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .full-map-price { color: var(--ink); font-size: 17px; font-weight: 700; }
@@ -501,7 +501,7 @@ a.visit-card { color: inherit; text-decoration: none; }
 }
 
 /* ——— Fenêtres ——— */
-.copy-link { width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--page); color: var(--ink); font: inherit; font-size: 14px; }
+.copy-link { width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--page-inset); color: var(--ink); font: inherit; font-size: 14px; }
 
 /* ——— Feuilles de la fiche (Sheet.tsx) : « Signaler l'annonce », « Faire une offre », « Partager l'annonce » ———
    Fond de page de l'app, en-tête de 56 (titre de 17 semi-gras centré, « Annuler » bleu à gauche). Sous 1024 px, la
@@ -521,7 +521,7 @@ a.visit-card { color: inherit; text-decoration: none; }
 .sheet-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 16px; }
 .sheet-form { display: flex; flex-direction: column; gap: 16px; padding-top: 4px; }
 /* Pièces des formulaires de l'app (FormCard, FieldLabel, ChoiceChip, LimitedEditor, ErrorLine). */
-.form-card { min-width: 0; display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 16px; border: 0; border-radius: 18px; background: #FFFFFF; }
+.form-card { min-width: 0; display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 16px; border: 0; border-radius: 18px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E6E9EE; }
 .form-label { padding: 0; color: var(--app-text-secondary); font: 600 13px/1.3 var(--app-font); }
 .form-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: -6px; }
 .form-count { color: var(--app-text-muted); font: 400 11.5px/1.3 var(--app-font); font-variant-numeric: tabular-nums; }
@@ -529,7 +529,7 @@ a.visit-card { color: inherit; text-decoration: none; }
 .choice-chip input { position: absolute; opacity: 0; pointer-events: none; }
 .choice-chip.is-selected { border: 1.5px solid var(--app-brand); background: var(--app-brand-soft); color: var(--app-brand); padding: 0 11.5px; }
 .choice-chip:has(input:focus-visible) { outline: 3px solid var(--app-brand); outline-offset: 2px; }
-.form-editor { width: 100%; min-height: 100px; padding: 12px 13px; border: 0; border-radius: 12px; background: var(--app-page); color: var(--app-navy); font: 400 16px/22px var(--app-font); resize: vertical; }
+.form-editor { width: 100%; min-height: 100px; padding: 12px 13px; border: 0; border-radius: 12px; background: var(--app-inset); color: var(--app-navy); font: 400 16px/22px var(--app-font); resize: vertical; }
 .form-editor::placeholder { color: var(--app-text-muted); }
 .form-editor:focus { outline: 2px solid var(--app-brand); outline-offset: 0; }
 .sheet-note { margin: 0; color: var(--app-text-secondary); font: 400 12.5px/1.4 var(--app-font); }
@@ -598,6 +598,6 @@ a.visit-card { color: inherit; text-decoration: none; }
 /* ——— Chargement et erreurs ———
    Chargement : la place de la photo (teinte neutre de l'app) avec le retour, puis la roue de l'iPhone. Annonce
    introuvable, indisponible ou sans connexion : l'état de l'app (ContentUnavailable, OfflineState) sous l'en-tête. */
-.gallery-loading { background: #F2F0EC; }
+.gallery-loading { background: #F1F3F5; }
 .listing-loading .account-spinner { padding: 32px 0; }
 .listing-state { margin-top: 32px; }

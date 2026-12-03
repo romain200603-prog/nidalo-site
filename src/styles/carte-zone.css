@@ -122,7 +122,7 @@
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 9px;
   background: none; color: var(--app-navy); font: 500 15px/1.2 var(--app-font); text-align: left; white-space: nowrap; cursor: pointer;
 }
-.zone-menu .dsc-menu-list button:hover:not(:disabled), .zone-menu .dsc-menu-list button:focus-visible { background: #F4F3F0; outline: none; }
+.zone-menu .dsc-menu-list button:hover:not(:disabled), .zone-menu .dsc-menu-list button:focus-visible { background: #F2F4F6; outline: none; }
 .zone-menu .dsc-menu-list button.is-danger { color: var(--red); }
 .zone-menu .dsc-menu-list button:disabled { color: var(--app-text-muted); cursor: default; }
 .zone-menu .dsc-menu-list .icon { flex: none; width: 18px; height: 18px; }
@@ -140,7 +140,7 @@
    pastille dans la colonne de la carte : recherche-ordinateur.css. ——— */
 @media (min-width: 1024px) {
   .zone-banner-cancel:hover, .zone-tool:not(.is-selected):hover { opacity: 0.8; }
-  .zone-size:not([aria-disabled="true"]):hover { background: #F7F6F3; }
+  .zone-size:not([aria-disabled="true"]):hover { background: #F4F6F8; }
   .zone-restart:hover { background: #E4EAF6; }
   .zone-commit:hover { background: var(--app-brand-pressed); }
 }

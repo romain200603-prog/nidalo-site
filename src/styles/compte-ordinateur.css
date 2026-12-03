@@ -103,6 +103,6 @@
 
 /* Survol (souris) : la carte se détache d'un filet plus marqué ; « Se déconnecter » se teinte de rose. */
 @media (min-width: 1024px) and (hover: hover) {
-  .app-space-groups a.app-row:hover { border-color: #DCD9D2; background: #FFFFFF; }
+  .app-space-groups a.app-row:hover { border-color: #D8DCE2; background: #FFFFFF; }
   .app-space > .logout-button:hover { background: #FDF6F5; }
 }

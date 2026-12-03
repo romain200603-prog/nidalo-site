@@ -14,7 +14,7 @@
   body.page-listing-ready:not(:has(.listing-screen)) { padding-bottom: 0; }
   .listing-desk {
     --fd-line: var(--border);
-    --fd-tool-border: #E3E0DA;
+    --fd-tool-border: #DFE2E7;
     --fd-blue-line: #C9D3EE;
     --fd-soft: var(--app-segment);
     padding-top: 24px;
@@ -55,7 +55,7 @@
     font: 600 15px/1 var(--app-font); white-space: nowrap; cursor: pointer;
   }
   .listing-tool::after { content: none; }
-  .listing-tool:hover { background: #F4F2EE; }
+  .listing-tool:hover { background: #F2F4F7; }
   .listing-tool .icon { width: 18px; height: 18px; stroke-width: 2; }
   .listing-tool .heart-icon { width: 18px; height: 18px; }
   .listing-tool.is-active { border-color: var(--fd-blue-line); background: var(--app-brand-soft); color: var(--app-brand); }
@@ -87,7 +87,7 @@
     border: 0; border-radius: 12px; background: #FFFFFF; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16); color: var(--app-navy);
     font: 700 14px/1 var(--app-font); white-space: nowrap; cursor: pointer;
   }
-  .gallery-more:hover { background: #F4F2EE; }
+  .gallery-more:hover { background: #F2F4F7; }
   .gallery-more .icon { width: 18px; height: 18px; }
   .listing-desk-hotel .gallery-more { right: 16px; bottom: 16px; height: 42px; padding: 0 16px; }
 
@@ -245,7 +245,7 @@
   .listing-desk .listing-aside .feature-row { font-size: 14px; }
 
   /* ——— Chargement : le retour en haut, la place des photos, puis la roue ——— */
-  .listing-desk.listing-loading .gallery-loading { height: auto; aspect-ratio: 1136 / 440; border-radius: 24px; background: #F2F0EC; }
+  .listing-desk.listing-loading .gallery-loading { height: auto; aspect-ratio: 1136 / 440; border-radius: 24px; background: #F1F3F5; }
 
   /* ——— « Faire une offre » (et « Faire une contre-offre ») : fenêtre blanche de 560 px au centre (24 px des bords au
      moins), 28 de marge, coins 26, grande ombre, la fiche assombrie dessous (le voile du site). Titre de 24 très gras,
@@ -256,7 +256,7 @@
   .offer-sheet .dl-offer-screen .dl-screen-titles h1 { font: 800 24px/1.2 var(--app-font); letter-spacing: -0.02em; }
   .offer-sheet .dl-offer-screen .dl-screen-titles p { color: var(--app-text-dark); font: 400 15px/1.5 var(--app-font); }
   .offer-sheet .dl-offer-screen .dl-screen-close { width: 40px; height: 40px; margin: 0; background: var(--app-segment); cursor: pointer; }
-  .offer-sheet .dl-offer-screen .dl-screen-close:hover { background: #E8E5DF; }
+  .offer-sheet .dl-offer-screen .dl-screen-close:hover { background: #E4E7EB; }
   .offer-sheet .dl-offer-screen .dl-screen-close .icon { width: 16px; height: 16px; stroke-width: 2.4; }
   .offer-sheet .dl-offer-screen .dl-form-card { gap: 20px; }
   .offer-sheet .dl-offer-screen .dl-label { font: 700 14px/1.5 var(--app-font); }
@@ -269,7 +269,7 @@
   .offer-sheet .dl-offer-screen :is(.dl-yield-label, .dl-yield-listed) { color: var(--app-text-dark); }
   .offer-sheet .dl-offer-screen .dl-textarea { min-height: 50px; padding: 13px 16px; border-color: var(--app-field-border); background: var(--app-field); font-size: 15px; }
   .offer-sheet .dl-offer-screen .dl-chip:hover { background: #DDE7F9; }
-  .offer-sheet .dl-offer-screen .dl-option:not([aria-pressed="true"]):hover { background: #F4F2EE; }
+  .offer-sheet .dl-offer-screen .dl-option:not([aria-pressed="true"]):hover { background: #F2F4F7; }
   .offer-sheet .dl-offer-screen .dl-submit { height: 54px; margin-top: 4px; border-radius: 14px; }
   .offer-sheet .dl-offer-screen .dl-submit:not(.is-dim):hover { background: var(--app-brand-pressed); }
   .offer-sheet .dl-offer-screen .dl-form-note { margin-top: -6px; color: var(--app-text-dark); font: 400 13px/1.55 var(--app-font); }

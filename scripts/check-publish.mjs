@@ -703,7 +703,7 @@ try {
       };
     });
     expectSame(N, 'étape 1 sans choix', [await frame(), await page.locator(CONTINUE).isDisabled()], [{
-      around: 0, head: ['sticky', 0], rounds: [[36, 36], [36, 36], 'rgb(242, 240, 236)'], title: ['20px', '700', '13px'], pill: null,
+      around: 0, head: ['sticky', 0], rounds: [[36, 36], [36, 36], 'rgb(241, 243, 245)'], title: ['20px', '700', '13px'], pill: null,
       segments: [6, 4, 4, 4, 4, 4, 4], zones: [44, 44, 44, 44, 44, 44, 44], bar: ['sticky', 0, 'rgb(255, 255, 255)'],
       buttons: [[358, 52, 'svg', 'Continuer', '0.5']], overflow: 0,
     }, true]);
@@ -1671,7 +1671,7 @@ try {
       tiles: [[214, 137, '20px'], [214, 137, '20px'], [214, 137, '20px'], [214, 137, '20px']],
       gaps: [14, 0, 14],
       chosen: ['rgb(60, 92, 176) 0px 0px 0px 2px inset', 'rgba(60, 92, 176, 0.14) 0px 10px 26px 0px', '1'],
-      other: ['rgb(236, 234, 230) 0px 0px 0px 1px inset', '0'],
+      other: ['rgb(230, 233, 238) 0px 0px 0px 1px inset', '0'],
       icon: ['rgb(238, 242, 250)', 'rgb(60, 92, 176)'],
       types: [[64, '16px'], [64, '16px'], [64, '16px']],
       label: ['Type de bien', 'uppercase', '13px', 'rgb(91, 101, 113)'],

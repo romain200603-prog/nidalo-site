@@ -46,7 +46,7 @@ body:has(.app-profile-step) .tabbar { display: none; }
 .app-type-card.is-selected .app-type-check { opacity: 1; transform: none; }
 .app-type-check .icon { width: 14px; height: 14px; }
 @media (hover: hover) {
-  .app-type-card:not(.is-selected):hover { background: #FCFBF9; }
+  .app-type-card:not(.is-selected):hover { background: #FAFBFC; }
 }
 
 /* « Avec ce compte » : 24 au-dessus du petit titre, 8 sous lui. La liste quittée s'efface (0,16 s), l'autre arrive en

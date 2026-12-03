@@ -47,8 +47,9 @@ export const CONTENT_SECURITY_POLICY = [
 ].join('; ');
 
 const COMMON_HEAD = [
-  // Couleur de la barre du navigateur : celle du fond de page de l'app, sur toutes les largeurs (plus de barre en haut).
-  '<meta name="theme-color" content="#FAF9F6">',
+  // Couleur de la barre du navigateur : celle du fond de page du site, blanc (version A, 2 décembre 2026), sur toutes
+  // les largeurs (plus de barre en haut).
+  '<meta name="theme-color" content="#FFFFFF">',
   '<meta name="format-detection" content="telephone=no">',
   '<meta name="referrer" content="same-origin">',
   '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',

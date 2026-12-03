@@ -190,7 +190,7 @@
   .home-app .home-hotel-card { position: relative; display: flex; flex: 1 1 480px; flex-wrap: wrap; min-width: 0; overflow: hidden; border: 1px solid var(--hotel-line); border-radius: 22px; background: #FFFFFF; }
   .home-app .home-hotel-card:has(.stretched:focus-visible) { outline: 3px solid var(--app-brand); outline-offset: 2px; }
   .home-app .home-hotel-card .stretched:focus-visible { outline: none; }
-  .home-app .home-hotel-photo { position: relative; flex: 1 1 200px; min-height: 260px; background: #F2F0EC; }
+  .home-app .home-hotel-photo { position: relative; flex: 1 1 200px; min-height: 260px; background: #F1F3F5; }
   .home-app .home-hotel-photo > * { position: absolute; inset: 0; }
   .home-app .home-hotel-body { flex: 1 1 304px; min-width: 0; padding: 22px; }
   .home-app .home-hotel-kind { margin: 0; color: var(--hotel-text); font: 700 12px/1.5 var(--app-font); letter-spacing: 0.1em; text-transform: uppercase; }
