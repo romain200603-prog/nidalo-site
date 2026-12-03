@@ -23,7 +23,7 @@
   .app-agenda-plus:hover .app-agenda-plus-circle { background: #E2E8F6; }
 }
 
-/* Onglets : piste #F2F0EC (coins 16, 4 de marge), onglets de 38 ; le choisi sur fond blanc (coins 12, ombre légère :
+/* Onglets : piste #F1F3F5 (coins 16, 4 de marge), onglets de 38 ; le choisi sur fond blanc (coins 12, ombre légère :
    flou CSS = 2 × le rayon de l'app, comme sur l'accueil), en gras ; le nombre dans un rond de 20, bleu sur l'onglet
    choisi. Changement d'onglet en 0,25 s, comme l'app. */
 .app-agenda-tabs { display: flex; margin-top: 16px; padding: 4px; border-radius: 16px; background: var(--app-segment); }
@@ -110,7 +110,7 @@
 }
 .app-visit-report .icon { flex: none; width: 13px; height: 13px; }
 
-.app-visit-line { height: 1px; background: #F2F0EC; }
+.app-visit-line { height: 1px; background: #F1F3F5; }
 
 /* Boutons en capsule de 38 : bleu clair (Itinéraire) ou blanc bordé (Message, Voir les créneaux) ; « … » rond de 38. */
 .app-visit-actions { display: flex; align-items: center; gap: 8px; }
@@ -128,7 +128,7 @@
 .dsc-menu-button.app-visit-more .icon { width: 18px; height: 18px; }
 @media (hover: hover) {
   .app-visit-button.is-soft:hover { background: #E2E8F6; }
-  .app-visit-button.is-outline:hover:not(:disabled), .dsc-menu-button.app-visit-more:hover { background: #F7F6F3; }
+  .app-visit-button.is-outline:hover:not(:disabled), .dsc-menu-button.app-visit-more:hover { background: #F4F6F8; }
 }
 
 /* Créneaux ouverts (VisitSessionCard), en tête des visites à venir : carte blanche (coins 22, bordure fine, ombre très
@@ -152,7 +152,7 @@
 .app-session-title { color: var(--app-navy); font-size: 14.5px; font-weight: 700; line-height: 19px; }
 .app-session-line { color: var(--app-text-secondary); font-size: 12.5px; line-height: 17px; }
 @media (hover: hover) {
-  .app-session:hover { background: #FBFAF8; }
+  .app-session:hover { background: #F9FAFB; }
 }
 
 /* ——— Demande de visite (VisitRequestDetailView) et « Demandes de visite » d'une annonce (MyVisitsView) ———
@@ -248,7 +248,7 @@
 @media (hover: hover) {
   .app-request-primary:not(:disabled):hover { background: var(--app-brand-pressed); }
   .app-request-secondary:not(:disabled):hover { background: #E2E8F6; }
-  .app-request-listing:hover, .app-request-link:hover { background: #FBFAF8; }
+  .app-request-listing:hover, .app-request-link:hover { background: #F9FAFB; }
 }
 
 /* Historique : point bleu de 8, action de 13,5 demi-gras, date de 12 grise. */
@@ -356,7 +356,7 @@
 .app-detail-place { color: var(--app-text-secondary); font: 400 14px/19px var(--app-font); font-variant-numeric: tabular-nums; }
 .app-detail-card { border: 1px solid var(--app-border); border-radius: 16px; background: #FFFFFF; }
 .app-detail-row { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 11px 12px; }
-.app-detail-row + .app-detail-row::before { content: ''; position: absolute; top: 0; right: 0; left: 50px; height: 1px; background: #F2F0EC; }
+.app-detail-row + .app-detail-row::before { content: ''; position: absolute; top: 0; right: 0; left: 50px; height: 1px; background: #F1F3F5; }
 .app-detail-row-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 26px; height: 26px; color: var(--app-brand); }
 .app-detail-row-icon .icon { width: 18px; height: 18px; }
 .app-detail-row-text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }

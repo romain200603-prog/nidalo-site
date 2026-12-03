@@ -79,10 +79,10 @@
 .fav-ghost.is-back { top: 16px; left: 98px; opacity: 0.7; }
 .fav-ghost.is-front { overflow: visible; }
 .fav-ghost-photo { display: flex; align-items: center; justify-content: center; height: 66px; background: var(--app-segment); }
-.fav-ghost.is-front .fav-ghost-photo { height: 74px; border-radius: 13px 13px 0 0; background: #EFECE6; color: #CBC6BD; }
+.fav-ghost.is-front .fav-ghost-photo { height: 74px; border-radius: 13px 13px 0 0; background: #ECEFF2; color: #C6CBD3; }
 .fav-ghost-photo .icon { width: 26px; height: 26px; }
 .fav-ghost-lines { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; }
-.fav-ghost-lines span { display: block; width: 70px; height: 8px; border-radius: 4px; background: #D6D2CB; }
+.fav-ghost-lines span { display: block; width: 70px; height: 8px; border-radius: 4px; background: #D2D6DD; }
 .fav-ghost-lines span + span { width: 100px; height: 6px; border-radius: 3px; background: var(--app-border); }
 .fav-ghost-heart {
   position: absolute; top: 8px; right: 8px; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px;

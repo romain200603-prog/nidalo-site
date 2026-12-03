@@ -31,7 +31,7 @@
 @keyframes home-filters-out { to { opacity: 0; transform: translateY(-6px); } }
 .home-category-rule { height: 1px; margin: 16px 4px 6px; background: var(--app-border); }
 
-/* Lieu (64) : épingle, titre, saisie (exemple en 16 si vide), chevron ; fond #FAF9F6, contour #EBE9E4, rayon 18. */
+/* Lieu (64) : épingle, titre, saisie (exemple en 16 si vide), chevron ; fond #F6F7F9, contour #E6E9EE, rayon 18. */
 .home-category .home-category-place input { height: 64px; padding: 18px 40px 0 51px; border: 1px solid var(--app-field-border); border-radius: 18px; background: var(--app-field); color: var(--app-navy); font: 700 16px/20px var(--app-font-system); }
 .home-category .home-category-place input::placeholder { color: var(--app-placeholder); font-weight: 400; }
 .home-category .home-category-place input:focus { border-color: var(--app-brand); box-shadow: 0 0 0 3px rgba(60, 92, 176, 0.16); }
@@ -93,7 +93,7 @@
 .home-section-tile .icon { width: 22px; height: 22px; }
 .home-section-tile.tint-opportunities { background: #E5F2EA; color: #2E7D4F; }
 .home-section-tile.tint-cities { background: #EAEFFA; color: #3C5CB0; }
-.home-section-tile.tint-viewed { background: #EFEDE9; color: #5B6571; }
+.home-section-tile.tint-viewed { background: #EEF0F3; color: #5B6571; }
 .home-section-tile.tint-similar { background: #EEEBFB; color: #6247C4; }
 .home-section-tile.tint-newest { background: #DFF2F4; color: #008A9C; }
 .home-section-tile.tint-drops { background: #FCEEDD; color: #C25E00; }
@@ -138,7 +138,7 @@
 .home-listing-card::before { content: ''; position: absolute; inset: 0; z-index: 2; border: 1px solid var(--app-border); border-radius: inherit; pointer-events: none; }
 .home-listing-card:has(.stretched:focus-visible) { outline: 3px solid var(--app-brand); outline-offset: 2px; }
 .home-listing-card .stretched:focus-visible { outline: none; }
-.hlc-photo { position: relative; flex: none; height: 186px; background: #F2F0EC; }
+.hlc-photo { position: relative; flex: none; height: 186px; background: #F1F3F5; }
 .hlc-photo > .photo, .hlc-photo > .photo-empty, .hlc-photo > .home-no-photo { width: 100%; height: 100%; }
 .home-no-photo { display: flex; align-items: center; justify-content: center; color: rgba(36, 45, 56, 0.35); }
 .home-no-photo .icon { width: 30px; height: 30px; }

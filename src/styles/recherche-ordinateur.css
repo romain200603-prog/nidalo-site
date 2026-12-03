@@ -42,7 +42,7 @@
   /* ——— Bandeau du haut, première ligne : 14 au-dessus, 12 dessous, 24 des bords, 12 entre les éléments ——— */
   .search-layout .search-app-top {
     grid-column: 1 / -1; grid-row: 1; position: relative; top: auto; z-index: 3; flex-wrap: wrap; gap: 12px;
-    margin: 0; padding: 14px 24px 12px; background: #FFFFFF;
+    margin: 0; padding: 14px 24px 12px; background: #FFFFFF; box-shadow: inset 0 -1px 0 #E6E9EE;
   }
   /* Retour (la page d'où l'on vient sur le site, sinon l'accueil) : carré blanc de 48 à filet, comme « Filtres ». */
   .search-layout .search-back {
@@ -79,7 +79,7 @@
      14, loupe de 19, texte de 15. Ses suggestions juste dessous, sur la largeur du champ, par-dessus la liste et la carte. */
   .search-layout .search-app-top .place-field-app { flex: 1 1 240px; min-width: 240px; }
   .search-layout .search-app-top .place-field-app input {
-    padding-left: 45px; border-color: var(--d-field-border); border-radius: 14px; background: var(--app-page); font-size: 15px;
+    padding-left: 45px; border-color: var(--d-field-border); border-radius: 14px; background: var(--app-inset); font-size: 15px;
   }
   .search-layout .search-app-top .place-field-app input:not(.is-idle)::placeholder { color: var(--app-text-dark); }
   .search-layout .search-app-top .place-field-app input:focus { border-color: var(--app-brand); background: #FFFFFF; }
@@ -111,8 +111,8 @@
   .search-layout .search-head .criterion-chip-remove { width: 38px; height: 34px; padding-left: 6px; color: var(--app-navy); }
   .search-layout .search-head .criterion-chip-cross { width: 26px; height: 26px; }
   .search-layout .search-head .criterion-chip-cross .icon { width: 13px; height: 13px; }
-  .search-layout .search-head .criterion-chip:hover { background: var(--app-page); }
-  .search-layout .search-head .criterion-chip-remove:hover .criterion-chip-cross { background: #E8E5DF; }
+  .search-layout .search-head .criterion-chip:hover { background: var(--app-inset); }
+  .search-layout .search-head .criterion-chip-remove:hover .criterion-chip-cross { background: #E4E7EB; }
   /* Zone dessinée : crayon de 16 et texte bleus, filet bleu pâle, croix dans un rond bleu très clair. */
   .search-layout .search-head .zone-chip .criterion-chip { border-color: var(--d-blue-line); }
   .search-layout .search-head .zone-chip .criterion-chip-label { color: var(--app-brand-pressed); }
@@ -186,7 +186,7 @@
   .search-layout .search-results .listing-card-price { margin: 8px 0 0; }
   .search-layout .search-results .listing-card-price strong { font: 800 22px/1.3 var(--app-font); letter-spacing: -0.01em; }
   .search-layout .search-results .listing-card-price span { color: var(--app-text-dark); font-size: 14px; }
-  .search-layout .search-results .facts-panel { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--app-page); }
+  .search-layout .search-results .facts-panel { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--app-inset); }
   .search-layout .search-results .fact-label { font-size: 12px; }
   .search-layout .search-results .fact-value { font-size: 13.5px; }
 
@@ -205,13 +205,13 @@
      la mention des sources en bas à droite. ——— */
   .search-layout .map-column {
     display: block; position: relative; z-index: 0; grid-column: 2; grid-row: 3; min-width: 0; min-height: 0; overflow: hidden;
-    border-left: 1px solid var(--app-border); background: #F2F0EC; container: search-map / inline-size;
+    border-left: 1px solid var(--app-border); background: #F1F3F5; container: search-map / inline-size;
   }
   .search-layout .map-column .results-map { position: absolute; inset: 0; width: auto; height: auto; min-height: 0; }
   .search-layout .map-column .map-tools { top: 16px; right: 16px; gap: 10px; }
   .search-layout .map-column .map-round { width: 48px; height: 48px; border-radius: 16px; color: var(--app-navy); box-shadow: 0 4px 16px rgba(36, 45, 56, 0.14); }
   .search-layout .map-column .map-round.is-active { background: var(--app-brand); color: #FFFFFF; }
-  .search-layout .map-column .map-round:not(.is-active):not([disabled]):hover { background: #F7F6F3; }
+  .search-layout .map-column .map-round:not(.is-active):not([disabled]):hover { background: #F4F6F8; }
   .search-layout .map-column .map-round.is-active:hover { background: var(--app-brand-pressed); }
   /* Zoom sous les trois commandes, au-dessus des vignettes des biens (toujours cliquable). */
   .search-layout .map-column .maplibregl-ctrl-top-right { z-index: 3; top: 180px; right: 8px; }

@@ -13,11 +13,11 @@
   --auth-subtle: #646B76;
   --auth-link: #3F4652;
   --auth-red: #D64545;
-  --auth-field: #F8F7F4;
-  --auth-field-border: #E6E4DF;
+  --auth-field: #F6F7F9;
+  --auth-field-border: #E2E5EA;
   --auth-muted: #8A8F99;
-  --auth-page: #FAF9F6;
-  --auth-border: #ECEAE6;
+  --auth-page: #FFFFFF;
+  --auth-border: #E6E9EE;
   --auth-tertiary: #9AA2AA;
   --auth-positive: #577965;
   /* Ressort de l'app (réponse 0,55 s, amorti 0,85) : la courbe du site, ajustée sur ce ressort (écart de 1 %). */
@@ -49,7 +49,7 @@ body:has(.auth.is-page:not([hidden] *)) { padding-bottom: 0; }
 body:has(.auth.is-page:not([hidden] *)) :is(.tabbar, .footer, .phone-page-head) { display: none; }
 /* Fenêtre d'une action (favori, recherche enregistrée…) : plein écran sous 1024 px ; au centre à partir de 1024 px
    (connexion-ordinateur.css). */
-.signin-sheet { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: #FAF9F6; color: #1F2430; overflow: hidden; overscroll-behavior: contain; }
+.signin-sheet { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: #FFFFFF; color: #1F2430; overflow: hidden; overscroll-behavior: contain; }
 .signin-sheet::backdrop { background: rgba(36, 45, 56, 0.45); }
 .auth.is-dialog { height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; }
 /* Téléphone : la présentation plein écran de l'app (fullScreenCover) monte du bas, sans voile sur la page dessous ;
@@ -114,7 +114,7 @@ dialog.legal-sheet {
 .auth-round.is-close .icon { width: 17px; height: 17px; }
 .auth-round.is-end { margin-left: auto; }
 .auth .auth-round:focus-visible { border-radius: 50%; }
-@media (hover: hover) { .auth-round:hover { background: #F7F6F3; } }
+@media (hover: hover) { .auth-round:hover { background: #F4F6F8; } }
 
 .auth-stage { position: relative; display: flex; flex: 1 0 auto; flex-direction: column; overflow: hidden; }
 @supports (overflow: clip) { .auth-stage { overflow: clip; } }
@@ -151,7 +151,7 @@ dialog.legal-sheet {
 .auth-provider[disabled] { cursor: default; }
 .auth-provider .spinner { width: 19px; height: 19px; }
 @media (hover: hover) {
-  .auth-provider:not([disabled]):hover { background: #F7F6F3; }
+  .auth-provider:not([disabled]):hover { background: #F4F6F8; }
   .auth-provider.auth-apple:not([disabled]):hover { background: #1A1A1A; }
 }
 
@@ -202,7 +202,7 @@ dialog.legal-sheet {
 .auth-sheet-content { display: flex; flex-direction: column; }
 .auth .auth-content-ghost { top: 26px; left: 20px; right: 20px; }
 
-/* Champ (point 4 de l'app) : 56, coins 16, fond #F8F7F4 bordé #E6E4DF ; actif : fond blanc, bordure bleue de 1,5 et
+/* Champ (point 4 de l'app) : 56, coins 16, fond #F6F7F9 bordé #E2E5EA ; actif : fond blanc, bordure bleue de 1,5 et
    halo de 4 à 12 %, icône et libellé flottant bleus ; erreur : rouge. */
 .auth-fields { display: flex; flex-direction: column; gap: 12px; }
 .auth-names { display: flex; gap: 11px; }
@@ -265,7 +265,7 @@ dialog.legal-sheet {
 
 /* Jauge : quatre segments de 4, 7 entre eux, et le niveau à droite. */
 .auth-gauge { display: flex; align-items: center; gap: 7px; }
-.auth-gauge-segment { flex: 1; height: 4px; border-radius: 2px; background: #E6E3DD; transition: background-color 0.2s ease-out; }
+.auth-gauge-segment { flex: 1; height: 4px; border-radius: 2px; background: #E1E4E9; transition: background-color 0.2s ease-out; }
 .auth-gauge-label { flex: none; min-width: 50px; font-size: 13px; font-weight: 600; line-height: 16px; text-align: right; transition: color 0.2s ease-out; }
 
 /* E-mail envoyé : enveloppe et coche dans un rond bleu clair. */

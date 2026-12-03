@@ -10,7 +10,7 @@
 
 :root {
   /* Carte */
-  --renta-card-border: #ECEAE4;
+  --renta-card-border: #E6E9EE;
   --renta-card-shadow: 0 1px 2px rgba(38, 45, 55, 0.04), 0 10px 28px rgba(38, 45, 55, 0.06);
   --renta-ink: #262D37;
   --renta-muted: #68707C;
@@ -21,7 +21,7 @@
   --renta-yield-label: #4B5D99;
   --renta-yield-value: #2B4291;
   /* Loyers */
-  --renta-rule: #EFEDE8;
+  --renta-rule: #EDF0F3;
   /* Cash-flow : effort d'épargne (négatif) */
   --renta-effort-bg: #FDF3F1;
   --renta-effort-border: #F5DDD8;

@@ -51,7 +51,7 @@
     color: var(--app-navy); font: 600 15px/1 var(--app-font); white-space: nowrap; transition: background-color 0.15s ease;
   }
   .ppub-head .dpub-close .icon { width: 14px; height: 14px; stroke-width: 2.6; }
-  .ppub-head .dpub-close:hover { background: var(--app-page); }
+  .ppub-head .dpub-close:hover { background: var(--app-inset); }
   /* Barre d'étapes : sept traits de 5 sur toute la largeur du conteneur, 6 d'écart, 14 sous eux ; 7 pour l'étape en cours ;
      chaque étape atteinte s'ouvre d'un clic, sur 25 px de haut. */
   .ppub-head .dpub-progress { gap: 6px; height: 5px; margin-bottom: 14px; }

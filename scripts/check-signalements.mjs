@@ -528,14 +528,15 @@ try {
       expectSame(N, 'classement', rpcCalls(state, 'moderation_resolve', mark).map((call) => call.body),
         [{ p_report_id: R_USER, p_action: 'dismiss', p_user_id: null }]);
 
-      // Traités : le dernier geste de chacun, et « Lever la suspension » pour le membre suspendu.
+      // Traités : le dernier geste de chacun, et « Lever la suspension » pour le membre suspendu. La suspension est datée du
+      // jour de la vérification : n'importe quel mois.
       await page.getByRole('tab', { name: 'Traités' }).click();
       await waitCards(page, 4, `${N} : traités`);
       expectSame(N, 'traités (le plus récent d\'abord)', await cardTitles(page), [
         'Conversation · Spam', 'Compte · Usurpation d\'identité', 'Annonce · Fraude immobilière ou arnaque', 'Annonce · Annonce trompeuse',
       ]);
       const lines = await texts(page, '.dsc-report-done');
-      if (!/^Compte suspendu le \d{1,2} nov\. à \d{2}:\d{2}$/.test(lines[0] ?? '') || !/^Classé sans suite le /.test(lines[1] ?? '')
+      if (!/^Compte suspendu le \d{1,2} (janv\.|févr\.|mars|avr\.|mai|juin|juil\.|août|sept\.|oct\.|nov\.|déc\.) à \d{2}:\d{2}$/.test(lines[0] ?? '') || !/^Classé sans suite le /.test(lines[1] ?? '')
         || !/^Annonce retirée le /.test(lines[2] ?? '') || !/^Classé sans suite le /.test(lines[3] ?? '')) problems.push(`${N} : lignes « traité » ${JSON.stringify(lines)}`);
       expectSame(N, 'groupe traité', [
         tidy(await card(page, 'Spam').locator('.dsc-report-person').textContent()), await texts(card(page, 'Spam'), '.dsc-report-actions button'),
