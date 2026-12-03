@@ -1,0 +1,107 @@
+/* Carte « Rentabilité » de la fiche (ProfitabilityFigures.tsx), d'après les maquettes « bloc Rentabilité, nouvelle
+   version » : tout est centré. Le bloc a le même dessin sur téléphone et sur ordinateur. Sur téléphone, la carte prend
+   le cadre de la maquette (coins de 24, contour, ombre) et son titre est centré ; sa marge intérieure reste celle des
+   autres cartes (16 sur un téléphone, comme la maquette), pour ne pas bouger « Votre mois type » ni « Ajuster le
+   financement ». Sur ordinateur, la carte garde le cadre et le titre des autres cartes de la fiche (maquette 05), et le
+   bloc remplit sa colonne, à gauche de « Votre mois type ». Mesures en px fixes, comme la maquette : elles ne suivent
+   pas --k. */
+
+:root {
+  /* Carte */
+  --renta-card-border: #ECEAE4;
+  --renta-card-shadow: 0 1px 2px rgba(38, 45, 55, 0.04), 0 10px 28px rgba(38, 45, 55, 0.06);
+  --renta-ink: #262D37;
+  --renta-muted: #68707C;
+  /* Rendements */
+  --renta-yield-bg: #F1F4FC;
+  --renta-yield-border: #E1E7F7;
+  --renta-yield-divider: #DCE3F5;
+  --renta-yield-label: #4B5D99;
+  --renta-yield-value: #2B4291;
+  /* Loyers */
+  --renta-rule: #EFEDE8;
+  /* Cash-flow : effort d'épargne (négatif) */
+  --renta-effort-bg: #FDF3F1;
+  --renta-effort-border: #F5DDD8;
+  --renta-effort-label: #7A4A42;
+  --renta-effort-value: #B3341E;
+  --renta-effort-pill-bg: #FBE0DA;
+  --renta-effort-pill-ink: #A3301E;
+  --renta-effort-chip-border: #F0DCD7;
+  --renta-effort-chip-ink: #4D4442;
+  /* Cash-flow : autofinancé (positif) */
+  --renta-auto-bg: #EFF7F1;
+  --renta-auto-border: #D6EADB;
+  --renta-auto-label: #2F5A3B;
+  --renta-auto-value: #1F7A3D;
+  --renta-auto-pill-bg: #D8EEDF;
+  --renta-auto-pill-ink: #1E6A36;
+  --renta-auto-chip-border: #D6E7DA;
+  --renta-auto-chip-ink: #3D4A41;
+}
+
+/* ——— Carte et titre, sur téléphone ——— */
+.listing:not(.listing-desk) .spec-card.renta-card {
+  border-color: var(--renta-card-border); border-radius: 24px; box-shadow: var(--renta-card-shadow);
+}
+.listing:not(.listing-desk) .renta-card > .spec-header { text-align: center; }
+.listing:not(.listing-desk) .renta-card > .spec-header .spec-header-text { gap: 4px; }
+.listing:not(.listing-desk) .renta-card > .spec-header h2 {
+  color: var(--renta-ink); font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2;
+}
+.listing:not(.listing-desk) .renta-card > .spec-header p { color: var(--renta-muted); font-size: 13.5px; font-weight: 400; line-height: 1.45; }
+
+/* ——— Le bloc ——— */
+.renta-figures { color: var(--renta-ink); font-size: 16px; line-height: 1.5; text-align: center; }
+.renta-figures :where(dl, dd, ul) { margin: 0; padding: 0; }
+.renta-figures :where(ul) { list-style: none; }
+
+/* Rendements, puis loyers : deux colonnes égales de 8 de marge, la seconde séparée d'un filet. Un libellé trop long passe
+   à la ligne ; les deux chiffres restent alors alignés en bas. */
+.renta-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.renta-cell { display: flex; min-width: 0; flex-direction: column; justify-content: space-between; padding: 0 8px; }
+.renta-cell dd { margin-top: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.renta-yields { margin-top: 16px; padding: 16px 0; border: 1px solid var(--renta-yield-border); border-radius: 18px; background: var(--renta-yield-bg); }
+.renta-yields .renta-cell + .renta-cell { border-left: 1px solid var(--renta-yield-divider); }
+.renta-yield-label { color: var(--renta-yield-label); font-size: 13px; font-weight: 600; }
+.renta-yield-value { color: var(--renta-yield-value); font-size: 38px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+/* « % » : 24 px à côté d'un chiffre de 38, en em pour suivre le chiffre quand il rapetisse (data-fit). */
+.renta-percent { font-size: calc(24em / 38); font-weight: 700; letter-spacing: 0; }
+
+.renta-rents { margin-top: 14px; padding: 14px 0; border-top: 1px solid var(--renta-rule); border-bottom: 1px solid var(--renta-rule); }
+.renta-rents .renta-cell + .renta-cell { border-left: 1px solid var(--renta-rule); }
+.renta-rent-label { color: var(--renta-muted); font-size: 13px; }
+.renta-rent-value { color: var(--renta-ink); font-size: 22px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
+
+/* Cash-flow : ses couleurs suivent le signe (effort d'épargne ou autofinancé). */
+.renta-cash {
+  --cash-bg: var(--renta-auto-bg); --cash-border: var(--renta-auto-border); --cash-label: var(--renta-auto-label);
+  --cash-value: var(--renta-auto-value); --cash-pill-bg: var(--renta-auto-pill-bg); --cash-pill-ink: var(--renta-auto-pill-ink);
+  --cash-chip-border: var(--renta-auto-chip-border); --cash-chip-ink: var(--renta-auto-chip-ink);
+  margin-top: 14px; padding: 16px; border: 1px solid var(--cash-border); border-radius: 18px; background: var(--cash-bg);
+}
+.renta-cash.is-negative {
+  --cash-bg: var(--renta-effort-bg); --cash-border: var(--renta-effort-border); --cash-label: var(--renta-effort-label);
+  --cash-value: var(--renta-effort-value); --cash-pill-bg: var(--renta-effort-pill-bg); --cash-pill-ink: var(--renta-effort-pill-ink);
+  --cash-chip-border: var(--renta-effort-chip-border); --cash-chip-ink: var(--renta-effort-chip-ink);
+}
+.renta-cash-label { color: var(--cash-label); font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+.renta-cash-value {
+  margin-top: 4px; color: var(--cash-value); font-size: 32px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.renta-pill {
+  margin-top: 8px; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border-radius: 999px;
+  background: var(--cash-pill-bg); color: var(--cash-pill-ink); font-size: 12.5px; font-weight: 700; white-space: nowrap;
+}
+.renta-pill .icon { flex: none; width: 13px; height: 13px; stroke-width: 2.6; }
+.renta-chips { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+/* Comme la maquette : 28 de haut sans compter le contour (30 en tout). */
+.renta-chips li {
+  box-sizing: content-box; display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border: 1px solid var(--cash-chip-border);
+  border-radius: 999px; background: #FFFFFF; color: var(--cash-chip-ink); font-size: 12.5px; font-weight: 600; white-space: nowrap;
+}
+
+/* ——— Ordinateur : le bloc commence en haut de sa colonne (la colonne est déjà à 18 du sous-titre). ——— */
+.listing-desk .renta-figures .renta-yields { margin-top: 0; }

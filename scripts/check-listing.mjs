@@ -553,7 +553,7 @@ async function common(page, name, { phone }) {
     const text = document.body.innerText;
     for (const bad of ['NaN', 'undefined', 'null', 'Infinity', '[object']) if (text.includes(bad)) found.push(`le texte « ${bad} » est affiché`);
     if (document.documentElement.scrollWidth > window.innerWidth + 1) found.push(`la page déborde en largeur (${document.documentElement.scrollWidth} px pour ${window.innerWidth} px)`);
-    const boxes = '.spec-banner-col, .spec-value-box, .spec-bar-line, .spec-total, .spec-segments, .spec-result-head, .spec-kpis li, .hc-fact, .hc-price, .feature-row, .origin-row, .features-column, .publisher-head, .visit-text, .owner-bar-button, .full-map-text';
+    const boxes = '.spec-banner-col, .spec-value-box, .renta-cell, .renta-cash, .spec-bar-line, .spec-total, .spec-segments, .spec-result-head, .spec-kpis li, .hc-fact, .hc-price, .feature-row, .origin-row, .features-column, .publisher-head, .visit-text, .owner-bar-button, .full-map-text';
     for (const el of document.querySelectorAll(boxes)) {
       if (el.scrollWidth > el.clientWidth + 1) found.push(`débordement dans .${el.className.split(' ').join('.')} : « ${el.textContent.trim().slice(0, 70)} »`);
     }
@@ -656,7 +656,7 @@ async function checkMonthBar(page, name, { rentCaption }) {
       flow: plain(flow?.textContent),
       flowColor: flow ? getComputedStyle(flow).color : null,
       marker: Boolean(bar.querySelector('.month-bar-marker')),
-      cashFlow: plain(bar.closest('.spec-card').querySelector('.spec-value-box .spec-box-value')?.textContent),
+      cashFlow: plain(bar.closest('.spec-card').querySelector('.renta-cash-value')?.textContent),
     };
   });
   if (!info) {
