@@ -8,6 +8,7 @@ import { D } from '../../lib/investment/decimal';
 import { MONTH_COLORS, MonthBar } from '../../lib/listing/monthBar';
 import { ExtraIcon } from './icons';
 import { MonthTypeBar } from './MonthTypeBar';
+import { ProfitabilityFigures } from './ProfitabilityFigures';
 import {
   BADGES, SPEC_COLORS, SpecBanner, SpecBarRow, SpecBlockTitle, SpecBoxValue, SpecCard, SpecCardHeader, SpecFootnote,
   SpecNote, SpecResultBox, SpecSegmentRow, SpecSimulator, SpecSplit, SpecTotalRow, SpecValueBox, SpecValueCaption, type Badge,
@@ -203,11 +204,9 @@ export function ProfitabilityCard({ view, choice, options, onChange }: {
   options: FinancingOptions;
   onChange: (choice: FinancingChoice) => void;
 }) {
-  // Carte de l'app (ProfitabilityCardBody, ListingTopCards.swift) : les rendements seuls dans le bandeau, le cash-flow
-  // sur fond neutre (seul le chiffre est en couleur), puis « Votre mois type » : une barre découpée en couleurs et les
-  // lignes avec leur carré ; le « Reste » sous la barre remplace l'ancienne ligne « Cash-flow ».
-  const positive = view.cashFlow.gte(0);
-  const cashInk = view.cashFlow.gt(0) ? green : view.cashFlow.lt(0) ? red : navy;
+  // Carte de l'app (ProfitabilityCardBody, ListingTopCards.swift) : en haut, le bloc centré des rendements, des loyers
+  // et du cash-flow (ProfitabilityFigures, nouvelle version), puis « Votre mois type » : une barre découpée en couleurs
+  // et les lignes avec leur carré ; le « Reste » sous la barre remplace l'ancienne ligne « Cash-flow ».
   const isRent = (row: ProfitabilityView['rows'][number]) => row.id === 'collectedRent';
   const rents = view.rows.filter(isRent);
   const bar = new MonthBar(rents.reduce((sum, row) => sum.plus(row.amount), D(0)),
@@ -215,16 +214,9 @@ export function ProfitabilityCard({ view, choice, options, onChange }: {
   // Sous la barre : exactement le libellé de la ligne de loyer ; « Loyers encaissés » s'il y en a plusieurs.
   const rentCaption = rents.length === 1 ? rents[0].label : 'Loyers encaissés';
   return (
-    <SpecCard labelledBy="rentabilite">
+    <SpecCard labelledBy="rentabilite" className="renta-card">
       <SpecCardHeader id="rentabilite" title="Rentabilité" subtitle={view.source} />
-      <SpecSplit main={<>
-        <SpecBanner left={{ label: 'Rendement brut', value: view.grossYield }} right={{ label: 'Rendement net', value: view.netYield }} />
-        <SpecValueBox title="Cash-flow mensuel" subtitle={view.financing}>
-          <SpecBoxValue text={view.cashFlowText} color={cashInk} />
-          <SpecValueCaption icon={positive ? <ExtraIcon name="arrowUpRight" /> : <Icon name="arrowDownRight" />}
-            text={positive ? 'Autofinancé' : 'Effort d’épargne'} color={cashInk} />
-        </SpecValueBox>
-      </>} side={<>
+      <SpecSplit main={<ProfitabilityFigures view={view} />} side={<>
         <SpecBlockTitle title="Votre mois type" />
         <MonthTypeBar bar={bar} cashFlow={view.cashFlow} rentCaption={rentCaption} />
         <div className="spec-rows spec-month-rows">

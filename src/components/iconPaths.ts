@@ -172,6 +172,9 @@ export const ICON_PATHS = {
   minus: "<path d=\"M5 12h14\"/>",
   circle: "<circle cx=\"12\" cy=\"12\" r=\"10\"/>",
   trash2: "<path d=\"M10 11v6\"/> <path d=\"M14 11v6\"/> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/> <path d=\"M3 6h18\"/> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>",
+  // Bloc « Rentabilité » (demande du 02/12) : « trending-up » de Lucide, sur la pastille « Autofinancé » comme la
+  // maquette (« trendingDown », plus haut, est sur « Effort d'épargne »).
+  trendingUp: "<path d=\"M16 7h6v6\"/> <path d=\"m22 7-8.5 8.5-5-5L2 17\"/>",
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

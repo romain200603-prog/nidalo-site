@@ -24,6 +24,14 @@ export type ProfitabilityView = {
   /** « −474,01 € » : au centime, espaces insécables (comme la carte de l'app). */
   cashFlowText: string;
   financing: string;
+  /** Les trois hypothèses de `financing`, une par puce : « Financement 100 % », « 20 ans », « 3,5 % ». */
+  financingParts: string[];
+  /**
+   * Loyers sous les rendements : le loyer mensuel du calcul et ses 12 mois (les loyers annuels du moteur), arrondis à
+   * l'euro. Libellés de la case des loyers de l'app (InvestmentFiche.rentsBox) : « HT » pour un local commercial ou des
+   * bureaux, « estimés » quand le loyer n'est pas un loyer encaissé aujourd'hui. `null` sans loyer.
+   */
+  rents: { annualLabel: string; monthlyLabel: string; annual: string; monthly: string } | null;
   /** Montants mensuels signés et exacts (+ entrée, − sortie), arrondis seulement à l'affichage. */
   rows: { id: MonthlyBreakdownKind; label: string; badge: ProfitabilityBadge | null; info: string | null; amount: Decimal }[];
   /** Plus grand montant, en valeur absolue : la barre la plus longue. */
@@ -138,7 +146,23 @@ export function profitabilityView({ inputs, isRentCurrent }: Profitability, choi
       default: return null;
     }
   };
-  const source = result.line('monthlyRent')?.origin === 'estimated'
+  const monthlyRent = result.line('monthlyRent');
+  const financingParts = [
+    `Financement ${formatPercent(D(1).minus(simulation.downPaymentShare), 0)}`,
+    `${simulation.years} ans`,
+    formatPercent(simulation.annualRate),
+  ];
+  const ht = inputs.propertyType === 'commercial' || inputs.propertyType === 'office' ? ' HT' : '';
+  const estimated = isRentCurrent && monthlyRent?.origin !== 'estimated' ? '' : ' estimés';
+  const rents = monthlyRent && monthlyRent.amount.gt(0)
+    ? {
+      annualLabel: `Loyers${ht}${estimated} / an`,
+      monthlyLabel: `Loyers${ht}${estimated} / mois`,
+      annual: euros(result.annualGrossRent),
+      monthly: euros(monthlyRent.amount),
+    }
+    : null;
+  const source = monthlyRent?.origin === 'estimated'
     ? 'Estimée à partir d\'un loyer estimé par Nidalo'
     : isRentCurrent ? 'Estimée à partir du loyer encaissé indiqué par le vendeur' : 'Estimée à partir du loyer indiqué par le vendeur';
   const rows = breakdown.entries.map((entry) => ({
@@ -155,7 +179,9 @@ export function profitabilityView({ inputs, isRentCurrent }: Profitability, choi
     netYield: formatPercent(result.netYield),
     cashFlow: result.monthlyCashFlow,
     cashFlowText: thin(signedCents(result.monthlyCashFlow)),
-    financing: `Financement ${formatPercent(D(1).minus(simulation.downPaymentShare), 0)} · ${simulation.years} ans · ${formatPercent(simulation.annualRate)}`,
+    financing: financingParts.join(' · '),
+    financingParts,
+    rents,
     rows,
     largestAmount: rows.reduce((max, row) => (row.amount.abs().gt(max) ? row.amount.abs() : max), D(0)),
     notes: notes(result),
