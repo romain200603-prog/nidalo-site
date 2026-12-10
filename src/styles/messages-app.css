@@ -415,6 +415,8 @@ a.dm-banner:hover .dm-banner-title { text-decoration: underline; }
 .dm-msg-avatar.is-empty { width: 23px; }
 .dm-msg-context { margin-left: 31px; }
 .dm-msg-status { margin-left: 31px; }
+/* « Envoyé » ou « Vu » sous mon dernier message (SendStatusLine) : 12 gris #9AA2AA, à droite, 3 sous la bulle. */
+.dm-send-status { margin: 3px 0 0; padding-right: 2px; color: #9AA2AA; font: 400 12px/16px var(--app-font); text-align: right; }
 
 /* Cartes du fil (visite confirmée, offre) : décalées de 31 px (reçues) ou 40 px (envoyées), l'heure dessous. */
 .dm-msg.is-card { align-items: flex-start; }
@@ -629,7 +631,7 @@ a.dm-banner:hover .dm-banner-title { text-decoration: underline; }
 .dm-banner-line { color: var(--app-text-secondary); font-size: 12px; line-height: 16px; }
 
 /* 16 px du haut : le fondu de l'en-tête, sous lequel les messages passent en défilant (zone sûre de l'app). */
-.dm-thread-inner { padding: 16px 18.5px 14px; }
+.dm-thread-inner { padding: 16px 18.5px 16px; }
 .dm-thread-inner > .dm-thread-empty:first-child { margin-top: 40px; }
 .dm-msg-line { max-width: calc(100% - 40px); }
 .dm-interactive, .dm-msg.is-out .dm-interactive { max-width: 289px; }

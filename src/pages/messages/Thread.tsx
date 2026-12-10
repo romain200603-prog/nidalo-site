@@ -33,8 +33,10 @@ import { GifBubble, VoiceBubble } from './VoiceGif';
 // Fil de la conversation ouverte, comme l'app (ConversationView.swift) : reçus à gauche et miens à droite, 18,5 px de
 // marge ; séparateur de jour en texte gris (« Aujourd'hui · 10:42 ») et pastille du jour en haut pendant le
 // défilement ; bulles de 289 px au plus, serrées dans une série (2 px, 8 px quand l'expéditeur change) ; l'avatar de
-// 23 px à côté de la dernière bulle reçue d'une série. L'heure et les coches restent dans la bulle (demande de Romain du
-// 14 novembre 2026). Messages enrichis : photos, fichiers, offres, visite confirmée, demandes de visite.
+// 23 px à côté de la dernière bulle reçue d'une série. Comme l'app (choix du 10 décembre 2026) : plus d'heure ni de
+// coches dans les bulles de texte, ni sous un vocal, un lieu ou un contact ; « Envoyé » ou « Vu » sous mon dernier
+// message (SendStatusLine), l'heure et l'état seulement lus par les lecteurs d'écran (MessageBubbleSpeech). Messages
+// enrichis : photos, fichiers, offres, visite confirmée, demandes de visite.
 
 const dayMonthWide = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
 
@@ -67,6 +69,11 @@ function Meta({ time, outgoing, read }: { time: Date; outgoing: boolean; read: b
       <StatusLabel time={time} outgoing={outgoing} read={read} className="dm-meta" />
     </>
   );
+}
+
+/** Ce qu'un lecteur d'écran lit après le texte (MessageBubbleSpeech) : l'heure, puis « Vu » ou « Envoyé » si c'est le mien. */
+function SpokenStatus({ time, outgoing, read }: { time: Date; outgoing: boolean; read: boolean }) {
+  return <span className="dm-visually-hidden">{`, ${clock(time)}${outgoing ? `, ${read ? 'Vu' : 'Envoyé'}` : ''}`}</span>;
 }
 
 // MARK: - Liste
@@ -149,6 +156,8 @@ export function Thread({
   }, [replyKey]); // Seulement quand une réponse arrive : les messages sont relus à chaque changement.
   const now = new Date();
   const days = siteThreadDays(messages, requests, now);
+  // Mon dernier message envoyé (pas une ligne du système) : « Envoyé » ou « Vu » dessous, comme l'app.
+  const lastSentId = [...messages].reverse().find((message) => sameId(message.senderId, me) && message.content.kind !== 'system' && message.content.kind !== 'unknown')?.id ?? null;
   // Ce qui est là à l'ouverture ne bouge pas ; ce qui arrive ensuite (reçu ou envoyé) apparaît en fondu. Les pages
   // plus anciennes, lues en remontant, arrivent sans fondu.
   const known = useRef<{ keys: Set<string>; from: number } | null>(null);
@@ -347,6 +356,7 @@ export function Thread({
                 conversation={conversation}
                 offers={offers}
                 me={me}
+                lastSentId={lastSentId}
                 onOfferAction={onOfferAction}
                 onProposeSlots={onProposeSlots}
                 onOpenMedia={openMedia}
@@ -489,13 +499,15 @@ function MessageContext({ message, outgoing, conversation, interactions }: {
   );
 }
 
-function ThreadRowView({ row, fresh, conversation, offers, me, onOfferAction, onProposeSlots, onOpenMedia, interactions }: {
+function ThreadRowView({ row, fresh, conversation, offers, me, lastSentId, onOfferAction, onProposeSlots, onOpenMedia, interactions }: {
   row: SiteThreadRow;
   /** Arrivé après l'ouverture : en fondu. */
   fresh: boolean;
   conversation: Conversation;
   offers: OfferRow[] | null;
   me: string | null;
+  /** Mon dernier message envoyé : « Envoyé » ou « Vu » dessous. */
+  lastSentId: string | null;
   onOfferAction: (offer: OfferRow, action: OfferAction) => void;
   onProposeSlots: (request: ConversationVisitRequest) => void;
   onOpenMedia: (attachment: Attachment) => void;
@@ -522,6 +534,10 @@ function ThreadRowView({ row, fresh, conversation, offers, me, onOfferAction, on
 
   const message = item.message;
   const content = message.content;
+  // Sous mon dernier message envoyé, 3 px sous la bulle : « Vu » s'il est lu, sinon « Envoyé » (SendStatusLine, lue
+  // dans la bulle par les lecteurs d'écran).
+  const sendStatus = outgoing && lastSentId !== null && sameId(message.id, lastSentId) ? (message.isRead ? 'Vu' : 'Envoyé') : null;
+  const statusLine = sendStatus && <p className="dm-send-status" aria-hidden="true">{sendStatus}</p>;
   if (content.kind === 'system') {
     return <p className={`dm-system${spacing}`}><span>{content.text}</span></p>;
   }
@@ -541,6 +557,7 @@ function ThreadRowView({ row, fresh, conversation, offers, me, onOfferAction, on
               <time dateTime={message.createdAt.toISOString()}>{clock(message.createdAt)}</time>
             </p>
           )}
+          {statusLine}
         </div>
       );
     }
@@ -560,6 +577,7 @@ function ThreadRowView({ row, fresh, conversation, offers, me, onOfferAction, on
           onAction={(action) => onOfferAction(offer, action)}
         />
         <StatusLabel time={message.createdAt} outgoing={outgoing} read={message.isRead} className="dm-msg-status" />
+        {statusLine}
       </div>
     );
   }
@@ -581,7 +599,8 @@ function ThreadRowView({ row, fresh, conversation, offers, me, onOfferAction, on
   const reacted = message.reactions.length > 0 ? ' has-reaction' : '';
 
   if (content.kind === 'attachments') {
-    // Photos et documents portent l'heure ; vocal, lieu et contact l'ont juste en dessous.
+    // Photos et documents portent l'heure (étape des pièces jointes) ; vocal, lieu et contact ne l'ont plus, comme l'app :
+    // elle n'est que lue.
     const statusBelow = content.items.some((item) => item.kind === 'audio' || item.kind === 'location' || item.kind === 'contact');
     return (
       <div className={`dm-msg${outgoing ? ' is-out' : ''}${spacing}${reacted}`} data-message-id={message.id}>
@@ -593,7 +612,8 @@ function ThreadRowView({ row, fresh, conversation, offers, me, onOfferAction, on
             <AttachmentBubble items={content.items} caption={content.caption} outgoing={outgoing} message={message} onOpenMedia={onOpenMedia} />
           ))}
         </div>
-        {statusBelow && <StatusLabel time={message.createdAt} outgoing={outgoing} read={message.isRead} className="dm-msg-status" />}
+        {statusBelow && <SpokenStatus time={message.createdAt} outgoing={outgoing} read={message.isRead} />}
+        {statusLine}
       </div>
     );
   }
@@ -606,17 +626,18 @@ function ThreadRowView({ row, fresh, conversation, offers, me, onOfferAction, on
         {avatar}
         {interactive(() => <Bubble message={message} outgoing={outgoing} />)}
       </div>
+      {statusLine}
     </div>
   );
 }
 
-/** Bulle de texte : blanche à gauche, bleue à droite ; l'heure (et les coches) dedans, en bas à droite. */
+/** Bulle de texte : blanche à gauche, bleue à droite, le texte seul (l'heure et l'état ne sont que lus). */
 function Bubble({ message, outgoing }: { message: Message; outgoing: boolean }) {
   return (
     <div className="dm-bubble-wrap">
       <div className={`dm-bubble${outgoing ? ' is-out' : ''}`}>
         <span className="dm-text">{keepNumbersTogether(bubbleText(message.content))}</span>
-        <Meta time={message.createdAt} outgoing={outgoing} read={message.isRead} />
+        <SpokenStatus time={message.createdAt} outgoing={outgoing} read={message.isRead} />
       </div>
     </div>
   );

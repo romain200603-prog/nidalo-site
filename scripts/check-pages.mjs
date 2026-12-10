@@ -3475,8 +3475,10 @@ try {
     ['Appartement 3 pièces', 'Lyon 2e · 62 m²', '238 000 €', 'Voir l’annonce', `/annonce/?id=${homeId(1)}`]);
     // Séparateurs de l'app : le jour et l'heure du premier message (« Aujourd'hui · 09:58 »).
     expectSame(M, 'jours', await page.$$eval('.dm-day-label', (els) => els.map((el) => el.textContent)), ['Hier · 18:02', 'Aujourd\'hui · 09:58']);
-    // Coches dans les bulles : l'agence a tout lu jusqu'à 10:45.
-    expectSame(M, 'coches', await page.$$eval('.dm-msg.is-out .dm-status .dm-check', (els) => els.map((el) => el.getAttribute('aria-label'))), ['Lu', 'Lu', 'Lu']);
+    // Comme l'app : ni heure ni coches dans les bulles de texte ; « Vu » sous mon dernier message seulement (l'agence a
+    // tout lu jusqu'à 10:45), l'heure et « Vu » lus par les lecteurs d'écran dans la bulle.
+    expectSame(M, 'état sous mon dernier message', [await page.locator('.dm-bubble .dm-status').count(), await page.$$eval('.dm-send-status', (els) => els.map((el) => el.textContent)),
+      await page.$$eval('.dm-bubble.is-out .dm-visually-hidden', (els) => /^, \d\d:\d\d, Vu$/.test(els.at(-1)?.textContent ?? ''))], [0, ['Vu'], true]);
     expectSame(M, 'demande de visite confirmée', await visitCard(page), {
       kind: 'Demande de visite', when: 'Jeudi 12 novembre · 18:00', where: 'Appartement 3 pièces · sur place', slots: [], state: null, actions: [],
       outcome: 'Visite confirmée', confirmed: true, width: 340,
@@ -3590,9 +3592,9 @@ try {
       await page.waitForFunction(() => [...document.querySelectorAll('.dm-bubble.is-out .dm-text')].at(-1)?.textContent === 'Merci, à jeudi 🙂', null, { timeout: 8000 })
         .catch(() => problems.push(`${M} : le texte envoyé n'apparaît pas`));
       expectSame(M, 'après l\'envoi', [await page.inputValue('.dm-composer textarea'), await page.isDisabled('.dm-send'),
-        await page.$$eval('.dm-msg.is-out .dm-status .dm-check', (els) => els.at(-1)?.getAttribute('aria-label')),
+        await page.$$eval('.dm-send-status', (els) => els.map((el) => el.textContent)),
         await page.evaluate(() => [...document.querySelectorAll('.dm-msg')].map((el) => el.classList.contains('is-new')).join('')), (await inboxRows(page))[0]],
-      ['', true, 'Envoyé', `${'false'.repeat(await page.locator('.dm-msg').count() - 1)}true`, { ...INITIAL_ROWS[0], preview: 'Vous : Merci, à jeudi 🙂', unread: null, time: '10:50' }]);
+      ['', true, ['Envoyé'], `${'false'.repeat(await page.locator('.dm-msg').count() - 1)}true`, { ...INITIAL_ROWS[0], preview: 'Vous : Merci, à jeudi 🙂', unread: null, time: '10:50' }]);
       if (await page.locator('dialog.alert-dialog[open]').count()) problems.push(`${M} : une fenêtre (prénom ?) s'ouvre alors que le compte a un prénom`);
 
       // Appareil photo de la barre d'écriture, à toutes les largeurs comme dans l'app : le choix d'une photo (l'appareil
@@ -3689,12 +3691,12 @@ try {
           [{ attachments: { _0: [{ id: item.id, kind: 'location', fileName: '12 Rue de l\'Exemple, 69002 Lyon', byteCount: 0, latitude: 45.7552, longitude: 4.8325 }] } }, '📍 Localisation']);
       }
 
-      // Temps réel : l'agence lit (coches « Lu »), puis écrit ; tout arrive sans recharger, le nouveau message en fondu,
+      // Temps réel : l'agence lit (« Vu » sous mon dernier message), puis écrit ; tout arrive sans recharger, le nouveau message en fondu,
       // et la conversation est relue puis marquée lue une fois de plus.
       chat.participants.find((item) => item.conversation_id === chatId(1) && item.user_id === AGENT_ID).last_read_at = new Date(CHAT_NOW.getTime() + 60_000).toISOString();
       chatServer.pushChange('conversation_participants');
-      await page.waitForFunction(() => [...document.querySelectorAll('.dm-msg.is-out .dm-status .dm-check')].every((el) => el.getAttribute('aria-label') === 'Lu'), null, { timeout: 8000 })
-        .catch(() => problems.push(`${M} : coches non mises à jour après la lecture de l'agence`));
+      await page.waitForFunction(() => [...document.querySelectorAll('.dm-send-status')].map((el) => el.textContent).join() === 'Vu', null, { timeout: 8000 })
+        .catch(() => problems.push(`${M} : « Vu » absent sous mon dernier message après la lecture de l'agence`));
       mark = chat.calls.length;
       chat.messages.push({
         id: messageId(8), conversation_id: chatId(1), sender_id: AGENT_ID, kind: 'text', client_id: messageId(8), content: chatText('Je vous appelle demain matin pour organiser la suite.'),
