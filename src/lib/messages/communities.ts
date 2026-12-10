@@ -40,7 +40,7 @@ export function categoryOf(value: string | null | undefined): (typeof COMMUNITY_
 
 /** Couvertures dessinées par l'app (aucune image téléchargée) : dégradé du haut à gauche vers le bas à droite. */
 export const COMMUNITY_COVERS = [
-  { value: 'brand', label: 'Bleu Nidalo', from: '#3C5CB0', to: '#3C5CB0', icon: 'usersRound' },
+  { value: 'brand', label: 'Bleu Nidalo', from: '#0065F2', to: '#0065F2', icon: 'usersRound' },
   { value: 'sky', label: 'Ciel', from: '#6AA8FF', to: '#396CDF', icon: 'building2' },
   { value: 'night', label: 'Nuit', from: '#0B1650', to: '#1C3557', icon: 'house' },
   { value: 'emerald', label: 'Émeraude', from: '#02714F', to: '#1FA37A', icon: 'trees' },

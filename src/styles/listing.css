@@ -8,12 +8,12 @@
   --k: 0.81875;
   --spec-navy: #242D38;
   --spec-gray: #75808B;
-  --spec-blue: #3C5CB0;
-  --spec-value-blue: #3C5CB0;
+  --spec-blue: #0065F2;
+  --spec-value-blue: #0065F2;
   --spec-rule: #F1F3F5;
   --spec-card-border: #E6E9EE;
-  --spec-circle: #EEF2FA;
-  --spec-banner-label: #DCE3F3;
+  --spec-circle: #EDF4FE;
+  --spec-banner-label: #EDF4FE;
   --spec-light-box: #F6F7F9;
   --spec-light-border: #E6E9EE;
   --spec-track: #F1F3F5;
@@ -118,7 +118,7 @@ div.gallery-page { cursor: default; }
 .hc-price-secondary { color: var(--text-secondary); font-size: 12px; font-weight: 500; white-space: nowrap; }
 .hc-offer { display: inline-flex; align-items: center; gap: 6px; height: 32px; margin: 8px 0 4px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--blue-soft); color: var(--blue); font-size: 13px; font-weight: 700; cursor: pointer; }
 .hc-offer .icon { width: 14px; height: 14px; }
-.hc-offer:hover { background: #DDE7F9; }
+.hc-offer:hover { background: #DCE9FD; }
 a.hc-offer { text-decoration: none; }
 .hc-offer:disabled { opacity: 0.6; cursor: default; }
 .hc-condition { margin: 0; color: var(--text-secondary); font-size: 12px; font-weight: 600; letter-spacing: -0.03em; }
@@ -133,12 +133,63 @@ a.hc-offer { text-decoration: none; }
 .hc-fact dt { color: var(--text-secondary); font-size: 11px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.2; white-space: nowrap; }
 .hc-end { height: 15.5px; }
 
+/* En-tête du téléphone, « version B » de l'app (ListingSummaryCard, Romain 03/12) : tout est centré, sans icône ni
+   capitales. Les règles .hc-* ci-dessus restent celles des pièces de l'ordinateur (DesktopLayout.tsx), qui garde sa
+   maquette. Mesures de l'app en points ; hauteur de ligne d'Inter : 1,2109 × la taille. La marge de la carte compte
+   son contour de 1 (20 / 20 / 18 dans l'app, contour compris). */
+.header-b {
+  display: flex; flex-direction: column; align-items: center; padding: 19px 19px 17px; border-color: #ECEAE4; border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(31, 38, 48, 0.04); line-height: 1.2109; text-align: center;
+}
+.header-b > * { max-width: 100%; }
+.header-b .hc-category {
+  display: flex; align-items: center; min-height: 24px; margin: 0; padding: 3px 8px; border-radius: 6px;
+  background: var(--tone-soft, #EAF3ED); color: var(--tone-ink, #2A6B3E); font-size: 12.5px; font-weight: 600; letter-spacing: 0;
+}
+.header-b .hc-category.is-buy { --tone-soft: var(--blue-soft); --tone-ink: var(--blue); }
+.header-b .hc-category.is-rent { --tone-soft: #E3F1EF; --tone-ink: #2C7A72; }
+.header-b .hc-category.is-invest { --tone-soft: #E6F0EA; --tone-ink: #2F7A4E; }
+.header-b .hc-category.is-hotel { --tone-soft: #F8EED8; --tone-ink: #946B1E; }
+/* Prix, puis le prix au m² (ou « /mois hors charges ») sur sa propre ligne ; chiffres à chasse fixe. */
+.header-b .hc-price { align-self: stretch; flex-direction: column; flex-wrap: nowrap; align-items: stretch; margin: 12px 0 0; }
+.header-b .hc-price-value {
+  overflow: hidden; color: #161B22; font-size: 32px; font-weight: 700; letter-spacing: -0.8px; text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.header-b .hc-price-secondary { color: #6B727D; font-size: 15px; font-weight: 400; white-space: normal; font-variant-numeric: tabular-nums; }
+.header-b .hc-price-note { margin: 3px 0 0; color: #6B727D; }
+.header-b .hc-condition { margin: 4px 0 0; color: #6B727D; }
+/* Titre du vendeur : 2 lignes au plus. */
+.header-b .hc-title {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 10px 0 0; color: #1F2630;
+  font-size: 17px; font-weight: 600; letter-spacing: -0.2px; line-height: 1.2109; overflow-wrap: anywhere;
+}
+.header-b .hc-location { display: block; margin: 2px 0 0; color: #6B727D; font-size: 15px; font-weight: 400; letter-spacing: 0; overflow-wrap: anywhere; }
+/* Chiffres clés : colonnes égales, un trait de 1 sur le bord gauche à partir de la deuxième (il ne prend pas de place). */
+.header-b .hc-facts {
+  align-self: stretch; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; margin: 18px 0 0; padding: 16px 0 0;
+  border-top: 1px solid #EEECE7;
+}
+.header-b .hc-fact { position: relative; height: auto; gap: 2px; padding: 0 6px; }
+.header-b .hc-fact + .hc-fact { border-left: 0; }
+.header-b .hc-fact + .hc-fact::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 1px; background: #EEECE7; }
+.header-b .hc-fact dd {
+  max-width: none; overflow: visible; color: #161B22; font-size: 17px; font-weight: 600; letter-spacing: 0; line-height: 1.2109;
+  font-variant-numeric: tabular-nums;
+}
+.header-b .hc-fact dt { color: #6B727D; font-size: 13px; font-weight: 400; letter-spacing: 0; line-height: 1.2109; }
+/* Une colonne ne tient pas (layoutFacts) : l'un sous l'autre, à 12 d'écart, sur plusieurs lignes au besoin. */
+.header-b .hc-facts.is-stacked { display: flex; flex-direction: column; gap: 12px; }
+.header-b .hc-facts.is-stacked .hc-fact::before { display: none; }
+.header-b .hc-facts.is-stacked .hc-fact :is(dt, dd) { white-space: normal; }
+
 .visit-card { display: flex; align-items: center; gap: 11.5px; padding: 15px 17.5px; }
 .visit-icon { flex: none; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; color: #5B6571; }
 .visit-icon .icon { width: 17.3px; height: 17.3px; }
 .visit-text { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: 1.366; }
 .visit-title { color: var(--ink); font-size: 14px; font-weight: 700; letter-spacing: -0.039em; }
-.visit-subtitle { color: var(--text-secondary); font-size: 11.5px; font-weight: 500; letter-spacing: -0.032em; }
+/* Gris secondaire de la fiche de l'app (#67707C). */
+.visit-subtitle { color: #67707C; font-size: 11.5px; font-weight: 500; letter-spacing: -0.032em; }
 /* « Agenda » et « Demander » (capsule de l'app, 32 px, zone de toucher de 44) ; demande envoyée : toute la carte ouvre
    la demande. */
 .visit-agenda { position: relative; flex: none; display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); font-size: 13px; font-weight: 700; text-decoration: none; }
@@ -151,9 +202,10 @@ a.visit-card { color: inherit; text-decoration: none; }
 /* ——— Barre du bas ———
    Annonce d'un autre : la barre de contact « Duo » (ContactBar.tsx, ListingContactBar.swift), deux capsules qui
    flottent au-dessus de la fiche sur un dégradé de la couleur de la page (les 112 derniers pixels, sans toucher).
-   Courbes de Romain : Morph, Appui, Rebond (les autres sont dans contactBar.ts). Ses couleurs viennent de captures
-   (Display P3) ; le bleu est celui de l'app (#3C5CB0, qui s'affiche #435BAA en Display P3). L'app est en mode clair :
-   la barre aussi. */
+   Courbes : Morph, Appui, Rebond (les autres sont dans contactBar.ts). Le gris de la bordure et de l'ombre de
+   « Appeler » vient de captures (Display P3) ; les bleus sont ceux de la marque, comme dans l'app (Color.brand,
+   brandPressed, brandSoft) : #0065F2, #004DDA appuyé, #EDF4FE à 96 % pour « Appeler » appuyé, et le halo des boutons
+   pleins sous « Envoyer un message ». L'app est en mode clair : la barre aussi. */
 .duo-bar { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; padding: 0 20px max(10px, env(safe-area-inset-bottom) + 2px); pointer-events: none; }
 .duo-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 112px; background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0.94)); pointer-events: none; }
 /* Tablette : les capsules gardent la largeur de l'ancienne barre (520 px), au centre. */
@@ -165,18 +217,15 @@ a.visit-card { color: inherit; text-decoration: none; }
   --duo-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
   --duo-border: rgba(31, 36, 48, 0.07);
   --duo-call-shadow: 0 8px 22px rgba(31, 36, 48, 0.1), 0 1px 3px rgba(31, 36, 48, 0.08);
-  --duo-call-pressed: rgba(232, 236, 247, 0.96);
-  --duo-message-pressed: #384E96;
-  --duo-message-shadow: 0 10px 24px rgba(41, 57, 120, 0.28), 0 1px 3px rgba(41, 57, 120, 0.18);
+  --duo-call-pressed: rgba(237, 244, 254, 0.96);
+  --duo-message-pressed: #004DDA;
+  --duo-message-shadow: var(--brand-glow);
   position: relative; display: flex; align-items: center; justify-content: space-between; height: 56px; color-scheme: light;
 }
 @supports (color: color(display-p3 0 0 0)) {
   .duo-row {
     --duo-border: color(display-p3 0.1216 0.1412 0.1882 / 0.07);
     --duo-call-shadow: 0 8px 22px color(display-p3 0.1216 0.1412 0.1882 / 0.1), 0 1px 3px color(display-p3 0.1216 0.1412 0.1882 / 0.08);
-    --duo-call-pressed: color(display-p3 0.9098 0.9255 0.9686 / 0.96);
-    --duo-message-pressed: color(display-p3 0.2196 0.3059 0.5882);
-    --duo-message-shadow: 0 10px 24px color(display-p3 0.1608 0.2235 0.4706 / 0.28), 0 1px 3px color(display-p3 0.1608 0.2235 0.4706 / 0.18);
   }
 }
 /* Arrivée : chaque capsule monte de 90 px, de 90 % à 100 % et en fondu (Ressort 0,52 s ; easeOut 0,3 s si réduit). */
@@ -196,13 +245,13 @@ a.visit-card { color: inherit; text-decoration: none; }
 /* Fond, bordure et ombres ; l'appui le fonce en 0,08 s, il revient en 0,30 s. */
 .duo-face { position: absolute; inset: 0; border-radius: inherit; transition: background-color 0.3s var(--duo-press); }
 .duo-capsule.is-pressed .duo-face { transition-duration: 0.08s; }
-/* « Appeler » : blanc à 92 % sur un flou d'arrière-plan, bordure #1F2430 à 7 %, ombre douce ; appuyé, #E8ECF7 à 96 %. */
+/* « Appeler » : blanc à 92 % sur un flou d'arrière-plan, bordure #1F2430 à 7 %, ombre douce ; appuyé, #EDF4FE à 96 %. */
 .duo-call .duo-face {
   background-color: rgba(255, 255, 255, 0.92); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);
   box-shadow: inset 0 0 0 1px var(--duo-border), var(--duo-call-shadow);
 }
 .duo-call.is-pressed .duo-face { background-color: var(--duo-call-pressed); }
-/* « Envoyer un message » : bleu de l'app, ombre bleue, fin reflet blanc de 1 px en haut, à l'intérieur ; appuyé, #384E96. */
+/* « Envoyer un message » : bleu de l'app, halo bleu, fin reflet blanc de 1 px en haut, à l'intérieur ; appuyé, #004DDA. */
 .duo-message { color: #FFFFFF; }
 .duo-message .duo-face { background-color: var(--app-brand); box-shadow: var(--duo-message-shadow); }
 .duo-message .duo-face::after {
@@ -239,8 +288,9 @@ a.visit-card { color: inherit; text-decoration: none; }
   .duo-capsule.is-pressed { transform: none; }
 }
 
-/* Sa propre annonce : barre blanche sur toute la largeur, « Voir les demandes » (bleu clair) et « Gérer l'annonce »
-   (bleu), 46 px de haut, rayon 12, pictogrammes de 18 px et texte de 14 px gras. Tablette : 520 px au centre.
+/* Sa propre annonce : barre blanche sur toute la largeur, « Voir les demandes » (bleu clair) et « Gérer l’annonce »
+   (bleu, avec le halo des boutons pleins), 46 px de haut, rayon 12, pictogrammes de 18 px et texte de 15 px demi-gras
+   resserré de 0,9 %, comme l'app. Tablette : 520 px au centre.
    Ordinateur : la barre à la largeur de la colonne de 720 px, ses boutons sur 520 px au centre. */
 .owner-bar {
   position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; display: flex; gap: 10px;
@@ -248,7 +298,7 @@ a.visit-card { color: inherit; text-decoration: none; }
 }
 .owner-bar-button {
   flex: 1 1 0; min-width: 0; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0;
-  border: 0; border-radius: 12px; font: 700 14px/1.2 var(--app-font); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  border: 0; border-radius: 12px; font: 600 15px/1.2 var(--app-font); letter-spacing: -0.009em; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .owner-bar-button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .owner-bar-button .icon { flex: none; width: 18px; height: 18px; }
@@ -308,9 +358,9 @@ a.visit-card { color: inherit; text-decoration: none; }
 .spec-bar-track { height: calc(9px * var(--k)); }
 .spec-bar-track span { display: block; height: 100%; border-radius: 0 calc(5px * var(--k)) calc(5px * var(--k)) 0; transition: width 0.45s ease-out; }
 .spec-badge { flex: none; display: inline-flex; align-items: center; height: calc(26px * var(--k)); padding: 0 calc(10px * var(--k)); border-radius: 999px; font-size: calc(13px * var(--k)); font-weight: 700; white-space: nowrap; }
-.spec-badge-listing { background: #EEF2FA; color: var(--spec-blue); }
+.spec-badge-listing { background: #EDF4FE; color: var(--spec-blue); }
 .spec-badge-legal { background: #F1F3F5; color: #5B6571; }
-.spec-badge-simulation { background: #EEF2FA; color: var(--spec-blue); }
+.spec-badge-simulation { background: #EDF4FE; color: var(--spec-blue); }
 
 /* « Votre mois type » (MonthTypeBar de l'app) : barre de 14 à 16 sous le titre, segments posés à leur place (2 entre
    eux), bouts arrondis ; trait bleu marine de 2 × 20 où s'arrêtent les loyers ; dessous, à 8, le libellé du loyer
@@ -396,10 +446,10 @@ a.visit-card { color: inherit; text-decoration: none; }
 .origin-row { display: flex; align-items: center; gap: 6px; }
 .origin-row dt { flex: 1; min-width: 0; color: var(--text-secondary); font-size: 14px; font-weight: 500; }
 .origin-row dd { margin: 0; display: flex; align-items: center; gap: 8px; }
-.origin-chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 999px; background: #EEF2FA; color: #3C5CB0; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.origin-chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 999px; background: #EDF4FE; color: #0065F2; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
 .origin-chip .icon { width: 12px; height: 12px; }
 .origin-amount { color: var(--ink); font-size: 15px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.info-note { margin: 0; display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 12px; background: #EEF2FA; color: #75808B; font-size: 12.5px; font-weight: 500; }
+.info-note { margin: 0; display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 12px; background: #EDF4FE; color: #75808B; font-size: 12.5px; font-weight: 500; }
 .info-note .icon { flex: none; width: 14px; height: 14px; margin-top: 2px; }
 
 .description-text { margin: 0; color: #5B6571; font-size: 15px; font-weight: 500; line-height: 23.5px; white-space: pre-line; overflow-wrap: anywhere; }
@@ -431,7 +481,7 @@ a.visit-card { color: inherit; text-decoration: none; }
 .publisher-buttons { display: flex; gap: 10px; }
 .publisher-buttons .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @container (max-width: 329.98px) { .publisher-buttons { flex-direction: column; } }
-.publisher-avatar { flex: none; width: 52px; height: 52px; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 50%; background: #EEF2FA; color: var(--blue); font-size: 16.6px; font-weight: 700; }
+.publisher-avatar { flex: none; width: 52px; height: 52px; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 50%; background: #EDF4FE; color: var(--blue); font-size: 16.6px; font-weight: 700; }
 .publisher-avatar.pro { border-radius: 13.5px; background: var(--app-navy); color: #FFFFFF; }
 .publisher-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .publisher-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
@@ -467,7 +517,7 @@ a.visit-card { color: inherit; text-decoration: none; }
 /* Plus précis que la feuille du moteur de carte (.maplibregl-map), chargée après. */
 .location-map > .location-map-canvas { position: absolute; inset: 0; }
 .location-map.map-failed { display: flex; align-items: center; justify-content: center; padding: 16px; color: var(--text-secondary); font-size: 14px; text-align: center; }
-.map-circle { position: absolute; left: 0; top: 0; z-index: 1; border: 2px solid #3C5CB0; border-radius: 50%; background: rgba(60, 92, 176, 0.18); pointer-events: none; }
+.map-circle { position: absolute; left: 0; top: 0; z-index: 1; border: 2px solid #0065F2; border-radius: 50%; background: rgba(0, 101, 242, 0.18); pointer-events: none; }
 .map-house { position: absolute; left: 0; top: 0; z-index: 1; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border: 3px solid #FFFFFF; border-radius: 50%; background: var(--blue); color: #FFFFFF; box-shadow: 0 3px 12px rgba(36, 45, 56, 0.25); pointer-events: none; }
 .map-house .icon { width: 19px; height: 19px; }
 .map-attribution { margin: 0; display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.8); color: var(--text-secondary); font-size: 9px; line-height: 1.25; }

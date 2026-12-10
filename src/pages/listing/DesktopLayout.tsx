@@ -16,7 +16,7 @@ import { HeaderFacts, OfferAction, PriceLine } from './TopCards';
 // annonce) ; à gauche, sous les photos, les chiffres clés.
 
 /** Couleur de la pastille : celle de la catégorie de recherche du bien (Acheter, Louer, Investir, Hôtels ; bleu sinon). */
-const TONES: Record<CardKind, 'buy' | 'rent' | 'invest' | 'hotel'> = {
+export const TONES: Record<CardKind, 'buy' | 'rent' | 'invest' | 'hotel'> = {
   purchase: 'buy', rental: 'rent', investment: 'invest', hotel: 'hotel', commercial: 'buy', office: 'buy', land: 'buy', building: 'buy',
 };
 
@@ -174,7 +174,7 @@ export function OwnerButtons({ onRequests, onManage }: { onRequests: () => void;
       </button>
       <button type="button" className="owner-bar-button owner-bar-manage" onClick={onManage}>
         <Icon name="squarePen" />
-        <span>Gérer l'annonce</span>
+        <span>Gérer l’annonce</span>
       </button>
     </div>
   );

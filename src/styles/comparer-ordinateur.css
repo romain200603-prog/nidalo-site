@@ -36,7 +36,7 @@
   .cmpd .cmpm-mixed .icon { width: 17px; height: 17px; margin-top: 3px; }
   .cmpd .cmpm-add { gap: 8px; height: 44px; padding: 0 18px; border-radius: 12px; font: 600 15px/1 var(--app-font); }
   .cmpd .cmpm-add .icon { width: 17px; height: 17px; }
-  .cmpd .cmpm-add:hover { background: #E4EAF6; }
+  .cmpd .cmpm-add:hover { background: #E3ECFA; }
   .cmpd .cmpm-clear { height: 44px; margin-left: auto; padding: 0 16px; border-radius: 12px; font: 600 15px/1 var(--app-font); }
   .cmpd .cmpm-clear:hover { background: #FCE9E9; }
 

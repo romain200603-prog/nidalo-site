@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { formatArea } from '../../lib/format';
 import { HotelPerformance, type Decimal, type RentalCost } from '../../lib/investment';
-import { capacity, cardEuros, cardEuros1, cardPercent, thin } from '../../lib/listing/money';
+import { capacity, cardEuros, cardEuros1, cardPercent, euros, narrow, thin } from '../../lib/listing/money';
 import type { FinancingChoice, FinancingOptions, ProfitabilityBadge, ProfitabilityView } from '../../lib/listing/profitability';
 import { D } from '../../lib/investment/decimal';
-import { MONTH_COLORS, MonthBar } from '../../lib/listing/monthBar';
+import { HOTEL_CHARGES_BAR_ID, hotelMonthBar, hotelMonthBarSpokenText, MONTH_COLORS, MonthBar } from '../../lib/listing/monthBar';
 import { ExtraIcon } from './icons';
 import { MonthTypeBar } from './MonthTypeBar';
-import { ProfitabilityFigures } from './ProfitabilityFigures';
+import { HotelFigures, ProfitabilityFigures } from './ProfitabilityFigures';
 import {
   BADGES, SPEC_COLORS, SpecBanner, SpecBarRow, SpecBlockTitle, SpecBoxValue, SpecCard, SpecCardHeader, SpecFootnote,
   SpecNote, SpecResultBox, SpecSegmentRow, SpecSimulator, SpecSplit, SpecTotalRow, SpecValueBox, SpecValueCaption, type Badge,
@@ -17,7 +17,7 @@ import {
 // Bloc propre à la catégorie, en haut de la fiche (ListingCategorySections.swift et ListingTopCards.swift) :
 // « Coût de la location » (Location), « Rentabilité hôtelière » (Hôtels) ou « Rentabilité » (vente avec loyer).
 
-const { blue, valueBlue, orange, grayBlue, green, red, navy } = SPEC_COLORS;
+const { blue, valueBlue, orange, grayBlue, green, navy } = SPEC_COLORS;
 /** Longueur d'une barre (TopCardFormat.double(part / total)). */
 const ratio = (part: Decimal, total: Decimal) => (total.gt(0) ? part.dividedBy(total).toNumber() : 0);
 
@@ -116,7 +116,6 @@ export function HotelSection({ figures }: { figures: HotelPerformance }) {
   const [years, setYears] = useState(20);
   const [rate, setRate] = useState<Decimal>(HotelPerformance.rateOptions[1]);
   const borrowing = figures.borrowingCapacity(years, rate);
-  const margin = figures.margin;
   const kpis = [
     figures.occupancyRate !== null
       ? { icon: <Icon name="bedDouble" />, title: 'Taux d’occupation', suffix: null, sub: 'Communiqué par le vendeur', value: cardPercent(figures.occupancyRate, 0) }
@@ -128,29 +127,43 @@ export function HotelSection({ figures }: { figures: HotelPerformance }) {
       ? { icon: <ExtraIcon name="chartColumn" />, title: 'Prix moyen par chambre', suffix: '(est.)', sub: 'Par nuitée vendue', value: cardEuros(figures.averageRoomRate) }
       : null,
   ].filter((row) => row !== null);
+  // Une seule carte au dessin de la Rentabilité de l'investissement (HotelProfitabilitySection de l'app, Romain 05/12) :
+  // titre centré, colonnes, encadré de l'EBITDA mensuel, « Votre mois type » avec sa barre, puis « Ajuster le
+  // financement » sous un filet. « Indicateurs clés » reste une carte à part.
+  const bar = hotelMonthBar(figures);
+  const chargesKind = bar.segmentKind(HOTEL_CHARGES_BAR_ID);
   return (
     <div className="spec-stack">
-      <SpecCard labelledBy="rentabilite-hoteliere">
+      <SpecCard labelledBy="rentabilite-hoteliere" className="renta-card">
         <SpecCardHeader id="rentabilite-hoteliere" title="Rentabilité hôtelière"
           subtitle="Estimée à partir des performances indiquées par le vendeur" />
-        <SpecSplit main={<>
-          <SpecBanner hotel left={{ label: 'Chiffre d’affaires annuel', value: cardEuros(figures.annualRevenue) }}
-            right={{ label: 'EBITDA', value: cardEuros(figures.ebitda) }} />
-          {margin !== null && (
-            <SpecValueBox title="Marge EBITDA" subtitle={`${cardEuros(figures.ebitda)} / ${cardEuros(figures.annualRevenue)}`}>
-              <SpecBoxValue text={cardPercent(margin, 1)} />
-            </SpecValueBox>
-          )}
-        </>} side={<>
-          <SpecBlockTitle title="Votre performance" legend={[['Entrées', blue], ['Sorties', orange]]} />
-          <div className="spec-rows">
-            <SpecBarRow tight label="Chiffre d’affaires mensuel" detail="(moy.)" amount={cardEuros(figures.monthlyRevenue, true)} ratio={1} color={blue} />
-            <SpecBarRow tight label="Charges d’exploitation" detail="(est.)" amount={cardEuros(figures.monthlyCharges.negated(), true)}
-              ratio={ratio(figures.monthlyCharges, figures.monthlyRevenue)} color={orange} />
+        <SpecSplit main={<HotelFigures figures={figures} />} side={<>
+          <SpecBlockTitle title="Votre mois type" />
+          <MonthTypeBar bar={bar} cashFlow={figures.monthlyEbitda} rentCaption="Chiffre d’affaires mensuel" negativeLabel="Reste"
+            negativeColor="var(--renta-effort-value)" spokenText={hotelMonthBarSpokenText(figures)} />
+          <div className="spec-rows spec-month-rows">
+            <SpecBarRow label="Chiffre d’affaires mensuel" detail="(moy.)" amount={narrow(euros(figures.monthlyRevenue, true))} showsBar={false}
+              amountColor={green} marker={MONTH_COLORS.collectedRent} />
+            <SpecBarRow label="Charges d’exploitation" detail="(est.)" amount={narrow(euros(figures.monthlyCharges.negated(), true))} showsBar={false}
+              amountColor={navy} marker={chargesKind ? MONTH_COLORS[chargesKind] : ''} />
           </div>
-          <SpecTotalRow label="EBITDA mensuel" detail="(moy.)" amount={cardEuros(figures.monthlyEbitda, true)}
-            color={figures.monthlyEbitda.gte(0) ? green : red} />
         </>} />
+
+        <SpecSimulator id="financement-hotel" title="Ajuster le financement">
+          <div className="spec-segment-group">
+            <SpecSegmentRow title="Durée" labelWidth={64} options={HotelPerformance.durationOptions} selected={years}
+              onSelect={setYears} label={(value) => `${value} ans`} />
+            <SpecSegmentRow title="Taux" labelWidth={64} options={HotelPerformance.rateOptions} selected={rate}
+              onSelect={setRate} label={(value) => cardPercent(value, 1)} />
+          </div>
+          <SpecResultBox title="Capacité d’emprunt estimée" value={capacity(borrowing)}>
+            <div className="spec-result-line">
+              <span>Mensualité maximale</span>
+              <span>{cardEuros(figures.maximumMonthlyPayment)}/mois</span>
+            </div>
+          </SpecResultBox>
+          <SpecFootnote text="Hypothèse : l’EBITDA couvre 1,3 fois les mensualités. Le prix de vente n’est pas pris en compte." />
+        </SpecSimulator>
       </SpecCard>
 
       <SpecCard labelledBy="indicateurs-cles">
@@ -172,23 +185,6 @@ export function HotelSection({ figures }: { figures: HotelPerformance }) {
         <div className="spec-kpi-note">
           <SpecNote text="Chiffres indicatifs communiqués par le vendeur, à vérifier sur les bilans." />
         </div>
-      </SpecCard>
-
-      <SpecCard labelledBy="financement-hotel">
-        <h2 id="financement-hotel" className="spec-simulator-title">Ajuster le financement</h2>
-        <div className="spec-segment-group">
-          <SpecSegmentRow title="Durée" labelWidth={64} options={HotelPerformance.durationOptions} selected={years}
-            onSelect={setYears} label={(value) => `${value} ans`} />
-          <SpecSegmentRow title="Taux" labelWidth={64} options={HotelPerformance.rateOptions} selected={rate}
-            onSelect={setRate} label={(value) => cardPercent(value, 1)} />
-        </div>
-        <SpecResultBox title="Capacité d’emprunt estimée" value={capacity(borrowing)}>
-          <div className="spec-result-line">
-            <span>Mensualité maximale</span>
-            <span>{cardEuros(figures.maximumMonthlyPayment)}/mois</span>
-          </div>
-        </SpecResultBox>
-        <SpecFootnote text="Hypothèse : l’EBITDA couvre 1,3 fois les mensualités. Le prix de vente n’est pas pris en compte." />
       </SpecCard>
     </div>
   );
@@ -221,8 +217,8 @@ export function ProfitabilityCard({ view, choice, options, onChange }: {
         <MonthTypeBar bar={bar} cashFlow={view.cashFlow} rentCaption={rentCaption} />
         <div className="spec-rows spec-month-rows">
           {view.rows.map((row) => (
-            <SpecBarRow key={row.id} label={row.label} detail={row.info} badge={row.badge ? ROW_BADGES[row.badge] : null} amount={cardEuros(row.amount, true)}
-              showsBar={false} amountColor={isRent(row) ? green : navy}
+            <SpecBarRow key={row.id} label={row.label} detail={row.info && narrow(row.info)} badge={row.badge ? ROW_BADGES[row.badge] : null}
+              amount={narrow(euros(row.amount, true))} showsBar={false} amountColor={row.amount.gt(0) ? green : navy}
               marker={isRent(row) ? MONTH_COLORS.collectedRent : bar.segmentKind(row.id) ? MONTH_COLORS[row.id] : ''} />
           ))}
         </div>

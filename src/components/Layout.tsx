@@ -43,14 +43,14 @@ export function useShellBadge(section: Section): number {
 /**
  * Barre d'onglets de l'app (AppTabBar.swift), sous 1024 px : Accueil · Favoris · « + » Publier · Messages · Mon compte,
  * chacun avec son libellé dessous, et la pastille des messages non lus sur Messages (`unread`, de useShellBadge ;
- * « 99+ » au-delà de 99, n° 44). Icônes de l'app : maison redessinée (encre de 18, trait de 1,6), cœur Lucide de 24,
- * carré bleu de 28 au « + » de 18, bulle message-square-text de 19,56, circle-user de 22.
+ * « 99+ » au-delà de 99, n° 44). Icônes de l'app : maison redessinée (encre de 20, trait de 1,6), cœur Lucide de 27,
+ * carré bleu de 30 au « + » de 20, bulle message-square-text de 21,96, circle-user de 24,5.
  */
 export function TabBar({ section, unread }: { section: Section; unread: number }) {
   return (
     <nav className="tabbar" aria-label="Menu">
       <a href={PATHS.home} aria-current={current(section === 'home' || section === 'search')}>
-        <span className="tabbar-icon"><StrokeIcon glyph="house" inkWidth={18} lineWidth={1.6} className="icon tabbar-house" /></span>
+        <span className="tabbar-icon"><StrokeIcon glyph="house" inkWidth={20} lineWidth={1.6} className="icon tabbar-house" /></span>
         <span className="tabbar-label">Accueil</span>
       </a>
       <a href={PATHS.favorites} aria-current={current(section === 'favorites')}>

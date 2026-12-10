@@ -18,7 +18,7 @@ export const MONTH_BAR_MINIMUM_WIDTH = 3;
  */
 export const MONTH_COLORS: Record<MonthlyBreakdownKind, string> = {
   collectedRent: '#2F7A4E',
-  loan: '#3C5CB0',
+  loan: '#0065F2',
   nonRecoverableCharges: '#EB6834',
   propertyTax: '#1BAF7A',
   landlordInsurance: '#EDA100',
@@ -125,12 +125,37 @@ export class MonthBar {
 
   /**
    * Lecteur d'écran : « Sur 1 550 € de loyers : crédit 1 267 €, charges 45 €, taxe foncière 70 €, reste 131 € ».
-   * `cashFlow` : le cash-flow du moteur, affiché aussi à droite sous la barre.
+   * `cashFlow` : le cash-flow du moteur, affiché aussi à droite sous la barre. `names` : la même phrase avec d'autres
+   * mots (l'hôtel) ; `expenseNames` donne le nom lu d'une dépense par son identifiant, sinon celui de sa sorte.
    */
-  spokenText(cashFlow: DecimalLike): string {
+  spokenText(cashFlow: DecimalLike, names: { incomeName?: string; expenseNames?: Record<string, string>; negativeName?: string } = {}): string {
+    const { incomeName = 'loyers', expenseNames = {}, negativeName = 'effort d’épargne' } = names;
     const flow = D(cashFlow);
-    const parts = this.expenses.map((expense) => `${SPOKEN_NAMES[expense.kind]} ${wholeEuros(expense.amount)}`);
-    parts.push(flow.lt(0) ? `effort d’épargne ${wholeEuros(flow.negated())}` : `reste ${wholeEuros(flow)}`);
-    return `Sur ${wholeEuros(this.income)} de loyers : ${parts.join(', ')}`;
+    const parts = this.expenses.map((expense) => `${expenseNames[expense.id] ?? SPOKEN_NAMES[expense.kind]} ${wholeEuros(expense.amount)}`);
+    parts.push(flow.lt(0) ? `${negativeName} ${wholeEuros(flow.negated())}` : `reste ${wholeEuros(flow)}`);
+    return `Sur ${wholeEuros(this.income)} de ${incomeName} : ${parts.join(', ')}`;
   }
+}
+
+// MARK: - Mois type de l'hôtel (extension de HotelPerformance dans l'app)
+
+/** Identifiant de la seule dépense de la barre de l'hôtel : les charges d'exploitation. */
+export const HOTEL_CHARGES_BAR_ID = 'charges';
+
+/** Ce que la barre de l'hôtel lit dans ses chiffres (HotelPerformance). */
+type HotelMonth = { monthlyRevenue: Decimal; monthlyCharges: Decimal; monthlyEbitda: Decimal };
+
+/**
+ * Barre de « Votre mois type » d'un hôtel : le chiffre d'affaires mensuel, les charges d'exploitation (à la couleur des
+ * charges de l'investissement), puis le reste (l'EBITDA mensuel) en vert.
+ */
+export function hotelMonthBar(figures: HotelMonth): MonthBar {
+  return new MonthBar(figures.monthlyRevenue, [{ id: HOTEL_CHARGES_BAR_ID, kind: 'nonRecoverableCharges', amount: figures.monthlyCharges }]);
+}
+
+/** « Sur 98 333 € de chiffre d’affaires mensuel : charges d’exploitation 78 667 €, reste 19 667 € ». */
+export function hotelMonthBarSpokenText(figures: HotelMonth): string {
+  return hotelMonthBar(figures).spokenText(figures.monthlyEbitda, {
+    incomeName: 'chiffre d’affaires mensuel', expenseNames: { [HOTEL_CHARGES_BAR_ID]: 'charges d’exploitation' }, negativeName: 'reste négatif',
+  });
 }

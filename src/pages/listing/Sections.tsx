@@ -225,7 +225,7 @@ export function ReportRow({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" className="listing-report" onClick={onClick}>
       <Icon name="flag" />
-      Signaler l'annonce
+      Signaler l’annonce
     </button>
   );
 }

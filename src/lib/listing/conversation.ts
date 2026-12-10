@@ -94,8 +94,8 @@ export async function openListingConversation(listingId: string, me: string | nu
 }
 
 /** Fenêtre de la fiche quand la conversation ne s'ouvre pas (« Envoyer un message », « Faire une offre », n° 68). */
-export const CONVERSATION_ERROR_TITLE = 'Impossible d\'ouvrir la conversation';
-export const CONVERSATION_FALLBACK = 'La conversation n\'a pas pu s\'ouvrir. Vérifiez votre connexion.';
+export const CONVERSATION_ERROR_TITLE = 'Impossible d’ouvrir la conversation';
+export const CONVERSATION_FALLBACK = 'La conversation n’a pas pu s’ouvrir. Vérifiez votre connexion.';
 
 /**
  * Texte de la fenêtre, comme conversationErrorMessage de la fiche : le message du serveur quand il y en a un (texte

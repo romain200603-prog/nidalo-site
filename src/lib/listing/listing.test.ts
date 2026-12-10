@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { testRow } from '../testRows';
 import { HotelPerformance, RentalCost } from '../investment';
 import { readAsset, rentalDetails } from './fields';
-import { capacity, cardEuros, cardEuros1, cardPercent, signedCents } from './money';
+import { capacity, cardEuros, cardEuros1, cardPercent, euros, narrow, signedCents } from './money';
 import { initials, memberSince, publicName, publisherFrom } from './publisher';
 import {
   buyerFees, energyLines, feesLabel, featureRows, floorLabel, footnote, headerFacts, hotelActivity, leaseDuration, priceFeesNote, priceSecondary,
@@ -43,6 +43,16 @@ describe('Coût de la location (RentalAndHotelFiguresTests)', () => {
     expect(cardEuros(-78_666.67, true)).toBe(`−78${nb}667${nb}€`);
     expect(cardEuros1(16.428)).toBe(`16,4${nb}€`);
     expect(signedCents(-62.184)).toBe(`−62,18${nb}€`);
+  });
+
+  it('écriture de la fiche : espaces fines insécables à la place des insécables (FicheType.narrow)', () => {
+    const fine = '\u202F';
+    expect(narrow(`1${nb}260${nb}€`)).toBe(`1${fine}260${fine}€`);
+    expect(narrow(cardPercent('0.0551', 2))).toBe(`5,51${fine}%`);
+    // Le cash-flow de l'encadré : signé, à l'euro.
+    expect(narrow(euros('-62.184', true))).toBe(`−62${fine}€`);
+    expect(narrow(euros('1485.5', true))).toBe(`+1${fine}486${fine}€`);
+    expect(narrow('Sans espace')).toBe('Sans espace');
   });
 
   it('arrondit comme l’app : euros loin de zéro, centimes et pourcentages au pair (ICU)', () => {
@@ -247,7 +257,7 @@ describe('Textes de la fiche', () => {
       asset_details: { hotel: { _0: { annualRevenue: { value: 1_180_000, origin: 'seller' }, occupancyRate: { value: 0.78, origin: 'estimated' }, financialYear: 2025 } } },
     });
     const activity = hotelActivity(row)!;
-    expect(activity.rows.map((r) => r.title)).toEqual(['Chiffre d\'affaires 2025', 'Taux d\'occupation']);
+    expect(activity.rows.map((r) => r.title)).toEqual(['Chiffre d’affaires 2025', 'Taux d’occupation']);
     expect(activity.rows[1]).toMatchObject({ amount: `78${nb}%`, origin: 'estimated' });
     expect(activity.showsNote).toBe(true);
     expect(readAsset(testRow({ asset_details: { land: { _0: { zoning: 'UB', buildability: { floorArea: 300, documentReference: 'PLU 2024' } } } } }))).toMatchObject({
@@ -267,8 +277,11 @@ describe('Mentions obligatoires des annonces', () => {
     expect(lines).toEqual([
       'Consommation : 455 kWh/m²/an',
       'Logement à consommation énergétique excessive : classe G',
-      `Montant estimé des dépenses annuelles d'énergie pour un usage standard : entre 1${s}910${nb}€ et 2${s}630${nb}€ par an.`,
+      `Montant estimé des dépenses annuelles d’énergie pour un usage standard : entre 1${s}910${nb}€ et 2${s}630${nb}€ par an.`,
     ]);
+    // L'affiche garde l'apostrophe droite, comme celle de l'app.
+    const poster = energyLines(testRow({ energy_class: 'C', primary_energy_consumption: null, annual_energy_cost_min: 1_910, annual_energy_cost_max: 2_630 }), '\'');
+    expect(poster).toEqual([`Montant estimé des dépenses annuelles d'énergie pour un usage standard : entre 1${s}910${nb}€ et 2${s}630${nb}€ par an.`]);
     const letterOnly = (over: Parameters<typeof testRow>[0]) =>
       energyLines(testRow({ primary_energy_consumption: null, annual_energy_cost_min: null, annual_energy_cost_max: null, ...over }));
     expect(letterOnly({ property_type: 'house', energy_class: 'F' })).toEqual(['Logement à consommation énergétique excessive : classe F']);

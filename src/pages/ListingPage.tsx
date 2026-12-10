@@ -30,7 +30,7 @@ import { Spinner } from './account/parts';
 import { ActionBar } from './listing/ActionBar';
 import { HotelSection, ProfitabilityCard, RentalCostCard } from './listing/CategoryCards';
 import { backTarget, coordinateOf, hotelPerformanceOf, rentalCostOf, toggleListingCompare } from './listing/data';
-import { ContactButtons, FactsCard, OwnerButtons, PriceCard, TitleBar } from './listing/DesktopLayout';
+import { ContactButtons, FactsCard, OwnerButtons, PriceCard, TitleBar, TONES } from './listing/DesktopLayout';
 import { AlertDialog, NoPhoneDialog } from './listing/Dialogs';
 import { Gallery } from './listing/Gallery';
 import { LocationSection } from './listing/Location';
@@ -175,6 +175,7 @@ function ListingView({ row, mode }: { row: ListingRow; mode: SearchMode | null }
             ) : (
               <HeaderCard
                 category={CATEGORY_LABELS[kind]}
+                tone={TONES[kind]}
                 price={formatPrice(price)}
                 priceSecondary={priceSecondary(row)}
                 priceNote={priceFeesNote(row)}

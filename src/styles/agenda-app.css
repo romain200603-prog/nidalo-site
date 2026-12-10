@@ -20,7 +20,7 @@
 .app-agenda-plus:focus-visible { outline: none; }
 .app-agenda-plus:focus-visible .app-agenda-plus-circle { outline: 3px solid var(--app-brand); outline-offset: 2px; }
 @media (hover: hover) {
-  .app-agenda-plus:hover .app-agenda-plus-circle { background: #E2E8F6; }
+  .app-agenda-plus:hover .app-agenda-plus-circle { background: #E1EAFA; }
 }
 
 /* Onglets : piste #F1F3F5 (coins 16, 4 de marge), onglets de 38 ; le choisi sur fond blanc (coins 12, ombre légère :
@@ -127,7 +127,7 @@
 .dsc-menu-button.app-visit-more { width: 38px; height: 38px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--app-border); color: var(--app-navy); }
 .dsc-menu-button.app-visit-more .icon { width: 18px; height: 18px; }
 @media (hover: hover) {
-  .app-visit-button.is-soft:hover { background: #E2E8F6; }
+  .app-visit-button.is-soft:hover { background: #E1EAFA; }
   .app-visit-button.is-outline:hover:not(:disabled), .dsc-menu-button.app-visit-more:hover { background: #F4F6F8; }
 }
 
@@ -144,7 +144,7 @@
 .app-session:focus-visible { outline: 3px solid var(--app-brand); outline-offset: 2px; }
 .app-session-icon {
   display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 13px;
-  background: #EEF2FA; color: #3C5CB0;
+  background: #EDF4FE; color: #0065F2;
 }
 .app-session-icon .icon { width: 19px; height: 19px; }
 .app-session-text { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
@@ -247,7 +247,7 @@
 }
 @media (hover: hover) {
   .app-request-primary:not(:disabled):hover { background: var(--app-brand-pressed); }
-  .app-request-secondary:not(:disabled):hover { background: #E2E8F6; }
+  .app-request-secondary:not(:disabled):hover { background: #E1EAFA; }
   .app-request-listing:hover, .app-request-link:hover { background: #F9FAFB; }
 }
 
@@ -376,7 +376,7 @@
 .app-detail-actions { display: flex; flex-direction: column; gap: 10px; }
 .app-detail-button {
   display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 46px; margin: 0; padding: 0 12px; border: 0;
-  border-radius: 13px; background: rgba(60, 92, 176, 0.1); color: var(--app-brand); font: 600 14px/18px var(--app-font);
+  border-radius: 13px; background: rgba(0, 101, 242, 0.1); color: var(--app-brand); font: 600 14px/18px var(--app-font);
   text-decoration: none; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .app-detail-button.is-danger { background: rgba(192, 57, 43, 0.1); color: #C0392B; }
@@ -384,7 +384,7 @@
 .app-detail-button:disabled { opacity: 0.45; cursor: default; }
 .app-detail-button:focus-visible, .app-detail-note:focus-visible { outline: 3px solid var(--app-brand); outline-offset: 2px; }
 @media (hover: hover) {
-  .app-detail-button:not(:disabled):hover { background: rgba(60, 92, 176, 0.16); }
+  .app-detail-button:not(:disabled):hover { background: rgba(0, 101, 242, 0.16); }
   .app-detail-button.is-danger:not(:disabled):hover { background: rgba(192, 57, 43, 0.16); }
 }
 .app-detail-help { color: var(--app-text-secondary); font: 400 12.5px/17px var(--app-font); }

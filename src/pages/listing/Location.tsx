@@ -132,7 +132,7 @@ export function LocationSection({ coordinate, isApproximate, place, card, isRent
     return () => observer.disconnect();
   }, [near, coordinate]);
 
-  const caption = isApproximate ? `Localisation approximative : le ${isRental ? 'propriétaire' : 'vendeur'} n'indique que le quartier.` : place;
+  const caption = isApproximate ? `Localisation approximative : le ${isRental ? 'propriétaire' : 'vendeur'} n’indique que le quartier.` : place;
   return (
     <SectionCard id="localisation" title="Localisation">
       <div className="location">

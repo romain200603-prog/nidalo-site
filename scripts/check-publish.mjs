@@ -712,7 +712,7 @@ try {
     // Avec la pastille « Brouillon », « Publier une annonce » ne tient plus : il rapetisse à 80 % (16 px), puis se coupe.
     await page.waitForFunction((sel) => getComputedStyle(document.querySelector(sel)).opacity === '1', CONTINUE, { timeout: 3000 }).catch(() => undefined);
     const chosen = await frame();
-    expectSame(N, 'étape 1 choisie', [chosen.title, chosen.pill, chosen.buttons], [['16px', '700', '13px'], ['Brouillon', 36, 'rgb(238, 242, 250)'],
+    expectSame(N, 'étape 1 choisie', [chosen.title, chosen.pill, chosen.buttons], [['16px', '700', '13px'], ['Brouillon', 36, 'rgb(237, 244, 254)'],
       [[358, 52, 'svg', 'Continuer', '1']]]);
     await phoneShot(page, 'publier-telephone-1-categorie.png');
     // L'étape suivante glisse de toute la largeur de l'écran, le sous-titre en fondu, sans faire défiler la page de côté.
@@ -785,7 +785,7 @@ try {
       const main = document.querySelector('.dpub-photo-main');
       return [getComputedStyle(document.querySelector('.dpub-photos')).gridTemplateColumns.split(' ').length, Math.round(rect(photos[1]).left - rect(photos[0]).right),
         Math.round(rect(main).height), getComputedStyle(main).backgroundColor, Math.round(rect(document.querySelector('.dpub-photo-menu')).width)];
-    }), [3, 8, 20, 'rgb(60, 92, 176)', 28]);
+    }), [3, 8, 20, 'rgb(0, 101, 242)', 28]);
     await phoneShot(page, 'publier-telephone-5-photos.png');
     await page.click(CONTINUE);
     await waitStep(page, 6, 'Description et aperçu', N);
@@ -879,7 +879,7 @@ try {
       [['PATCH listings', 'POST listing_locations', 'DELETE listing_photos', 'DELETE storage'], [ONLINE_PHOTOS[0].id]]);
     // Depuis sa fiche : « Gérer l'annonce » ouvre la modification ; « Fermer », sans changement, ramène à la fiche.
     await page.goto(`${base}/annonce/?id=${ONLINE_ID}`, { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: 'Gérer l\'annonce' }).click();
+    await page.getByRole('button', { name: 'Gérer l’annonce' }).click();
     await page.waitForURL(`${base}/publier/?annonce=${ONLINE_ID}`);
     await page.waitForSelector('.dpub .dsc-card');
     await page.click('.dpub-close');
@@ -1670,12 +1670,12 @@ try {
       title: ['34px', '800'],
       tiles: [[214, 137, '20px'], [214, 137, '20px'], [214, 137, '20px'], [214, 137, '20px']],
       gaps: [14, 0, 14],
-      chosen: ['rgb(60, 92, 176) 0px 0px 0px 2px inset', 'rgba(60, 92, 176, 0.14) 0px 10px 26px 0px', '1'],
+      chosen: ['rgb(0, 101, 242) 0px 0px 0px 2px inset', 'rgba(0, 101, 242, 0.14) 0px 10px 26px 0px', '1'],
       other: ['rgb(230, 233, 238) 0px 0px 0px 1px inset', '0'],
-      icon: ['rgb(238, 242, 250)', 'rgb(60, 92, 176)'],
+      icon: ['rgb(237, 244, 254)', 'rgb(0, 101, 242)'],
       types: [[64, '16px'], [64, '16px'], [64, '16px']],
       label: ['Type de bien', 'uppercase', '13px', 'rgb(91, 101, 113)'],
-      type: ['color(srgb 0.969412 0.974431 0.987608)', 'rgb(60, 92, 176) 0px 0px 0px 2px inset', 'rgb(255, 255, 255)', 'rgb(47, 74, 146)'],
+      type: ['color(srgb 0.96 0.975843 0.997961)', 'rgb(0, 101, 242) 0px 0px 0px 2px inset', 'rgb(255, 255, 255)', 'rgb(0, 77, 218)'],
     });
     await shot(page, `publier-categorie-${width}.png`);
     if (width !== 1440) {

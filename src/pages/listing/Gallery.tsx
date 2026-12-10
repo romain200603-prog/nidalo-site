@@ -4,6 +4,10 @@ import { ListingPhoto } from '../../components/PhotoPager';
 import { HeartButton } from '../../components/account/HeartButton';
 import { useCompare } from '../../lib/compare';
 import type { PhotoRow } from '../../lib/listings';
+import {
+  SPRING_BACK_DURATION, SPRING_BACK_EASING, dismissProgress, dismissScale, pushSample, releaseVelocity, shouldDismiss,
+  type DragSample,
+} from '../../lib/listing/viewerDismiss';
 import { photoTint } from './data';
 import { Modal } from './Dialogs';
 import { ExtraIcon } from './icons';
@@ -21,6 +25,11 @@ function scrollToPage(el: HTMLElement | null, index: number, smooth: boolean) {
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
+/** Retour d'une photo lâchée avant le seuil de fermeture : le ressort de l'app ; à défaut, la courbe des autres retours. */
+const SPRING_BACK = typeof CSS !== 'undefined' && CSS.supports?.('transition-timing-function', 'linear(0, 1)') === true
+  ? `${SPRING_BACK_DURATION}s ${SPRING_BACK_EASING}`
+  : '0.3s cubic-bezier(0.25, 1, 0.5, 1)';
+
 /** Annonce sans photo : la teinte du type de bien et l'icône photo (ListingPhoto.placeholder de l'app). */
 export function PhotoPlaceholder({ propertyType, className }: { propertyType: string; className?: string }) {
   return (
@@ -36,16 +45,18 @@ const NO_ZOOM: Zoom = { scale: 1, x: 0, y: 0 };
 type Gesture =
   | { kind: 'pending'; x: number; y: number; zoom: Zoom }
   | { kind: 'swipe'; x: number }
-  | { kind: 'close'; y: number }
+  | { kind: 'close'; y: number; samples: DragSample[] }
   | { kind: 'pan'; x: number; y: number; zoom: Zoom }
   | { kind: 'pinch'; distance: number; zoom: Zoom }
   | { kind: 'none' };
 
 /**
  * Visionneuse (ListingPhotoViewer + MediaPager + ZoomableContent de l'app) : balayer d'une photo à l'autre, pincer
- * (de 1 à 5 fois) ou toucher deux fois (2,5 fois) pour agrandir, glisser une photo agrandie pour la déplacer ; vers le
- * bas de plus de 120, elle se ferme (la photo suit le doigt, sans fondu). Les flèches disparaissent quand la photo est
- * agrandie. Au clavier : flèches gauche et droite, Échap.
+ * (de 1 à 5 fois) ou toucher deux fois (2,5 fois) pour agrandir, glisser une photo agrandie pour la déplacer. Glisser
+ * vers le bas : la photo suit le doigt et rétrécit jusqu'à 85 % à 300 px, les flèches s'effacent ; au lâcher, elle se
+ * ferme au-delà de 120 px ou de 800 px par seconde, sinon elle revient en ressort (avec « Réduire les animations »,
+ * la photo reste en place et s'estompe seulement). Les flèches disparaissent quand la photo est agrandie. Au clavier :
+ * flèches gauche et droite, Échap.
  */
 function PhotoViewer({ photos, propertyType, start, onClose }: { photos: PhotoRow[]; propertyType: string; start: number | null; onClose: (last: number) => void }) {
   const [index, setIndex] = useState(start ?? 0);
@@ -55,12 +66,15 @@ function PhotoViewer({ photos, propertyType, start, onClose }: { photos: PhotoRo
   /** Glissement en cours : x pour passer d'une photo à l'autre, y pour fermer. */
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
   const [moving, setMoving] = useState(false);
+  /** La photo revient d'un glissement de fermeture abandonné : en ressort, jusqu'au geste suivant. */
+  const [springBack, setSpringBack] = useState(false);
   if (start !== openedAt) {
     setOpenedAt(start);
     if (start !== null) {
       setIndex(start);
       setZoom(NO_ZOOM);
       setDrag(null);
+      setSpringBack(false);
     }
   }
   const indexRef = useRef(index);
@@ -91,6 +105,7 @@ function PhotoViewer({ photos, propertyType, start, onClose }: { photos: PhotoRo
     event.currentTarget.setPointerCapture?.(event.pointerId);
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     setMoving(true);
+    setSpringBack(false);
     if (pointers.current.size === 2) {
       setDrag(null);
       gesture.current = { kind: 'pinch', distance: distance(), zoom: zoomRef.current };
@@ -118,9 +133,9 @@ function PhotoViewer({ photos, propertyType, start, onClose }: { photos: PhotoRo
         if (Math.hypot(dx, dy) > 4) gesture.current = { kind: 'pan', x: current.x, y: current.y, zoom: current.zoom };
       } else if (Math.abs(dx) > 10 && Math.abs(dx) >= Math.abs(dy)) {
         gesture.current = { kind: 'swipe', x: current.x };
-      } else if (dy > 20 && dy > Math.abs(dx)) {
-        // Glisser vers le bas : la photo suit le doigt (DragGesture de 20 au moins, MediaPager).
-        gesture.current = { kind: 'close', y: current.y };
+      } else if (dy > 10 && dy > Math.abs(dx)) {
+        // Glisser vers le bas : la photo suit le doigt dès 10 px, comme le geste de l'iPhone (DismissPan, MediaPager).
+        gesture.current = { kind: 'close', y: current.y, samples: [] };
       } else if (Math.abs(dy) > 20) {
         gesture.current = { kind: 'none' };
       }
@@ -132,6 +147,7 @@ function PhotoViewer({ photos, propertyType, start, onClose }: { photos: PhotoRo
       if ((indexRef.current === 0 && dx > 0) || (indexRef.current === count - 1 && dx < 0)) dx /= 3;
       setDrag({ x: dx, y: 0 });
     } else if (next.kind === 'close') {
+      pushSample(next.samples, { time: event.timeStamp, y: event.clientY });
       setDrag({ x: 0, y: Math.max(0, event.clientY - next.y) });
     } else if (next.kind === 'pan') {
       setZoom({ scale: next.zoom.scale, x: next.zoom.x + event.clientX - next.x, y: next.zoom.y + event.clientY - next.y });
@@ -165,9 +181,12 @@ function PhotoViewer({ photos, propertyType, start, onClose }: { photos: PhotoRo
       else if (dx > Math.min(60, width / 4)) go(indexRef.current - 1);
       setDrag(null);
     } else if (current.kind === 'close') {
-      const dy = event.clientY - current.y;
-      if (dy > 120) close();
-      else setDrag(null);
+      if (shouldDismiss(event.clientY - current.y, releaseVelocity(current.samples, event.timeStamp))) {
+        close();
+      } else {
+        setSpringBack(true);
+        setDrag(null);
+      }
     } else if (current.kind === 'pending') {
       // Toucher deux fois : 2,5 fois, ou la taille d'origine.
       const now = event.timeStamp;
@@ -181,14 +200,31 @@ function PhotoViewer({ photos, propertyType, start, onClose }: { photos: PhotoRo
     }
   };
 
-  const animate = !moving && !reducedMotion();
+  const reduced = reducedMotion();
+  const animate = !moving && !reduced;
+  /** Glissement de fermeture en cours : de combien la photo est descendue. */
+  const pulled = drag?.y ?? 0;
+  const progress = dismissProgress(pulled);
   const trackStyle: CSSProperties = {
     transform: `translate3d(calc(${-index * 100}% + ${drag?.x ?? 0}px), 0, 0)`,
     transition: animate ? 'transform 0.35s cubic-bezier(0.25, 1, 0.5, 1)' : 'none',
   };
-  const photoStyle: CSSProperties = {
-    transform: `translate3d(${zoom.x}px, ${zoom.y + (drag?.y ?? 0)}px, 0) scale(${zoom.scale})`,
-    transition: animate ? 'transform 0.3s cubic-bezier(0.25, 1, 0.5, 1)' : 'none',
+  // « Réduire les animations » : la photo ne bouge ni ne rétrécit, elle s'estompe (jusqu'à 40 %) et revient en 0,2 s.
+  const photoStyle: CSSProperties = reduced
+    ? {
+      transform: `translate3d(${zoom.x}px, ${zoom.y}px, 0) scale(${zoom.scale})`,
+      opacity: 1 - 0.6 * progress,
+      transition: !moving && springBack ? 'opacity 0.2s ease-out' : 'none',
+    }
+    : {
+      // Comme l'app : la photo descend, puis le tout rétrécit autour du centre de l'écran.
+      transform: `scale(${dismissScale(pulled)}) translate3d(${zoom.x}px, ${zoom.y + pulled}px, 0) scale(${zoom.scale})`,
+      transition: animate ? `transform ${springBack ? SPRING_BACK : '0.3s cubic-bezier(0.25, 1, 0.5, 1)'}` : 'none',
+    };
+  /** Les flèches s'effacent à mesure que la photo descend, et reviennent avec elle. */
+  const arrowsStyle: CSSProperties = {
+    opacity: 1 - progress,
+    transition: !moving && springBack ? `opacity ${reduced ? '0.2s ease-out' : SPRING_BACK}` : 'none',
   };
 
   return (
@@ -228,7 +264,7 @@ function PhotoViewer({ photos, propertyType, start, onClose }: { photos: PhotoRo
           </button>
         </div>
         {count > 1 && !zoomed && (
-          <div className="viewer-arrows">
+          <div className="viewer-arrows" style={arrowsStyle}>
             <button type="button" className="viewer-arrow" aria-label="Photo précédente" disabled={index === 0} onClick={() => go(index - 1)}>
               <Icon name="chevronLeft" />
             </button>

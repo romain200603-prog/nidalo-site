@@ -66,7 +66,7 @@
   .home-app .home-category .criterion-tile:hover { border-color: var(--blue-border); }
   .home-app .home-category .criterion-text { gap: 2px; margin-left: 10px; }
   .home-app .home-category .criterion-label { color: var(--app-text-dark); font: 400 13px/19px var(--app-font); }
-  .home-app .home-category .criterion-value { font: 700 16px/22px var(--app-font); }
+  .home-app .home-category .criterion-value { font: 700 16px/22px var(--app-font); font-size: calc(16px * var(--criterion-value-scale, 1)); }
 
   /* Lieu : même hauteur que les champs, épingle de 21, libellé de 13 au-dessus de la saisie de 16. */
   .home-app .home-category .home-category-place input { height: 70px; padding: 17px 40px 0 48px; border-radius: 16px; font: 700 16px/20px var(--app-font); }
@@ -90,7 +90,7 @@
   .home-app .home-collapse::after { content: none; }
   .home-app .home-collapse:hover { background: var(--app-segment); color: var(--app-navy); }
   .home-app .home-collapse .icon { width: 17px; height: 17px; }
-  .home-app .home-category .home-search-button { flex: none; gap: 10px; width: auto; min-height: 0; height: 52px; padding: 0 24px; border-radius: 14px; font: 700 16px/1.5 var(--app-font); box-shadow: 0 10px 22px rgba(60, 92, 176, 0.28); }
+  .home-app .home-category .home-search-button { flex: none; gap: 10px; width: auto; min-height: 0; height: 52px; padding: 0 24px; border-radius: 14px; font: 700 16px/1.5 var(--app-font); box-shadow: 0 10px 22px rgba(0, 101, 242, 0.28); }
   .home-app .home-category .home-search-button .icon { position: static; width: 19px; height: 19px; margin: 0; }
   .home-app .home-category .home-search-button .icon:last-child { display: none; }
 
@@ -212,7 +212,7 @@
   .home-app .home-tool-icon { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; }
   .home-app .home-tool-icon .icon { width: 22px; height: 22px; }
   /* Couleurs des pavés des sections de l'accueil (accueil-app.css) et de la catégorie Hôtels. */
-  .home-app .home-tool-icon.tint-cities { background: #EAEFFA; color: #3C5CB0; }
+  .home-app .home-tool-icon.tint-cities { background: #EDF4FE; color: #0065F2; }
   .home-app .home-tool-icon.tint-opportunities { background: #E5F2EA; color: #2E7D4F; }
   .home-app .home-tool-icon.tint-similar { background: #EEEBFB; color: #6247C4; }
   .home-app .home-tool-icon.tint-hotel { background: #F8EED8; color: #946B1E; }

@@ -70,7 +70,7 @@ function PosterSheet({ row, agency }: { row: ListingRow; agency: AgencyRecord | 
   const facts = shareFacts(row);
   const dpe = energyLetter(row.energy_class);
   const ges = energyLetter(row.climate_class);
-  const energy = energyLines(row);
+  const energy = energyLines(row, '\'');
   const fees = feesLabel(row);
   const place = placeLine(row);
   const priceNote = priceFeesNote(row);

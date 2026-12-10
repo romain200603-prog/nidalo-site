@@ -5,9 +5,9 @@
    (maquette 13) : connexion-ordinateur.css. */
 
 .auth {
-  --auth-blue: #3A5BAE;
-  --auth-blue-pressed: #2C468A;
-  --auth-blue-soft: #EEF2FB;
+  --auth-blue: #0065F2;
+  --auth-blue-pressed: #004DDA;
+  --auth-blue-soft: #EDF4FE;
   --auth-ink: #1F2430;
   --auth-grey: #6B7280;
   --auth-subtle: #646B76;
@@ -210,7 +210,7 @@ dialog.legal-sheet {
 .auth-field { position: relative; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 16px; border-radius: 16px; background: var(--auth-field); cursor: text; transition: background-color 0.15s ease-out, box-shadow 0.15s ease-out; }
 .auth-field::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--auth-field-border); border-radius: 16px; pointer-events: none; }
 .auth-field.has-trailing { padding-right: 4px; }
-.auth-field.is-focused { background: #FFFFFF; box-shadow: 0 0 0 4px rgba(58, 91, 174, 0.12); }
+.auth-field.is-focused { background: #FFFFFF; box-shadow: 0 0 0 4px rgba(0, 101, 242, 0.12); }
 .auth-field.is-focused::after { border: 1.5px solid var(--auth-blue); }
 .auth-field.is-error::after { border: 1.5px solid var(--auth-red); }
 .auth-field.is-error.is-focused { box-shadow: 0 0 0 4px rgba(214, 69, 69, 0.12); }
@@ -249,8 +249,9 @@ dialog.legal-sheet {
 
 .auth-forgot { --zone: 13px; align-self: flex-end; padding-left: 0; padding-right: 0; border: 0; background: none; color: var(--auth-blue); font-size: 13.5px; font-weight: 600; line-height: 1.21; cursor: pointer; }
 
-/* Bouton plein bleu #3A5BAE (#2C468A appuyé), ombre bleue douce ; inactif (formulaire incomplet) plus pâle. */
-.auth-primary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--auth-blue); color: #FFFFFF; font-size: 17px; font-weight: 600; line-height: 1.2; box-shadow: 0 6px 24px rgba(58, 91, 174, 0.28); cursor: pointer; transition: transform 0.12s ease-out, background-color 0.12s ease-out; }
+/* Bouton plein bleu #0065F2 (#004DDA appuyé), halo bleu des boutons pleins ; inactif (formulaire incomplet) plus pâle,
+   sans halo. */
+.auth-primary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--auth-blue); color: #FFFFFF; font-size: 17px; font-weight: 600; line-height: 1.2; box-shadow: var(--brand-glow); cursor: pointer; transition: transform 0.12s ease-out, background-color 0.12s ease-out; }
 .auth-primary:active:not([disabled]) { background: var(--auth-blue-pressed); transform: scale(0.985); }
 .auth-primary.is-inactive { opacity: 0.45; box-shadow: none; }
 .auth-primary[disabled] { cursor: default; }

@@ -44,7 +44,7 @@
   /* Pendant l'enregistrement, la roue seule (sans la disquette). */
   .ppub-head .ppub-pill:has(.spinner)::before { display: none; }
   .ppub-head .ppub-pill .dpub-spinner { width: 18px; height: 18px; }
-  .ppub-head .ppub-pill:hover:not(:disabled) { background: #E2E8F6; }
+  .ppub-head .ppub-pill:hover:not(:disabled) { background: #E1EAFA; }
   /* « Quitter » (la croix du téléphone, même action) : capsule de 42 bordée, la croix de 14 devant le mot, 15 semi-gras. */
   .ppub-head .dpub-close {
     gap: 8px; width: auto; height: 42px; padding: 0 14px; border: 1px solid var(--app-field-border); border-radius: 999px; background: #FFFFFF;
@@ -86,7 +86,7 @@
   .dpub-category-head p { color: var(--app-text-dark); font-size: 17px; font-weight: 400; line-height: 1.5; }
   .dpub-category-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 28px; }
   .dpub-category-tile {
-    --tile-shadow: rgba(60, 92, 176, 0.14); height: auto; padding: 22px 21px; border-radius: 20px;
+    --tile-shadow: rgba(0, 101, 242, 0.14); height: auto; padding: 22px 21px; border-radius: 20px;
     transition: background-color var(--app-duration) var(--app-ease), box-shadow var(--app-duration) var(--app-ease);
   }
   .dpub-category-tile.is-rental { --tile-shadow: rgba(44, 122, 114, 0.14); }
@@ -136,7 +136,7 @@
   .dpub-flow .dsc-action-buttons > .dsc-button .icon { width: 18px; height: 18px; }
   .dpub-flow .dsc-action-buttons > .dsc-button-primary .icon { order: 1; }
   .dpub-flow .dsc-action-buttons > .dsc-button-primary:hover:not(:disabled) { background: var(--app-brand-pressed); }
-  .dpub-flow .dsc-action-buttons > .dsc-button-light:hover:not(:disabled) { background: #E2E8F6; }
+  .dpub-flow .dsc-action-buttons > .dsc-button-light:hover:not(:disabled) { background: #E1EAFA; }
 
   /* ——— Confirmation : l'en-tête réduit au logo, la coche, le titre et la phrase au milieu de la place, les trois liens
      dans la barre du bas, « Voir l'annonce » à droite ——— */

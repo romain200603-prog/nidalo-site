@@ -40,10 +40,10 @@
   --d-card-border: #E6E9EE;
   --d-separator: #F1F3F5;
   --d-field-border: #DFE2E7;
-  --d-blue: #3C5CB0;
-  --d-blue-hover: #2F4A92;
-  --d-blue-light: #EEF2FA;
-  --d-blue-line: #C9D3EE;
+  --d-blue: #0065F2;
+  --d-blue-hover: #004DDA;
+  --d-blue-light: #EDF4FE;
+  --d-blue-line: #B8D4FB;
   --d-green: #577965;
   --d-green-pill: #E9F0E8;
   --d-green-text: #3F6650;
@@ -89,7 +89,7 @@
 .dm-error .icon { flex: none; width: 16px; height: 16px; }
 
 /* Avatars : photo, sinon initiales sur une couleur pastel fixe (style en ligne) ; un groupe a l'icône « users ». */
-.dm-avatar { flex: none; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 50%; background: #E1E8F8; color: #3A5BAE; font-weight: 700; letter-spacing: 0.01em; line-height: 1; }
+.dm-avatar { flex: none; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 50%; background: #E0EAFC; color: #0065F2; font-weight: 700; letter-spacing: 0.01em; line-height: 1; }
 .dm-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .dm-avatar .icon { width: 46%; height: 46%; }
 .dm-badge { flex: none; display: inline-flex; align-items: center; height: 19px; padding: 0 6px; border: 1px solid var(--d-field-border); border-radius: 5px; background: #FFFFFF; color: var(--d-grey); font-size: 12px; font-weight: 600; line-height: 1; }
@@ -104,11 +104,11 @@
 .dm-side-head h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em; line-height: 30px; }
 /* Crayon de l'app : rond bleu clair de 42 px, icône bleue. */
 .dm-compose { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; background: var(--m-blue-soft); color: var(--m-blue); cursor: pointer; }
-.dm-compose:hover { background: #E2E8F6; }
+.dm-compose:hover { background: #E1EAFA; }
 .dm-compose .icon { width: 19px; height: 19px; }
 
 .dm-search { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 10px 0 14px; border: 1px solid var(--m-line); border-radius: 16px; background: #FFFFFF; color: var(--m-grey); cursor: text; }
-.dm-search:focus-within { border-color: var(--m-blue); box-shadow: 0 0 0 3px rgba(60, 92, 176, 0.14); }
+.dm-search:focus-within { border-color: var(--m-blue); box-shadow: 0 0 0 3px rgba(0, 101, 242, 0.14); }
 .dm-search > .icon { flex: none; width: 18px; height: 18px; }
 .dm-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: var(--m-text); font: inherit; font-size: 15px; outline: none; text-overflow: ellipsis; }
 .dm-search input::placeholder { color: var(--m-time); opacity: 1; }
@@ -197,7 +197,7 @@
 .dm-button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border: 0; border-radius: var(--d-button-radius); background: var(--m-blue); color: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; }
 .dm-button:hover { background: var(--m-blue-hover); }
 .dm-button.is-light { background: var(--m-blue-soft); color: var(--m-blue); }
-.dm-button.is-light:hover { background: #E2E8F6; }
+.dm-button.is-light:hover { background: #E1EAFA; }
 .dm-button:disabled { opacity: 0.5; cursor: default; }
 .dm-phone-retry { flex: none; align-self: flex-start; }
 
@@ -276,9 +276,10 @@ a.dm-banner:hover .dm-banner-link { text-decoration: underline; }
 .dm-status { display: inline-flex; align-items: center; gap: 3px; color: var(--m-time); font-size: 11px; line-height: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dm-status .dm-check .icon { width: 13px; height: 13px; }
 
-/* Bulles : 540 px au plus, l'heure (et les coches) dans la bulle, en bas à droite. */
+/* Bulles : 540 px au plus, l'heure (et les coches) dans la bulle, en bas à droite. La bulle reçue est grise (#F1F3F5,
+   incomingBubble de l'app) : blanche, elle disparaîtrait sur le fond blanc. */
 .dm-bubble-wrap { position: relative; min-width: 0; max-width: 100%; }
-.dm-bubble { position: relative; padding: 8px 12px; border-radius: 16px 16px 16px 4px; background: #FFFFFF; box-shadow: 0 2px 4px rgba(36, 45, 56, 0.05); color: var(--m-text); font-size: 15px; line-height: 21px; overflow-wrap: anywhere; white-space: pre-wrap; user-select: text; }
+.dm-bubble { position: relative; padding: 8px 12px; border-radius: 16px 16px 16px 4px; background: var(--app-segment); box-shadow: 0 2px 4px rgba(36, 45, 56, 0.05); color: var(--m-text); font-size: 15px; line-height: 21px; overflow-wrap: anywhere; white-space: pre-wrap; user-select: text; }
 .dm-bubble.is-out { border-radius: 16px 16px 4px 16px; background: var(--m-blue); box-shadow: none; color: #FFFFFF; }
 /* Place gardée en fin de dernière ligne pour l'heure (copie invisible) ; l'heure elle-même est posée en bas à droite. */
 .dm-meta-space { display: inline-block; visibility: hidden; margin-left: 10px; font-size: 11px; line-height: 1; vertical-align: baseline; }
@@ -442,7 +443,7 @@ a.dm-file.is-out:hover .dm-file-card { background: rgba(255, 255, 255, 0.2); }
 .dm-field textarea { flex: 1; min-width: 0; height: 50px; max-height: 138px; padding: 14px 0; border: 0; background: transparent; color: var(--m-text); font: inherit; font-size: 15px; line-height: 22px; resize: none; outline: none; }
 .dm .dm-field textarea:focus-visible { outline: none; }
 .dm-field textarea::placeholder { color: var(--m-time); opacity: 1; }
-.dm-send { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: var(--m-blue); box-shadow: 0 4px 12px rgba(60, 92, 176, 0.3); color: #FFFFFF; cursor: pointer; }
+.dm-send { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: var(--m-blue); box-shadow: 0 4px 12px rgba(0, 101, 242, 0.3); color: #FFFFFF; cursor: pointer; }
 .dm-send:hover:not(:disabled) { background: var(--m-blue-hover); }
 .dm-send:disabled { background: #C9CED6; box-shadow: none; cursor: default; }
 .dm-send .icon { width: 21px; height: 21px; }
@@ -465,7 +466,7 @@ a.dm-file.is-out:hover .dm-file-card { background: rgba(255, 255, 255, 0.2); }
 .dm-details-badges { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--d-grey); font-size: 14px; }
 .dm-detail-actions { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 4px 0; }
 .dm-detail-action { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 0; border: 0; border-radius: 12px; background: none; color: var(--d-text); font-size: 14px; font-weight: 600; cursor: pointer; }
-.dm-detail-action:hover .dm-detail-icon { background: #E2E8F6; }
+.dm-detail-action:hover .dm-detail-icon { background: #E1EAFA; }
 .dm-detail-action.is-dim { opacity: 0.45; }
 .dm-detail-icon { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: var(--m-blue-soft); color: var(--m-blue); }
 .dm-detail-icon .icon { width: 22px; height: 22px; }
@@ -520,7 +521,7 @@ a.dm-file.is-out:hover .dm-file-card { background: rgba(255, 255, 255, 0.2); }
 .dm-sheet-head h2 { flex: 1; margin: 0; color: var(--d-text); font-size: 19px; font-weight: 700; outline: none; }
 .dm-sheet-back, .dm-sheet-close { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--m-blue-soft); color: var(--d-text); cursor: pointer; }
 .dm-sheet-back { margin-left: -8px; background: none; }
-.dm-sheet-back:hover, .dm-sheet-close:hover { background: #E2E8F6; }
+.dm-sheet-back:hover, .dm-sheet-close:hover { background: #E1EAFA; }
 .dm-sheet-back .icon, .dm-sheet-close .icon { width: 18px; height: 18px; }
 .dm-sheet-content, .dm-new-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; padding: 18px 22px 22px; }
 .dm-sheet-note { margin: 0; color: var(--d-grey); font-size: 14px; line-height: 20px; }
@@ -538,7 +539,7 @@ a.dm-file.is-out:hover .dm-file-card { background: rgba(255, 255, 255, 0.2); }
 .dm-sources { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 10px; margin: 0; padding: 0; list-style: none; }
 .dm-sources button { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 100%; padding: 4px 0; border: 0; border-radius: 12px; background: none; color: var(--d-text); cursor: pointer; }
 .dm-source-icon { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: var(--d-button-radius); background: var(--m-blue-soft); color: var(--m-blue); }
-.dm-sources button:hover .dm-source-icon { background: #E2E8F6; }
+.dm-sources button:hover .dm-source-icon { background: #E1EAFA; }
 .dm-source-icon .icon { width: 23px; height: 23px; }
 .dm-source-title { font-size: 13px; font-weight: 600; line-height: 17px; text-align: center; }
 .dm-wide-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border: 0; border-radius: 18px; background: var(--m-blue-soft); color: var(--d-text); text-align: left; cursor: pointer; }

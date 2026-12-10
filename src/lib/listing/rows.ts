@@ -30,6 +30,16 @@ export const CATEGORY_LABELS: Record<CardKind, string> = {
   building: 'IMMEUBLE',
 };
 
+/**
+ * « INVESTISSEMENT LOCATIF » → « Investissement locatif » (sentenceCase de l'app) : sur téléphone, l'étiquette en
+ * capitales de l'en-tête s'affiche écrite normalement. Un texte qui n'est pas tout en capitales ne change pas.
+ */
+export function sentenceCase(text: string): string {
+  if (text !== text.toUpperCase()) return text;
+  const lower = text.toLocaleLowerCase('fr-FR');
+  return lower.slice(0, 1).toUpperCase() + lower.slice(1);
+}
+
 const CONDITION_LABELS: Record<string, string> = { new: 'Neuf', good: 'Bon état', toRefresh: 'À rafraîchir', toRenovate: 'À rénover' };
 const PARKING_LABELS: Record<string, string> = {
   none: 'Aucun', outdoorSpace: 'Place extérieure', indoorSpace: 'Place en sous-sol', garage: 'Garage',
@@ -195,14 +205,14 @@ export function hotelActivity(row: ListingRow): { rows: OriginRow[]; showsNote: 
   const hotel = hotelOf(row);
   if (!hotel) return null;
   const amounts: [string, Sourced | null][] = [
-    [hotel.financialYear !== null ? `Chiffre d'affaires ${hotel.financialYear}` : 'Chiffre d\'affaires annuel', hotel.annualRevenue],
+    [hotel.financialYear !== null ? `Chiffre d’affaires ${hotel.financialYear}` : 'Chiffre d’affaires annuel', hotel.annualRevenue],
     ['EBITDA', hotel.ebitda],
-    ['Résultat d\'exploitation', hotel.operatingIncome],
+    ['Résultat d’exploitation', hotel.operatingIncome],
     ['Prix moyen par chambre (ADR)', hotel.averageDailyRate],
   ];
   const rows: OriginRow[] = amounts.flatMap(([title, value]) => (value ? [{ title, amount: formatPrice(value.value), origin: value.origin }] : []));
   if (hotel.occupancyRate) {
-    rows.push({ title: 'Taux d\'occupation', amount: formatFraction(hotel.occupancyRate.value, 0), origin: hotel.occupancyRate.origin });
+    rows.push({ title: 'Taux d’occupation', amount: formatFraction(hotel.occupancyRate.value, 0), origin: hotel.occupancyRate.origin });
   }
   if (!rows.length) return null;
   return { rows, showsNote: rows.some((r) => r.origin !== 'partner') };
@@ -271,7 +281,7 @@ export function featureRows(row: ListingRow): Row[] {
       if (l.hasBuildings !== null) rows.push(['Construction existante', yesNo(l.hasBuildings)]);
       if (l.buildability) {
         rows.push(['Surface constructible', formatArea(l.buildability.floorArea)]);
-        if (l.buildability.documentReference) rows.push(['Document d\'urbanisme', l.buildability.documentReference]);
+        if (l.buildability.documentReference) rows.push(['Document d’urbanisme', l.buildability.documentReference]);
       }
       break;
     }
@@ -340,7 +350,11 @@ export function energyLetter(value: string | null): string | null {
 /** Lettre noire sur D et E, blanche sur les autres (AppColors.swift). */
 export const energyInk = (letter: string): string => (letter === 'D' || letter === 'E' ? '#000000' : '#FFFFFF');
 
-export function energyLines(row: ListingRow): string[] {
+/**
+ * Lignes sous les étiquettes DPE et GES. La phrase des dépenses s'écrit avec l'apostrophe typographique sur la fiche
+ * et l'apostrophe droite sur l'affiche, comme dans l'app (ListingDetailView et PosterView).
+ */
+export function energyLines(row: ListingRow, apostrophe: '’' | '\'' = '’'): string[] {
   const lines: string[] = [];
   if (row.primary_energy_consumption !== null) lines.push(`Consommation : ${Math.trunc(Number(row.primary_energy_consumption))} kWh/m²/an`);
   // Mention obligatoire d'un logement classé F ou G.
@@ -350,7 +364,7 @@ export function energyLines(row: ListingRow): string[] {
   const min = n(row.annual_energy_cost_min);
   const max = n(row.annual_energy_cost_max);
   if (min !== null && max !== null) {
-    lines.push(`Montant estimé des dépenses annuelles d'énergie pour un usage standard : entre ${formatPrice(min)} et ${formatPrice(max)} par an.`);
+    lines.push(`Montant estimé des dépenses annuelles d${apostrophe}énergie pour un usage standard : entre ${formatPrice(min)} et ${formatPrice(max)} par an.`);
     const year = n(row.energy_price_year);
     if (year !== null && Number.isInteger(year)) lines.push(`Prix moyens des énergies indexés au 1er janvier ${year} (abonnement compris).`);
   }

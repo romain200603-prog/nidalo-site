@@ -5,8 +5,8 @@ import type { HotelScope } from '../listingJson';
 import { isNearbyLabel, savedLabel } from '../nearby';
 import type { Coordinate } from '../places';
 import {
-  BEDROOM_NOUNS, chosenPlace, countRangeLabel, DEFAULT_RADIUS_METERS, defaultDraft, drawnZoneOf, floorRange, knownCityCenter,
-  MODE_PROPERTY_TYPES, ROOM_NOUNS, searchCenter, yieldPercent, type EnergyClass, type OutdoorSpace, type SearchDraft,
+  BEDROOM_NOUNS, cashFlowChip, chosenPlace, countRangeLabel, DEFAULT_RADIUS_METERS, defaultDraft, drawnZoneOf, floorRange, knownCityCenter,
+  grossYieldChip, MODE_PROPERTY_TYPES, ROOM_NOUNS, searchCenter, yieldPercent, type EnergyClass, type OutdoorSpace, type SearchDraft,
 } from '../search';
 import { supabase } from '../supabase';
 import { databaseMessage } from './errors';
@@ -37,6 +37,9 @@ export type InvestmentJson = {
   vacantOnly?: boolean;
   minCurrentMonthlyRent?: number;
   maxAnnualCharges?: number;
+  /** Bornes hautes de l'accueil Investir (facultatives : les recherches d'avant n'en ont pas). */
+  maxGrossYield?: number;
+  maxMonthlyCashFlow?: number;
 };
 
 export type HotelJson = {
@@ -191,8 +194,8 @@ export function queryFromDraft(draft: SearchDraft): SearchQueryJson {
   query.propertyTypes = chosenTypes.length ? [...new Set(chosenTypes)] : [...allowed];
   query.price = range(draft.priceMin, draft.priceMax);
   query.livingArea = range(draft.livingAreaMin, draft.livingAreaMax);
-  // Pièces et chambres : minimum et maximum (un hôtel n'a qu'un minimum de chambres).
-  query.rooms = range(draft.roomsMin, mode === 'hotel' ? null : draft.roomsMax);
+  // Pièces (chambres d'un hôtel) et chambres : minimum et maximum.
+  query.rooms = range(draft.roomsMin, draft.roomsMax);
   query.bedrooms = range(draft.bedroomsMin, draft.bedroomsMax);
   const [floorMin, floorMax] = floorRange(draft);
   query.floor = valueRange(floorMin, floorMax);
@@ -230,10 +233,13 @@ export function queryFromDraft(draft: SearchDraft): SearchQueryJson {
     if (Object.keys(hotel).length) query.hotel = hotel;
   }
   if (mode === 'invest') {
+    // Bornes incohérentes (min > max) : non appliquées, comme les autres intervalles (AppRouter.swift).
+    const grossYield = range(fraction(draft.minGrossYieldPercent) ?? null, fraction(draft.maxGrossYieldPercent) ?? null);
+    const cashFlow = range(draft.minMonthlyCashFlow, draft.maxMonthlyCashFlow);
     query.investment = compact<InvestmentJson>({
-      minGrossYield: fraction(draft.minGrossYieldPercent),
+      minGrossYield: grossYield.min,
       minNetYield: fraction(draft.minNetYieldPercent),
-      minMonthlyCashFlow: draft.minMonthlyCashFlow ?? undefined,
+      minMonthlyCashFlow: cashFlow.min,
       downPayment: draft.downPayment ?? undefined,
       maxWorksAmount: draft.maxWorksAmount ?? undefined,
       maxAnnualPropertyTax: draft.maxAnnualPropertyTax ?? undefined,
@@ -242,6 +248,8 @@ export function queryFromDraft(draft: SearchDraft): SearchQueryJson {
       vacantOnly: draft.vacantOnly ? true : undefined,
       minCurrentMonthlyRent: draft.minCurrentMonthlyRent ?? undefined,
       maxAnnualCharges: draft.maxAnnualCharges ?? undefined,
+      maxGrossYield: grossYield.max,
+      maxMonthlyCashFlow: cashFlow.max,
     });
     const building = compact<BuildingJson>({
       minUnits: draft.minUnits ?? undefined,
@@ -334,7 +342,7 @@ export function draftFromQuery(query: SearchQueryJson): SearchDraft {
   draft.livingAreaMin = query.livingArea.min ?? null;
   draft.livingAreaMax = query.livingArea.max ?? null;
   draft.roomsMin = query.rooms.min ?? null;
-  draft.roomsMax = mode === 'hotel' ? null : query.rooms.max ?? null;
+  draft.roomsMax = query.rooms.max ?? null;
   draft.bedroomsMin = query.bedrooms.min ?? null;
   draft.bedroomsMax = query.bedrooms.max ?? null;
   draft.worstEnergyClass = query.worstEnergyClass ?? null;
@@ -356,6 +364,8 @@ export function draftFromQuery(query: SearchQueryJson): SearchDraft {
     draft.minGrossYieldPercent = percentOf(investment.minGrossYield);
     draft.minNetYieldPercent = percentOf(investment.minNetYield);
     draft.minMonthlyCashFlow = investment.minMonthlyCashFlow ?? null;
+    draft.maxGrossYieldPercent = percentOf(investment.maxGrossYield);
+    draft.maxMonthlyCashFlow = investment.maxMonthlyCashFlow ?? null;
     draft.downPayment = investment.downPayment ?? null;
     draft.maxWorksAmount = investment.maxWorksAmount ?? null;
     draft.maxAnnualPropertyTax = investment.maxAnnualPropertyTax ?? null;
@@ -447,7 +457,21 @@ export function criteriaLabelsOf(query: SearchQueryJson): string[] {
   if (rooms) labels.push(rooms);
   // Une décimale quand il y en a une (« 7,5 % »), sinon aucune (SearchDraft.percentLabel, n° 162).
   const minGrossYield = percentOf(query.investment?.minGrossYield);
-  if (minGrossYield !== null) labels.push(`Rentabilité ≥ ${yieldPercent(minGrossYield)}`);
+  const maxGrossYield = percentOf(query.investment?.maxGrossYield);
+  if (minGrossYield !== null && maxGrossYield !== null) {
+    const both = grossYieldChip(minGrossYield, maxGrossYield);
+    if (both) labels.push(`Rentabilité ${both}`);
+  } else if (minGrossYield !== null) {
+    labels.push(`Rentabilité ≥ ${yieldPercent(minGrossYield)}`);
+  } else if (maxGrossYield !== null) {
+    labels.push(`Rentabilité ≤ ${yieldPercent(maxGrossYield)}`);
+  }
+  // Cash-flow : seulement avec un maximum (le minimum seul n'y figurait pas), comme l'app.
+  const maxCashFlow = query.investment?.maxMonthlyCashFlow;
+  if (maxCashFlow !== undefined) {
+    const cashFlow = cashFlowChip(query.investment?.minMonthlyCashFlow ?? null, maxCashFlow);
+    if (cashFlow) labels.push(`Cash-flow ${cashFlow}`);
+  }
   return labels;
 }
 

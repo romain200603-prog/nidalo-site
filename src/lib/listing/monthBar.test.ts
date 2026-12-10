@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { MONTH_BAR_GAP, MONTH_BAR_MINIMUM_WIDTH, MONTH_COLORS, MONTH_REMAINDER_COLOR, MonthBar } from './monthBar';
+import { D } from '../investment/decimal';
+import {
+  HOTEL_CHARGES_BAR_ID, MONTH_BAR_GAP, MONTH_BAR_MINIMUM_WIDTH, MONTH_COLORS, MONTH_REMAINDER_COLOR, MonthBar, hotelMonthBar,
+  hotelMonthBarSpokenText,
+} from './monthBar';
 
 // Mêmes cas que MonthBarTests.swift de l'app.
 describe('Barre du mois type', () => {
@@ -90,14 +94,43 @@ describe('Barre du mois type', () => {
     expect(plain(new MonthBar(1000, [{ id: 'loan', kind: 'loan', amount: 1200 }]).spokenText(-200))).toBe('Sur 1 000 € de loyers : crédit 1 200 €, effort d’épargne 200 €');
   });
 
+  it('texte lu avec d’autres mots : le nom d’une dépense par son identifiant, sinon celui de sa sorte', () => {
+    const bar = new MonthBar(1000, [{ id: 'a', kind: 'loan', amount: 300 }, { id: 'b', kind: 'landlordInsurance', amount: 100 }]);
+    expect(plain(bar.spokenText(600, { incomeName: 'recettes', expenseNames: { a: 'mensualité' } })))
+      .toBe('Sur 1 000 € de recettes : mensualité 300 €, assurance 100 €, reste 600 €');
+    expect(plain(new MonthBar(100, [{ id: 'a', kind: 'loan', amount: 300 }]).spokenText(-200, { negativeName: 'manque' })))
+      .toBe('Sur 100 € de loyers : crédit 300 €, manque 200 €');
+  });
+
   it('une couleur par sorte de ligne, quelle que soit sa place', () => {
     expect(MONTH_COLORS).toEqual({
-      collectedRent: '#2F7A4E', loan: '#3C5CB0', nonRecoverableCharges: '#EB6834', propertyTax: '#1BAF7A',
+      collectedRent: '#2F7A4E', loan: '#0065F2', nonRecoverableCharges: '#EB6834', propertyTax: '#1BAF7A',
       landlordInsurance: '#EDA100', managementFees: '#E87BA4', maintenance: '#6250D6',
     });
     expect(MONTH_REMAINDER_COLOR).toBe('#2F7A4E');
     expect(new Set(Object.values(MONTH_COLORS)).size).toBe(7);
     // Sans crédit (achat comptant), la taxe foncière garde sa couleur, même en premier segment.
     expect(new MonthBar(900, [{ id: 'propertyTax', kind: 'propertyTax', amount: 70 }]).segments(200)[0].role).toEqual({ expense: 'propertyTax' });
+  });
+});
+
+describe('Barre du mois type d’un hôtel', () => {
+  const figures = { monthlyRevenue: D(98_333), monthlyCharges: D(78_667), monthlyEbitda: D(19_666) };
+  /** Espaces insécables du format français ramenées à des espaces simples, pour comparer. */
+  const plain = (text: string) => text.replace(/\s/gu, ' ');
+
+  it('le chiffre d’affaires, une seule dépense à la couleur des charges, puis le reste', () => {
+    const bar = hotelMonthBar(figures);
+    expect(bar.income.toNumber()).toBe(98_333);
+    expect(bar.expenses.map((expense) => [expense.id, expense.kind, expense.amount.toNumber()])).toEqual([[HOTEL_CHARGES_BAR_ID, 'nonRecoverableCharges', 78_667]]);
+    expect(bar.segmentKind(HOTEL_CHARGES_BAR_ID)).toBe('nonRecoverableCharges');
+    expect(bar.remainder.toNumber()).toBe(19_666);
+    expect(bar.segments(300).map((segment) => segment.role)).toEqual([{ expense: 'nonRecoverableCharges' }, 'remainder']);
+  });
+
+  it('texte lu : les mots de l’hôtel', () => {
+    expect(plain(hotelMonthBarSpokenText(figures))).toBe('Sur 98 333 € de chiffre d’affaires mensuel : charges d’exploitation 78 667 €, reste 19 666 €');
+    const loss = { monthlyRevenue: D(10_000), monthlyCharges: D(12_500), monthlyEbitda: D(-2_500) };
+    expect(plain(hotelMonthBarSpokenText(loss))).toBe('Sur 10 000 € de chiffre d’affaires mensuel : charges d’exploitation 12 500 €, reste négatif 2 500 €');
   });
 });

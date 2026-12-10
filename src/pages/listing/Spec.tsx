@@ -10,8 +10,8 @@ import { useFitTexts } from './fitText';
 export const SPEC_COLORS = {
   navy: '#242D38',
   gray: '#75808B',
-  blue: '#3C5CB0',
-  valueBlue: '#3C5CB0',
+  blue: '#0065F2',
+  valueBlue: '#0065F2',
   orange: '#BB8059',
   grayBlue: '#9AA2AA',
   green: '#577965',

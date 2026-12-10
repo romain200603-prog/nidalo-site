@@ -42,7 +42,7 @@ function OwnerBar({ onRequests, onManage }: { onRequests: () => void; onManage: 
       </button>
       <button type="button" className="owner-bar-button owner-bar-manage" onClick={onManage}>
         <Icon name="squarePen" />
-        <span data-fit="0.8">Gérer l'annonce</span>
+        <span data-fit="0.8">Gérer l’annonce</span>
       </button>
     </nav>
   );

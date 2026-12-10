@@ -120,7 +120,17 @@ export function FiltersDialog({ open, draft, remembered, onClose, onApply, onSho
     };
   }, [open, key]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const update = (patch: Partial<SearchDraft>) => setDrafts((all) => ({ ...all, [mode]: { ...(all[mode] ?? draft), ...patch } }));
+  // Minimum réglé ici alors que son maximum ne se règle que sur l'accueil (rendement, cash-flow, chambres d'hôtel) : un
+  // maximum devenu plus petit que le minimum est retiré, au lieu d'annuler les deux bornes sans le dire
+  // (SearchFiltersSheet.minimum(_:clearing:)).
+  const update = (patch: Partial<SearchDraft>) => setDrafts((all) => {
+    const next = { ...(all[mode] ?? draft), ...patch };
+    const above = (min: number | null, max: number | null) => min !== null && max !== null && min > max;
+    if ('minGrossYieldPercent' in patch && above(next.minGrossYieldPercent, next.maxGrossYieldPercent)) next.maxGrossYieldPercent = null;
+    if ('minMonthlyCashFlow' in patch && above(next.minMonthlyCashFlow, next.maxMonthlyCashFlow)) next.maxMonthlyCashFlow = null;
+    if (next.mode === 'hotel' && 'roomsMin' in patch && !('roomsMax' in patch) && above(next.roomsMin, next.roomsMax)) next.roomsMax = null;
+    return { ...all, [mode]: next };
+  });
   const replace = (next: SearchDraft) => setDrafts((all) => ({ ...all, [mode]: next }));
 
   function changeMode(next: SearchMode) {

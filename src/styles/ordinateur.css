@@ -29,10 +29,10 @@
     --d-card-border: #E6E9EE;
     --d-separator: #F1F3F5;
     --d-field-border: #DFE2E7;
-    --d-blue: #3C5CB0;
-    --d-blue-hover: #2F4A92;
-    --d-blue-light: #EEF2FA;
-    --d-blue-line: #C9D3EE;
+    --d-blue: #0065F2;
+    --d-blue-hover: #004DDA;
+    --d-blue-light: #EDF4FE;
+    --d-blue-line: #B8D4FB;
     --d-green: #577965;
     --d-green-pill: #E9F0E8;
     --d-green-text: #3F6650;
@@ -41,7 +41,7 @@
     --d-night: #22366B;
     /* Bandeau de l'accueil : le bleu du bandeau de l'app (Color.homeBanner), texte blanc à 88 % comme le sous-titre du
        bandeau de l'app (demande de Romain du 7 novembre, à la place du bleu nuit). */
-    --d-band: #1F5BC6;
+    --d-band: #0065F2;
     --d-band-text: rgba(255, 255, 255, 0.88);
     --d-band-line: rgba(255, 255, 255, 0.24);
     --d-hover: #F2F4F7;

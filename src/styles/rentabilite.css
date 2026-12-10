@@ -1,26 +1,19 @@
-/* Carte « Rentabilité » de la fiche (ProfitabilityFigures.tsx), d'après les maquettes « bloc Rentabilité, nouvelle
-   version » : tout est centré. Le bloc a le même dessin sur téléphone et sur ordinateur. Sur téléphone, la carte prend
-   le cadre de la maquette (coins de 24, contour, ombre) et son titre est centré ; sa marge intérieure reste celle des
-   autres cartes (16 sur un téléphone, comme la maquette), pour ne pas bouger « Votre mois type » ni « Ajuster le
-   financement ». Sur ordinateur, la carte garde le cadre et le titre des autres cartes de la fiche (maquette 05), et le
-   bloc remplit sa colonne, à gauche de « Votre mois type ». Mesures en px fixes, comme la maquette : elles ne suivent
-   pas --k. Le 03/12, « un peu trop gros » : chiffres et marges réduits d'environ 15 % (titre 20, rendements 32,
-   loyers 19, cash-flow 27) ; libellés, pastille et puces gardent leur taille. Puis, le même jour : rendements et
-   cash-flow à la même taille que les loyers (19, « % » compris). */
+/* Carte « Rentabilité » de la fiche (ProfitabilityFigures.tsx), comme le bloc de l'app (ProfitabilitySummary, tailles
+   validées par Romain le 03/12) : tout est centré ; les rendements et les loyers ont le même dessin, entre trois
+   filets ; puis l'encadré du cash-flow. Le bloc a le même dessin sur téléphone et sur ordinateur. Sur téléphone, la
+   carte prend le cadre de l'app (coins de 24, contour, ombres) et son titre est centré ; sa marge intérieure reste celle
+   des autres cartes. Sur ordinateur, la carte garde le cadre et le titre des autres cartes de la fiche (maquette 05), et
+   le bloc remplit sa colonne, à gauche de « Votre mois type ». Mesures en px fixes, comme les points de l'app : elles ne
+   suivent pas --k. Hauteur de ligne d'Inter dans l'app : 1,2109 × la taille (13 : 15,74 ; 20 : 24,22). */
 
 :root {
   /* Carte */
   --renta-card-border: #E6E9EE;
   --renta-card-shadow: 0 1px 2px rgba(38, 45, 55, 0.04), 0 10px 28px rgba(38, 45, 55, 0.06);
   --renta-ink: #262D37;
-  --renta-muted: #68707C;
-  /* Rendements */
-  --renta-yield-bg: #F1F4FC;
-  --renta-yield-border: #E1E7F7;
-  --renta-yield-divider: #DCE3F5;
-  --renta-yield-label: #4B5D99;
-  --renta-yield-value: #2B4291;
-  /* Loyers */
+  /* Gris secondaire de la fiche (FicheType.secondary). */
+  --renta-muted: #67707C;
+  /* Filets des rendements et des loyers */
   --renta-rule: #EDF0F3;
   /* Cash-flow : effort d'épargne (négatif) */
   --renta-effort-bg: #FDF3F1;
@@ -47,63 +40,75 @@
   border-color: var(--renta-card-border); border-radius: 24px; box-shadow: var(--renta-card-shadow);
 }
 .listing:not(.listing-desk) .renta-card > .spec-header { text-align: center; }
-.listing:not(.listing-desk) .renta-card > .spec-header .spec-header-text { gap: 4px; }
+/* 4 entre le titre et la source. L'interligne de 3 de la source (lineSpacing) se retrouve en CSS pour moitié au-dessus
+   et au-dessous de chaque ligne : 1,5 de moins avant la première et après la dernière. */
+.listing:not(.listing-desk) .renta-card > .spec-header .spec-header-text { gap: 2.5px; }
 .listing:not(.listing-desk) .renta-card > .spec-header h2 {
-  color: var(--renta-ink); font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2;
+  color: var(--renta-ink); font-size: 20px; font-weight: 600; letter-spacing: -0.017em; line-height: 24.22px;
 }
-.listing:not(.listing-desk) .renta-card > .spec-header p { color: var(--renta-muted); font-size: 13.5px; font-weight: 400; line-height: 1.45; }
+.listing:not(.listing-desk) .renta-card > .spec-header p {
+  margin-bottom: -1.5px; color: var(--renta-muted); font-size: 14px; font-weight: 400; letter-spacing: -0.006em; line-height: 19.95px;
+}
 
 /* ——— Le bloc ——— */
-.renta-figures { color: var(--renta-ink); font-size: 16px; line-height: 1.5; text-align: center; }
+.renta-figures { color: var(--renta-ink); text-align: center; }
 .renta-figures :where(dl, dd, ul) { margin: 0; padding: 0; }
 .renta-figures :where(ul) { list-style: none; }
 
-/* Rendements, puis loyers : deux colonnes égales de 8 de marge, la seconde séparée d'un filet. Un libellé trop long passe
-   à la ligne ; les deux chiffres restent alors alignés en bas. */
-.renta-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.renta-cell { display: flex; min-width: 0; flex-direction: column; justify-content: space-between; padding: 0 8px; }
-.renta-cell dd { margin-top: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Filet, rendements, filet, loyers, filet. Chaque ligne : deux colonnes égales de 8 de marge autour d'un trait de 1,
+   alignées en haut (un libellé trop long passe à la ligne), à 12 des filets. */
+.renta-pair { display: grid; grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr); padding: 12px 0; border-top: 1px solid var(--renta-rule); }
+.renta-pair::before { content: ''; order: 1; background: var(--renta-rule); }
+.renta-pair > .renta-cell:last-child { order: 2; }
+.renta-figures > .renta-pair:last-of-type { border-bottom: 1px solid var(--renta-rule); }
+.renta-figures > .renta-pair:first-child { margin-top: 14px; }
+.renta-cell { min-width: 0; padding: 0 8px; }
+.renta-label { color: var(--renta-muted); font-size: 13px; font-weight: 500; letter-spacing: -0.003em; line-height: 15.74px; }
+.renta-value {
+  margin-top: 2px; overflow: hidden; color: var(--spec-navy); font-size: 20px; font-weight: 600; line-height: 24.22px;
+  text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
 
-.renta-yields { margin-top: 14px; padding: 14px 0; border: 1px solid var(--renta-yield-border); border-radius: 18px; background: var(--renta-yield-bg); }
-.renta-yields .renta-cell + .renta-cell { border-left: 1px solid var(--renta-yield-divider); }
-.renta-yield-label { color: var(--renta-yield-label); font-size: 13px; font-weight: 600; }
-.renta-yield-value { color: var(--renta-yield-value); font-size: 19px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
-/* « % » : de la taille du chiffre, comme le « € » des loyers. */
-.renta-percent { font-size: 1em; font-weight: 700; letter-spacing: 0; }
-
-.renta-rents { margin-top: 12px; padding: 12px 0; border-top: 1px solid var(--renta-rule); border-bottom: 1px solid var(--renta-rule); }
-.renta-rents .renta-cell + .renta-cell { border-left: 1px solid var(--renta-rule); }
-.renta-rent-label { color: var(--renta-muted); font-size: 13px; }
-.renta-rent-value { color: var(--renta-ink); font-size: 19px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
-
-/* Cash-flow : ses couleurs suivent le signe (effort d'épargne ou autofinancé). */
+/* Cash-flow : ses couleurs suivent le signe (effort d'épargne ou autofinancé). Marge de 14, contour de 1 compris. */
 .renta-cash {
   --cash-bg: var(--renta-auto-bg); --cash-border: var(--renta-auto-border); --cash-label: var(--renta-auto-label);
   --cash-value: var(--renta-auto-value); --cash-pill-bg: var(--renta-auto-pill-bg); --cash-pill-ink: var(--renta-auto-pill-ink);
   --cash-chip-border: var(--renta-auto-chip-border); --cash-chip-ink: var(--renta-auto-chip-ink);
-  margin-top: 12px; padding: 14px; border: 1px solid var(--cash-border); border-radius: 18px; background: var(--cash-bg);
+  margin-top: 12px; padding: 13px; border: 1px solid var(--cash-border); border-radius: 18px; background: var(--cash-bg);
 }
 .renta-cash.is-negative {
   --cash-bg: var(--renta-effort-bg); --cash-border: var(--renta-effort-border); --cash-label: var(--renta-effort-label);
   --cash-value: var(--renta-effort-value); --cash-pill-bg: var(--renta-effort-pill-bg); --cash-pill-ink: var(--renta-effort-pill-ink);
   --cash-chip-border: var(--renta-effort-chip-border); --cash-chip-ink: var(--renta-effort-chip-ink);
 }
-.renta-cash-label { color: var(--cash-label); font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+.renta-cash-label { color: var(--cash-label); font-size: 13px; font-weight: 500; letter-spacing: -0.003em; line-height: 15.74px; }
 .renta-cash-value {
-  margin-top: 4px; color: var(--cash-value); font-size: 19px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25;
-  white-space: nowrap; font-variant-numeric: tabular-nums;
+  margin-top: 4px; overflow: hidden; color: var(--cash-value); font-size: 20px; font-weight: 600; line-height: 24.22px;
+  text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums;
 }
 .renta-pill {
-  margin-top: 6px; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border-radius: 999px;
-  background: var(--cash-pill-bg); color: var(--cash-pill-ink); font-size: 12.5px; font-weight: 700; white-space: nowrap;
+  display: flex; align-items: center; gap: 4px; width: fit-content; height: 26px; margin: 6px auto 0; padding: 0 10px; border-radius: 999px;
+  background: var(--cash-pill-bg); color: var(--cash-pill-ink); font-size: 13px; font-weight: 600; line-height: 15.74px; white-space: nowrap;
 }
-.renta-pill .icon { flex: none; width: 13px; height: 13px; stroke-width: 2.6; }
+.renta-pill .icon { flex: none; width: 13px; height: 13px; }
 .renta-chips { margin-top: 10px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-/* Comme la maquette : 28 de haut sans compter le contour (30 en tout). */
+/* 28 de haut et 10 de marge, contour de 1 compris. */
 .renta-chips li {
-  box-sizing: content-box; display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border: 1px solid var(--cash-chip-border);
-  border-radius: 999px; background: #FFFFFF; color: var(--cash-chip-ink); font-size: 12.5px; font-weight: 600; white-space: nowrap;
+  display: inline-flex; align-items: center; height: 28px; padding: 0 9px; border: 1px solid var(--cash-chip-border); border-radius: 999px;
+  background: #FFFFFF; color: var(--cash-chip-ink); font-size: 14px; font-weight: 500; line-height: 16.95px; white-space: nowrap;
 }
 
 /* ——— Ordinateur : le bloc commence en haut de sa colonne (la colonne est déjà à 18 du sous-titre). ——— */
-.listing-desk .renta-figures .renta-yields { margin-top: 0; }
+.listing-desk .renta-figures > .renta-pair:first-child { margin-top: 0; }
+
+/* ——— « Votre mois type » de la carte, sur téléphone : l'écriture de la fiche de l'app (Romain, 03/12), en points. Titre
+   17 semi-gras ; lignes : libellé 14, précision 13 grise, montant 14 semi-gras, badge 12 ; sous la barre, 13. Les
+   écarts et les hauteurs restent ceux de la maquette (× --k). L'ordinateur garde les tailles de sa maquette. ——— */
+.listing:not(.listing-desk) .renta-card .spec-block-title h3 { font-size: 17px; font-weight: 600; letter-spacing: -0.013em; }
+.listing:not(.listing-desk) .renta-card .spec-month-rows .spec-bar-label { font-size: 14px; font-weight: 400; letter-spacing: -0.006em; }
+.listing:not(.listing-desk) .renta-card .spec-month-rows .spec-bar-detail { color: var(--renta-muted); font-size: 13px; font-weight: 400; }
+.listing:not(.listing-desk) .renta-card .spec-month-rows .spec-bar-amount { font-size: 14px; font-weight: 600; }
+.listing:not(.listing-desk) .renta-card .spec-month-rows .spec-badge { font-size: 12px; font-weight: 500; }
+.listing:not(.listing-desk) .renta-card .month-bar-captions { font-size: 13px; }
+.listing:not(.listing-desk) .renta-card .month-bar-rent { color: var(--renta-muted); font-weight: 400; }
+.listing:not(.listing-desk) .renta-card .month-bar-flow { font-weight: 600; }

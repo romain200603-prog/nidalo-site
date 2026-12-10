@@ -702,7 +702,7 @@ async function checkTabBarBadge(page, state, name) {
   const label = await page.getAttribute('.tabbar a[href="/messages/"]', 'aria-label');
   if (label !== (messages ? `Messages, ${messages} non lus` : null)) problems.push(`${name} : libellé de l'onglet Messages « ${label} »`);
   if (!messages) return;
-  // Capsule rouge (#E5383B) de 12 à liseré blanc, en haut à droite de l'icône : dans la largeur de l'onglet, sous le haut de
+  // Capsule rouge (#E5383B) de 13 à liseré blanc, en haut à droite de l'icône : dans la largeur de l'onglet, sous le haut de
   // la barre (elle dépasse le lien, centré dans la barre, comme la pastille de l'app dépasse l'icône).
   const look = await page.evaluate(() => {
     const badge = document.querySelector('.tabbar a[href="/messages/"] .tabbar-badge');
@@ -716,7 +716,7 @@ async function checkTabBarBadge(page, state, name) {
       inside: box.left >= tab.left && box.right <= tab.right && box.top >= bar.top,
     };
   });
-  expectSame(name, 'pastille de la barre d\'onglets', look, { color: 'rgb(229, 56, 59)', height: 12, rightOfCenter: true, aboveCenter: true, inside: true });
+  expectSame(name, 'pastille de la barre d\'onglets', look, { color: 'rgb(229, 56, 59)', height: 13, rightOfCenter: true, aboveCenter: true, inside: true });
 }
 
 /**
@@ -2341,7 +2341,8 @@ try {
   await page.click('dialog[open] .selection-row >> nth=4');
   await page.click('dialog[open] .selection-foot .btn');
   const budget = (await page.textContent('.criterion-tile >> nth=0 >> .criterion-value'))?.replace(/\s/g, ' ');
-  if (budget !== '300 000 €') problems.push(`accueil : budget affiché « ${budget} » au lieu de « 300 000 € »`);
+  // Champ à deux bornes, comme l'app : une valeur seule du budget est un maximum, écrit court (« Jusqu'à 300 k€ »).
+  if (budget !== "Jusqu'à 300 k€") problems.push(`accueil : budget affiché « ${budget} » au lieu de « Jusqu'à 300 k€ »`);
   // « Nombre de pièces » : « 1 pièce », « 2 pièces »… sans « et + » (demande du 7 novembre 2026).
   await page.click('.criterion-tile >> nth=3');
   await page.waitForSelector('dialog.selection-dialog[open]');
@@ -2351,7 +2352,7 @@ try {
   await page.click('dialog[open] .selection-row >> nth=2');
   await page.click('dialog[open] .selection-foot .btn');
   const roomsValue = await page.textContent('.criterion-tile >> nth=3 >> .criterion-value');
-  if (roomsValue !== '2 pièces') problems.push(`accueil : pièces affichées « ${roomsValue} » au lieu de « 2 pièces »`);
+  if (roomsValue !== 'Dès 2') problems.push(`accueil : pièces affichées « ${roomsValue} » au lieu de « Dès 2 »`);
   await page.click('.mode-tab >> nth=1');
   const rent = await page.textContent('.criterion-tile >> nth=0 >> .criterion-value');
   if (rent !== 'Indifférent') problems.push(`accueil : le loyer de Location reprend « ${rent} »`);
@@ -2361,6 +2362,31 @@ try {
   await page.click('.home-search-button');
   await page.waitForURL(/\/recherche\/\?mode=rent&prixMax=850/);
   await page.waitForSelector('.listing-card, .state');
+  await page.close();
+
+  // Montant saisi dans la même tâche que l'ouverture de la feuille, avant le rendu de sa remise à zéro (ce qu'un
+  // script fait parfois, jamais une personne) : un loyer seul reste un maximum, comme une saisie faite après.
+  page = await open(desktop, '/', 'accueil-saisie-immediate');
+  await page.waitForSelector('.home-category');
+  await page.click('.home-category .mode-tab >> nth=1');
+  await page.waitForSelector('.home-category-filters');
+  await page.waitForTimeout(600);
+  const typedAtOnce = await page.evaluate(async () => {
+    document.querySelector('.criterion-tile').click();
+    for (let i = 0; i < 5 && !document.querySelector('dialog[open] .selection-custom input'); i += 1) await Promise.resolve();
+    const input = document.querySelector('dialog[open] .selection-custom input');
+    if (!input) return false;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '850');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  });
+  if (!typedAtOnce) {
+    problems.push("accueil : la feuille du loyer ne s'ouvre pas dans la tâche du clic (saisie immédiate non vérifiée)");
+  } else {
+    await page.click('dialog[open] .selection-foot .btn');
+    const atOnce = (await page.textContent('.criterion-tile >> nth=0 >> .criterion-value'))?.replace(/\s/g, ' ');
+    if (atOnce !== "Jusqu'à 850 €") problems.push(`accueil : loyer saisi dès l'ouverture affiché « ${atOnce} » au lieu de « Jusqu'à 850 € »`);
+  }
   await page.close();
 
   // Votre recherche (version ordinateur, étape 2 : la liste et la carte côte à côte) ; la carte est affichée à côté de
@@ -3345,7 +3371,7 @@ try {
         const el = document.activeElement;
         const style = getComputedStyle(el);
         return [el.getAttribute('aria-label'), style.outlineStyle, style.outlineWidth, style.outlineColor];
-      }), ['Tous, 5', 'solid', '3px', 'rgb(60, 92, 176)']);
+      }), ['Tous, 5', 'solid', '3px', 'rgb(0, 101, 242)']);
     }
 
     // Ouvrir la conversation de l'agence : sur ordinateur, elle s'ouvre à côté de la liste (étape 5) sans recharger la
@@ -3390,7 +3416,7 @@ try {
     // messages reçus d'une conversation à deux.
     expectSame(M, 'conversation ouverte', opened, {
       row: 'Agence Démo Lyon', list: true, tabbar: false, bodyPadding: '0px', pane: [card[0] + 1 + sideWidth, card[1] - 2 - sideWidth, 73 + 24 + 1, -(24 + 1)], unread: null,
-      sent: ['rgb(60, 92, 176)', 'rgb(255, 255, 255)', '18px 18px 6px'], received: ['rgb(241, 243, 245)', 'rgb(36, 45, 56)', '18px 18px 18px 6px'],
+      sent: ['rgb(0, 101, 242)', 'rgb(255, 255, 255)', '18px 18px 6px'], received: ['rgb(241, 243, 245)', 'rgb(36, 45, 56)', '18px 18px 18px 6px'],
       receivedLeft: [24], sentRight: [24], gaps: ['12px', '4px'], avatars: opened.avatars.map(() => 0), fresh: 0,
     });
     // En-tête de l'app : le nom et le bien ; à droite Appeler et « … » (pas de « Proposer une visite » : la visite passe
@@ -3445,7 +3471,7 @@ try {
     });
     expectSame(M, 'zone de saisie', await composer(), {
       band: ['8px', '24px', '20px', '0px', 'rgb(255, 255, 255)'], plus: [44, 44], field: 44, camera: [44, 44], send: [44, 44],
-      sendColor: ['rgb(60, 92, 176)', '0.45'], disabled: true, placeholder: 'Votre message...', labels: ['Ajouter une pièce jointe', 'Prendre une photo', 'Envoyer'],
+      sendColor: ['rgb(0, 101, 242)', '0.45'], disabled: true, placeholder: 'Votre message...', labels: ['Ajouter une pièce jointe', 'Prendre une photo', 'Envoyer'],
       width: card[1] - 2 - sideWidth, chip: 36,
     });
     const atBottom = await page.evaluate(() => { const el = document.querySelector('.dm-thread'); return el.scrollHeight - el.scrollTop - el.clientHeight; });
@@ -3504,7 +3530,7 @@ try {
       expectSame(M, 'champ vide', await fieldHeight(), 44);
       mark = chat.calls.length;
       await page.fill('.dm-composer textarea', 'Merci, à jeudi ');
-      expectSame(M, 'envoi possible', [await page.isDisabled('.dm-send'), await page.$eval('.dm-send', (el) => getComputedStyle(el).backgroundColor)], [false, 'rgb(60, 92, 176)']);
+      expectSame(M, 'envoi possible', [await page.isDisabled('.dm-send'), await page.$eval('.dm-send', (el) => getComputedStyle(el).backgroundColor)], [false, 'rgb(0, 101, 242)']);
       // Pas de panneau d'émojis : comme dans l'app, c'est le clavier qui les donne.
       await page.focus('.dm-composer textarea');
       await page.keyboard.press('End');
@@ -4377,7 +4403,7 @@ try {
       .catch(() => problems.push(`${M} : l'original cité reste éclairé`));
 
     // Clic droit : la barre d'emojis et le menu ; Échap referme ; « … » au survol ouvre le même.
-    expectSame(M, 'menu du clic droit', await messageMenu(page, 4), { emojis: ['❤️', '👍', '😂', '😮', '😢', '🙏'], pressed: [], items: ['Répondre', 'Transférer', 'Copier', 'Signaler'] });
+    expectSame(M, 'menu du clic droit', await messageMenu(page, 4), { emojis: ['❤️', '😆', '😮', '😢', '😡', '👍'], pressed: [], items: ['Répondre', 'Transférer', 'Copier', 'Signaler'] });
     await chatShot(page, '3-messages-menu-1440.png');
     await page.keyboard.press('Escape');
     await menuClosed(page, `${M} : Échap`);
@@ -4403,11 +4429,11 @@ try {
     expectSame(M, 'feuille des réactions', [await dialogTitle(page, 'sheet'), await reactionRows(page)], ['Réactions', [['Agence Démo Lyon', '❤️', null]]]);
     await page.click('dialog.dm-sheet[open] .dm-sheet-close');
     await messageMenu(page, 10);
-    await menuEmoji(page, '[aria-label="😂"]', `${M} : 😂`);
-    await waitForPill(page, 10, 'Réactions : 😂 ❤️, 2', `${M} : 😂`);
+    await menuEmoji(page, '[aria-label="😆"]', `${M} : 😆`);
+    await waitForPill(page, 10, 'Réactions : 😆 ❤️, 2', `${M} : 😆`);
     expectSame(M, 'nombre de réactions', await msgRow(page, 10).locator('.dm-reaction-count').textContent().catch(() => null), '2');
     await msgRow(page, 10).locator('.dm-reaction-pill').click();
-    expectSame(M, 'réactions avec la mienne', await reactionRows(page), [['Vous', '😂', 'Retirer'], ['Agence Démo Lyon', '❤️', null]]);
+    expectSame(M, 'réactions avec la mienne', await reactionRows(page), [['Vous', '😆', 'Retirer'], ['Agence Démo Lyon', '❤️', null]]);
     mark = chat.calls.length;
     await page.click('dialog.dm-reactions-sheet[open] button[aria-label="Retirer ma réaction"]');
     const removed = await oneCall(chat, 'message_reactions', mark, `${M} : « Retirer »`);
@@ -6748,7 +6774,7 @@ try {
     await page.locator('.home-category .criterion-label').allTextContents(),
     await page.textContent('.home-more-hint'),
     await page.textContent('.home-search-title'),
-  ], ['Investir', 'Où investir ?', ['Budget maximum', 'Rentabilité min.', 'Cash-flow min.', 'Travaux acceptés', 'Type d’investissement'],
+  ], ['Investir', 'Où investir ?', ['Budget', 'Rentabilité', 'Cash-flow / mois', 'Travaux acceptés', 'Type d’investissement'],
     "Type d'actif, lots, fiscalité, vacance, charges...", 'Rechercher des opportunités']);
   await page.screenshot({ path: join(out, 'accueil-telephone-investir.png') });
   await page.click('.home-collapse');
@@ -6764,7 +6790,7 @@ try {
   await page.screenshot({ path: join(out, 'accueil-menu-telephone.png') });
   await page.click('dialog[open] .selection-foot .btn');
   const types = await page.textContent('.criterion-tile >> nth=1 >> .criterion-value');
-  if (types !== '2 types de bien') problems.push(`accueil : types affichés « ${types} »`);
+  if (types !== '2 types') problems.push(`accueil : types affichés « ${types} »`);
   await page.close();
   page = await open(phone, '/recherche/?mode=buy', 'recherche-telephone');
   await page.waitForSelector('.listing-card');
@@ -7277,7 +7303,7 @@ try {
     await page.close();
     await context.close();
     // Entre 761 et 1023 px : la page du téléphone (retour et titre en haut, h1 lu par les lecteurs d'écran), sans en-tête
-    // bleu ; la barre d'onglets de l'app en bas (42 de haut, au-dessus de la zone du bas de 4 au moins), ses cinq onglets.
+    // bleu ; la barre d'onglets de l'app en bas (49 de haut, au-dessus de la zone du bas de 4 au moins), ses cinq onglets.
     // Publier (étape 6) : l'assistant de l'app, sans retour du site ; son titre (ou celui de la connexion) reste visible.
     const tablet = await browser.newContext({ viewport: { width: 800, height: 1000 }, locale: 'fr-FR' });
     await mock(tablet);
@@ -7292,7 +7318,7 @@ try {
           const bar = document.querySelector('.tabbar');
           const box = bar.getBoundingClientRect();
           return [Math.round(innerHeight - box.top), Math.round(box.height), [...bar.querySelectorAll('.tabbar-label')].map((label) => label.textContent)];
-        }), [46, 46, ['Accueil', 'Favoris', 'Publier', 'Messages', 'Mon compte']]);
+        }), [53, 53, ['Accueil', 'Favoris', 'Publier', 'Messages', 'Mon compte']]);
       }
       await page.close();
     }

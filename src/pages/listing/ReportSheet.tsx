@@ -11,7 +11,7 @@ export const REPORT_SENT = 'Signalement envoyé à l\'équipe Nidalo.';
 
 export function ReportListingSheet({ open, listingId, onClose, onSent }: { open: boolean; listingId: string; onClose: () => void; onSent: (notice: string) => void }) {
   return (
-    <ListingSheet open={open} onClose={onClose} title="Signaler l'annonce" className="report-sheet">
+    <ListingSheet open={open} onClose={onClose} title="Signaler l’annonce" className="report-sheet">
       <ReportForm listingId={listingId} onSent={onSent} />
     </ListingSheet>
   );

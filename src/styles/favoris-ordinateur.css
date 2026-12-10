@@ -171,7 +171,7 @@
     gap: 8px; height: 44px; margin-top: 14px; border-radius: 12px; background: var(--app-brand-soft); color: var(--app-brand-pressed);
     font: 700 15px/1 var(--app-font);
   }
-  .favorites-desk .saved-search .run-button:hover { background: #E4EAF6; }
+  .favorites-desk .saved-search .run-button:hover { background: #E3ECFA; }
   .favorites-desk .saved-search .run-button .icon { width: 17px; height: 17px; }
   /* Aucune recherche, ou recherches non lues : dans une carte blanche de la colonne. */
   .favorites-desk .favorites-searches > :is(.fav-empty-place-searches, .load-failure, .app-offline) {

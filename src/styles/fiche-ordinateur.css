@@ -15,7 +15,7 @@
   .listing-desk {
     --fd-line: var(--border);
     --fd-tool-border: #DFE2E7;
-    --fd-blue-line: #C9D3EE;
+    --fd-blue-line: #B8D4FB;
     --fd-soft: var(--app-segment);
     padding-top: 24px;
     color: var(--app-navy);
@@ -198,6 +198,8 @@
     display: flex; flex: none; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 52px; min-height: 0; padding: 0 16px;
     border-radius: 14px; font: 700 16px/1 var(--app-font); text-decoration: none; white-space: nowrap; cursor: pointer;
   }
+  /* Le resserrement des lettres de la barre du téléphone ne vaut pas pour la carte du prix : son écriture reste celle de la maquette. */
+  .price-card .owner-bar-button { letter-spacing: normal; }
   .price-card-message { border: 0; background: var(--app-brand); color: #FFFFFF; }
   .price-card-message:hover { background: var(--app-brand-pressed); }
   .price-card-message[aria-busy="true"] { cursor: progress; }
@@ -205,7 +207,7 @@
   .price-card-call:hover { background: var(--app-brand-soft); }
   .price-card-actions .icon { width: 20px; height: 20px; }
   .price-card .owner-bar-manage:hover { background: var(--app-brand-pressed); }
-  .price-card .owner-bar-requests:hover { background: #DDE7F9; }
+  .price-card .owner-bar-requests:hover { background: #DCE9FD; }
   .price-card-dots { display: inline-flex; align-items: center; gap: 3px; width: 20px; height: 20px; }
   .price-card-dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: price-card-dot 0.9s ease-in-out infinite; }
   .price-card-dots i:nth-child(2) { animation-delay: 0.15s; }
@@ -225,7 +227,7 @@
   .listing-desk .visit-title { color: var(--app-navy); font: 700 16px/1.5 var(--app-font); letter-spacing: 0; }
   .listing-desk .visit-subtitle { color: var(--app-text-dark); font: 400 14px/1.45 var(--app-font); letter-spacing: 0; }
   .listing-desk .visit-agenda { height: 38px; padding: 0 14px; border-radius: 10px; color: var(--app-brand-pressed); font: 700 14px/1 var(--app-font); }
-  .listing-desk .visit-agenda:hover { background: #DDE7F9; }
+  .listing-desk .visit-agenda:hover { background: #DCE9FD; }
   .listing-desk .visit-request { grid-column: 2; justify-self: start; margin-top: 10px; }
   .listing-desk a.visit-card:hover { border-color: var(--fd-blue-line); }
 
@@ -241,7 +243,7 @@
   .listing-desk .listing-aside .publisher-buttons { flex-direction: column; gap: 10px; }
   .listing-desk .listing-aside .publisher-buttons .btn { flex: none; min-height: 44px; border-radius: 12px; font-weight: 700; }
   .listing-desk .listing-aside .publisher-buttons .btn-light { color: var(--app-brand-pressed); }
-  .listing-desk .listing-aside .publisher-buttons .btn-light:hover { background: #DDE7F9; }
+  .listing-desk .listing-aside .publisher-buttons .btn-light:hover { background: #DCE9FD; }
   .listing-desk .listing-aside .feature-row { font-size: 14px; }
 
   /* ——— Chargement : le retour en haut, la place des photos, puis la roue ——— */
@@ -268,7 +270,7 @@
   .offer-sheet .dl-offer-screen .dl-gap.is-below { color: var(--app-text-dark); }
   .offer-sheet .dl-offer-screen :is(.dl-yield-label, .dl-yield-listed) { color: var(--app-text-dark); }
   .offer-sheet .dl-offer-screen .dl-textarea { min-height: 50px; padding: 13px 16px; border-color: var(--app-field-border); background: var(--app-field); font-size: 15px; }
-  .offer-sheet .dl-offer-screen .dl-chip:hover { background: #DDE7F9; }
+  .offer-sheet .dl-offer-screen .dl-chip:hover { background: #DCE9FD; }
   .offer-sheet .dl-offer-screen .dl-option:not([aria-pressed="true"]):hover { background: #F2F4F7; }
   .offer-sheet .dl-offer-screen .dl-submit { height: 54px; margin-top: 4px; border-radius: 14px; }
   .offer-sheet .dl-offer-screen .dl-submit:not(.is-dim):hover { background: var(--app-brand-pressed); }

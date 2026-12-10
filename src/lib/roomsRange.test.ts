@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { criteriaLabelsOf, draftFromQuery, queryFromDraft, type SearchQueryJson } from './account/savedSearches';
-import { bedroomsLabel, homeTiles, roomsLabel } from './homeCriteria';
+import { bedroomsLabel, categoryFields, roomsLabel } from './homeCriteria';
 import {
   BEDROOM_NOUNS, countRangeIncludes, countRangeLabel, countRangeText, defaultDraft, draftFromParams, filterChips, matches, paramsFromDraft,
   ROOM_NOUNS, tapCountRange, type SearchDraft,
@@ -54,20 +54,27 @@ describe('pièces et chambres : minimum et maximum', () => {
     expect(labels({ ...buy, roomsMax: 3 })).toEqual(['3 pièces max']);
   });
 
-  it('hôtels : seulement un minimum de chambres', () => {
+  it('hôtels : un minimum et un maximum de chambres (réglés depuis l’accueil)', () => {
     const hotel = { ...defaultDraft('hotel'), roomsMin: 10, roomsMax: 12 };
-    expect(labels(hotel)).toEqual(['10 chambres min']);
-    const big = testRow({ property_type: 'hotel', rooms: 30 });
-    expect(matches(big, hotel, null)).toBe(true);
+    expect(labels(hotel)).toEqual(['10 à 12 chambres']);
+    expect(labels({ ...hotel, roomsMax: null })).toEqual(['10 chambres min']);
+    expect(labels({ ...hotel, roomsMin: null })).toEqual(['12 chambres max']);
+    expect(matches(testRow({ property_type: 'hotel', rooms: 30 }), hotel, null)).toBe(false);
+    expect(matches(testRow({ property_type: 'hotel', rooms: 12 }), hotel, null)).toBe(true);
+    expect(matches(testRow({ property_type: 'hotel', rooms: 30 }), { ...hotel, roomsMax: null }, null)).toBe(true);
+    // Une plage incohérente n'est pas appliquée.
+    expect(matches(testRow({ property_type: 'hotel', rooms: 30 }), { ...hotel, roomsMin: 20, roomsMax: 10 }, null)).toBe(true);
   });
 
-  it('adresse de la page : piecesMax et chambresMax, jamais pour un hôtel', () => {
+  it('adresse de la page : piecesMax partout, chambresMax jamais pour un hôtel', () => {
     const draft = { ...buy, roomsMin: 2, roomsMax: 4, bedroomsMax: 3 };
     const params = paramsFromDraft(draft);
     expect([params.get('piecesMin'), params.get('piecesMax'), params.get('chambresMax')]).toEqual(['2', '4', '3']);
     expect(draftFromParams(params)).toEqual(draft);
     expect(draftFromParams(new URLSearchParams('mode=hotel&piecesMin=10&piecesMax=20&chambresMax=3')))
-      .toEqual({ ...defaultDraft('hotel'), roomsMin: 10 });
+      .toEqual({ ...defaultDraft('hotel'), roomsMin: 10, roomsMax: 20 });
+    const hotel = { ...defaultDraft('hotel'), roomsMin: 10, roomsMax: 20 };
+    expect(draftFromParams(paramsFromDraft(hotel))).toEqual(hotel);
   });
 
   it('recherches enregistrées : minimum et maximum, relus à l’identique', () => {
@@ -78,11 +85,12 @@ describe('pièces et chambres : minimum et maximum', () => {
     expect(criteriaLabelsOf(query)).toContain('2 à 4 pièces');
     // Une fourchette incohérente n'est pas enregistrée (comme le prix).
     expect(queryFromDraft({ ...buy, roomsMin: 4, roomsMax: 2 }).rooms).toEqual({});
-    // Hôtel : des chambres, et pas de maximum.
+    // Hôtel : des chambres, avec un maximum comme dans l'app.
     const hotel = queryFromDraft({ ...defaultDraft('hotel'), roomsMin: 15 });
     expect(hotel.rooms).toEqual({ min: 15 });
     expect(criteriaLabelsOf(hotel)).toEqual(['15 chambres min']);
-    expect(draftFromQuery({ ...hotel, rooms: { min: 15, max: 30 } } as SearchQueryJson).roomsMax).toBeNull();
+    expect(draftFromQuery({ ...hotel, rooms: { min: 15, max: 30 } } as SearchQueryJson).roomsMax).toBe(30);
+    expect(queryFromDraft({ ...defaultDraft('hotel'), roomsMin: 15, roomsMax: 30 }).rooms).toEqual({ min: 15, max: 30 });
   });
 });
 
@@ -92,21 +100,26 @@ describe('accueil : nombre de pièces sans « et + »', () => {
     expect([bedroomsLabel(null), bedroomsLabel(10)]).toEqual(['Indifférent', '10 chambres']);
   });
 
-  it('la tuile montre la fourchette des filtres, et un nouveau minimum la garde cohérente', () => {
-    const tileOf = (draft: SearchDraft) => {
-      const tile = homeTiles(draft).find((spec) => spec.id === 'rooms');
-      if (!tile || tile.kind !== 'single') throw new Error('tuile « Nombre de pièces » absente');
-      return tile;
+  it('le champ « Pièces » montre la plage, et le menu règle les deux bornes', () => {
+    const fieldOf = (draft: SearchDraft) => {
+      const field = categoryFields(draft).find((spec) => spec.id === 'rooms');
+      if (!field || field.kind !== 'range') throw new Error('champ « Pièces » absent');
+      return field;
     };
     const draft = { ...buy, roomsMin: 2, roomsMax: 3 };
-    const tile = tileOf(draft);
-    expect(tile.options.map((option) => option.title)).toEqual(['Indifférent', '1 pièce', '2 pièces', '3 pièces', '4 pièces', '5 pièces']);
-    expect(tile.format(tile.value)).toBe('2 à 3 pièces');
-    expect(tileOf({ ...buy, roomsMin: 2 }).format(2)).toBe('2 pièces');
-    // Un minimum au-dessus du maximum retire le maximum ; « Toutes les tailles » retire les deux.
-    expect([tile.apply(draft, 4).roomsMin, tile.apply(draft, 4).roomsMax]).toEqual([4, null]);
-    expect([tile.apply(draft, 1).roomsMin, tile.apply(draft, 1).roomsMax]).toEqual([1, 3]);
-    expect([tile.apply(draft, null).roomsMin, tile.apply(draft, null).roomsMax]).toEqual([null, null]);
+    const field = fieldOf(draft);
+    expect([field.label, field.sheetTitle, field.singleBound]).toEqual(['Pièces', 'Nombre de pièces', 'minimum']);
+    expect(field.options.map((option) => option.title)).toEqual(['Indifférent', '1 pièce', '2 pièces', '3 pièces', '4 pièces', '5 pièces']);
+    expect(field.valueLabel).toBe('2\u202F–\u202F3');
+    expect(field.spokenLabel).toBe('de 2 pièces à 3 pièces');
+    expect(fieldOf({ ...buy, roomsMin: 2 }).valueLabel).toBe('Dès 2');
+    expect(fieldOf({ ...buy, roomsMax: 4 }).valueLabel).toBe("Jusqu'à 4");
+    expect(fieldOf({ ...buy, roomsMin: 3, roomsMax: 3 }).valueLabel).toBe('3');
+    expect(fieldOf(buy).valueLabel).toBe('Indifférent');
+    // « Valider » applique les deux bornes telles quelles.
+    expect([field.apply(draft, 4, null).roomsMin, field.apply(draft, 4, null).roomsMax]).toEqual([4, null]);
+    expect([field.apply(draft, 1, 3).roomsMin, field.apply(draft, 1, 3).roomsMax]).toEqual([1, 3]);
+    expect([field.apply(draft, null, null).roomsMin, field.apply(draft, null, null).roomsMax]).toEqual([null, null]);
   });
 });
 

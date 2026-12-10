@@ -5,9 +5,9 @@
    (« systemApp » dans l'app, SF Pro sur iPhone et Mac). */
 
 :root {
-  --app-brand: #3C5CB0;
-  --app-brand-pressed: #2F4A92;
-  --app-brand-soft: #EEF2FA;
+  --app-brand: #0065F2;
+  --app-brand-pressed: #004DDA;
+  --app-brand-soft: #EDF4FE;
   --app-navy: #242D38;
   --app-text-secondary: #75808B;
   --app-text-muted: #9AA2AA;
@@ -41,7 +41,7 @@
 .mode-tab {
   --tile-soft: var(--app-brand-soft);
   --tile-ink: var(--app-brand);
-  --tile-shadow: rgba(60, 92, 176, 0.35);
+  --tile-shadow: rgba(0, 101, 242, 0.35);
   display: flex; flex-direction: column; align-items: center; min-width: 0; margin: 0; padding: 0;
   border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--app-navy);
   font-family: var(--app-font-system); cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -231,7 +231,7 @@ span.criterion-chip-label { cursor: default; }
   display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 13px;
   background: var(--tint-soft); color: var(--tint-ink);
 }
-.app-row-tile.is-blue { --tint-soft: #EEF2FA; --tint-ink: #3C5CB0; }
+.app-row-tile.is-blue { --tint-soft: #EDF4FE; --tint-ink: #0065F2; }
 .app-row-tile.is-green { --tint-soft: #E6F0EA; --tint-ink: #2F7A4E; }
 .app-row-tile.is-teal { --tint-soft: #E3F1EF; --tint-ink: #2C7A72; }
 .app-row-tile.is-amber { --tint-soft: #F8EED8; --tint-ink: #946B1E; }
@@ -278,7 +278,7 @@ span.criterion-chip-label { cursor: default; }
    carré d'icône des notifications. */
 .app-tone-green { --tone-bg: #E3F2E8; --tone-ink: #2F7A4E; }
 .app-tone-amber { --tone-bg: #FBF0D9; --tone-ink: #946B1E; }
-.app-tone-blue { --tone-bg: #EFF2F9; --tone-ink: #435BAA; }
+.app-tone-blue { --tone-bg: #EDF4FE; --tone-ink: #0065F2; }
 .app-tone-red { --tone-bg: #FCE9E9; --tone-ink: #C2413E; }
 .app-tone-gray { --tone-bg: #F1F3F5; --tone-ink: #5D6470; }
 
@@ -305,8 +305,8 @@ span.criterion-chip-label { cursor: default; }
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 12px; border: 0; border-radius: 0;
   background: none; color: var(--app-navy); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-.place-shortcut:active { background: rgba(238, 242, 250, 0.6); }
-@media (hover: hover) { .place-shortcut:hover { background: rgba(238, 242, 250, 0.6); } }
+.place-shortcut:active { background: rgba(237, 244, 254, 0.6); }
+@media (hover: hover) { .place-shortcut:hover { background: rgba(237, 244, 254, 0.6); } }
 .place-shortcut:focus-visible, .place-recents-head button:focus-visible, .place-nearby-retry:focus-visible {
   outline: 2px solid var(--app-brand); outline-offset: -2px;
 }

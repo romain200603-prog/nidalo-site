@@ -5,7 +5,7 @@ import {
 } from '../investment';
 import { formatPrice } from '../format';
 import type { ListingRow } from '../listings';
-import { cardEuros, euros, signedCents, thin } from './money';
+import { cardEuros, euros, narrow } from './money';
 
 // Carte « Rentabilité » d'une vente avec un loyer, comme l'app (ListingProfitabilityCard, ListingTopCards.swift
 // 250–373) : le moteur de rentabilité (lib/investment) avec les trois choix de « Ajuster le financement ». Les textes
@@ -21,7 +21,7 @@ export type ProfitabilityView = {
   netYield: string;
   /** Cash-flow mensuel exact (négatif : effort d'épargne). */
   cashFlow: Decimal;
-  /** « −474,01 € » : au centime, espaces insécables (comme la carte de l'app). */
+  /** « −474 € », « +1 485 € » : signé, arrondi à l'euro, espaces fines (l'encadré du cash-flow de l'app). */
   cashFlowText: string;
   financing: string;
   /** Les trois hypothèses de `financing`, une par puce : « Financement 100 % », « 20 ans », « 3,5 % ». */
@@ -109,7 +109,7 @@ function notes(result: InvestmentResult): string[] {
     switch (warning.kind) {
       case 'rentIsPotential': {
         const rent = result.line('monthlyRent');
-        return [`Le bien n'est pas loué actuellement : le loyer de ${rent ? cardEuros(rent.amount) : ''}/\u200Bmois est indiqué par le vendeur.`];
+        return [`Le bien n’est pas loué actuellement : le loyer de ${rent ? cardEuros(rent.amount) : ''}/\u200Bmois est indiqué par le vendeur.`];
       }
       case 'rentEstimated':
       case 'propertyTaxEstimated':
@@ -152,18 +152,20 @@ export function profitabilityView({ inputs, isRentCurrent }: Profitability, choi
     `${simulation.years} ans`,
     formatPercent(simulation.annualRate),
   ];
+  // « Loyers annuels » / « Loyers mensuels » ; « Loyers estimés… » pour un loyer potentiel ou estimé par Nidalo ; « HT » à
+  // la fin pour un local ou des bureaux (InvestmentFiche.RentsBox de l'app).
   const ht = inputs.propertyType === 'commercial' || inputs.propertyType === 'office' ? ' HT' : '';
-  const estimated = isRentCurrent && monthlyRent?.origin !== 'estimated' ? '' : ' estimés';
+  const prefix = isRentCurrent && monthlyRent?.origin !== 'estimated' ? 'Loyers' : 'Loyers estimés';
   const rents = monthlyRent && monthlyRent.amount.gt(0)
     ? {
-      annualLabel: `Loyers${ht}${estimated} / an`,
-      monthlyLabel: `Loyers${ht}${estimated} / mois`,
+      annualLabel: `${prefix} annuels${ht}`,
+      monthlyLabel: `${prefix} mensuels${ht}`,
       annual: euros(result.annualGrossRent),
       monthly: euros(monthlyRent.amount),
     }
     : null;
   const source = monthlyRent?.origin === 'estimated'
-    ? 'Estimée à partir d\'un loyer estimé par Nidalo'
+    ? 'Estimée à partir d’un loyer estimé par Nidalo'
     : isRentCurrent ? 'Estimée à partir du loyer encaissé indiqué par le vendeur' : 'Estimée à partir du loyer indiqué par le vendeur';
   const rows = breakdown.entries.map((entry) => ({
     id: entry.kind,
@@ -178,7 +180,7 @@ export function profitabilityView({ inputs, isRentCurrent }: Profitability, choi
     grossDetail: `${euros(result.annualGrossRent)} / ${euros(result.purchasePrice)}`,
     netYield: formatPercent(result.netYield),
     cashFlow: result.monthlyCashFlow,
-    cashFlowText: thin(signedCents(result.monthlyCashFlow)),
+    cashFlowText: narrow(euros(result.monthlyCashFlow, true)),
     financing: financingParts.join(' · '),
     financingParts,
     rents,

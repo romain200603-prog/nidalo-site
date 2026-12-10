@@ -46,7 +46,7 @@ describe('Conversation qui ne s\'ouvre pas (conversationErrorMessage, n° 68)', 
   });
 
   it('sinon le message de la connexion', () => {
-    expect(CONVERSATION_FALLBACK).toBe('La conversation n\'a pas pu s\'ouvrir. Vérifiez votre connexion.');
+    expect(CONVERSATION_FALLBACK).toBe('La conversation n’a pas pu s’ouvrir. Vérifiez votre connexion.');
     // Réseau coupé : postgrest-js rend un code vide.
     expect(conversationErrorMessage({ code: '', message: 'TypeError: Failed to fetch', details: '', hint: '' })).toBe(CONVERSATION_FALLBACK);
     // Droits : aucun texte du serveur.

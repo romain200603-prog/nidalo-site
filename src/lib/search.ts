@@ -56,7 +56,7 @@ export type SearchDraft = {
   livingAreaMin: number | null;
   livingAreaMax: number | null;
   roomsMin: number | null;
-  /** Pièces maximum (filtres ; jamais pour un hôtel). */
+  /** Pièces maximum ; pour un hôtel, chambres maximum (réglées depuis l'accueil). */
   roomsMax: number | null;
   types: PropertyType[];
   sort: SortOrder;
@@ -65,6 +65,9 @@ export type SearchDraft = {
   minGrossYieldPercent: number | null;
   minNetYieldPercent: number | null;
   minMonthlyCashFlow: number | null;
+  /** Investir : bornes hautes du rendement brut (en %) et du cash-flow par mois, réglées depuis l'accueil. */
+  maxGrossYieldPercent: number | null;
+  maxMonthlyCashFlow: number | null;
   /** Investir : travaux maximum (0 = aucun travaux), immeuble mixte (logements et commerces). */
   maxWorksAmount: number | null;
   mixedBuilding: boolean;
@@ -242,6 +245,8 @@ export function defaultDraft(mode: SearchMode = 'buy'): SearchDraft {
     minGrossYieldPercent: null,
     minNetYieldPercent: null,
     minMonthlyCashFlow: null,
+    maxGrossYieldPercent: null,
+    maxMonthlyCashFlow: null,
     maxWorksAmount: null,
     mixedBuilding: false,
     furnished: null,
@@ -569,7 +574,7 @@ export function matches(row: ListingRow, draft: SearchDraft, highlights: Highlig
   const appliesHousingCriteria = !isRent || isDwelling(type);
   if (appliesHousingCriteria) {
     // Pièces (chambres d'un hôtel) et chambres : bornes incluses ; une fourchette min > max n'est pas appliquée.
-    const roomRange = range(draft.roomsMin, draft.mode === 'hotel' ? null : draft.roomsMax);
+    const roomRange = range(draft.roomsMin, draft.roomsMax);
     if (!isUnbounded(roomRange)) {
       const rooms = draft.mode === 'hotel' ? hotelRoomCount(row) : row.rooms;
       if (!(rooms !== null && inRange(rooms, roomRange))) return false;
@@ -615,11 +620,15 @@ export function matches(row: ListingRow, draft: SearchDraft, highlights: Highlig
   if (draft.mode === 'invest' && type === 'building' && !buildingMatches(row, draft)) return false;
   if (draft.mode === 'invest') {
     if (!highlights) return false;
-    const minGross = fraction(draft.minGrossYieldPercent);
+    // Rendement brut et cash-flow : deux bornes ; une plage incohérente (min > max) n'est pas appliquée (AppRouter.swift).
+    const [minGross, maxGross] = range(fraction(draft.minGrossYieldPercent), fraction(draft.maxGrossYieldPercent));
+    const [minCashFlow, maxCashFlow] = range(draft.minMonthlyCashFlow, draft.maxMonthlyCashFlow);
     const minNet = fraction(draft.minNetYieldPercent);
     if (minGross !== null && highlights.grossYield < minGross) return false;
     if (minNet !== null && highlights.netYield < minNet) return false;
-    if (draft.minMonthlyCashFlow !== null && highlights.monthlyCashFlow < draft.minMonthlyCashFlow) return false;
+    if (minCashFlow !== null && highlights.monthlyCashFlow < minCashFlow) return false;
+    if (maxGross !== null && highlights.grossYield > maxGross) return false;
+    if (maxCashFlow !== null && highlights.monthlyCashFlow > maxCashFlow) return false;
     // Travaux et taxe foncière non renseignés : on ne peut pas écarter l'annonce.
     if (draft.maxWorksAmount !== null && row.works_amount !== null && Number(row.works_amount) > draft.maxWorksAmount) return false;
     if (draft.maxAnnualPropertyTax !== null && row.annual_property_tax !== null && Number(row.annual_property_tax) > draft.maxAnnualPropertyTax) return false;
@@ -804,6 +813,8 @@ export function draftFromParams(params: URLSearchParams): SearchDraft {
   draft.livingAreaMax = amount(params.get('surfaceMax'));
   const rooms = amount(params.get('piecesMin'));
   draft.roomsMin = rooms === null ? null : Math.round(rooms);
+  const roomsTop = amount(params.get('piecesMax'));
+  draft.roomsMax = roomsTop === null ? null : Math.round(roomsTop);
   draft.types = (params.get('types') ?? '').split(',').filter((t): t is PropertyType => TYPES.includes(t as PropertyType));
   const sort = params.get('tri') as SortOrder | null;
   if (sort && SORTS.includes(sort)) draft.sort = sort;
@@ -814,7 +825,6 @@ export function draftFromParams(params: URLSearchParams): SearchDraft {
   const flag = (name: string) => params.get(name) === '1';
   // Chaque mode ne lit que les critères que ses filtres proposent (pas de critère invisible).
   if (draft.mode !== 'hotel') {
-    draft.roomsMax = whole('piecesMax');
     draft.bedroomsMin = whole('chambresMin');
     draft.bedroomsMax = whole('chambresMax');
     const dpe = params.get('dpe')?.toUpperCase() as EnergyClass | undefined;
@@ -845,6 +855,8 @@ export function draftFromParams(params: URLSearchParams): SearchDraft {
     draft.minGrossYieldPercent = amount(params.get('brutMin'));
     draft.minNetYieldPercent = amount(params.get('netMin'));
     draft.minMonthlyCashFlow = signedAmount(params.get('cashflowMin'));
+    draft.maxGrossYieldPercent = amount(params.get('brutMax'));
+    draft.maxMonthlyCashFlow = signedAmount(params.get('cashflowMax'));
     draft.maxWorksAmount = amount(params.get('travauxMax'));
     draft.mixedBuilding = flag('mixte');
     draft.maxAnnualPropertyTax = amount(params.get('taxeMax'));
@@ -902,12 +914,12 @@ export function paramsFromDraft(draft: SearchDraft): URLSearchParams {
   if (draft.livingAreaMin !== null) params.set('surfaceMin', String(draft.livingAreaMin));
   if (draft.livingAreaMax !== null) params.set('surfaceMax', String(draft.livingAreaMax));
   if (draft.roomsMin !== null) params.set('piecesMin', String(draft.roomsMin));
+  if (draft.roomsMax !== null) params.set('piecesMax', String(draft.roomsMax));
   if (draft.types.length) params.set('types', draft.types.join(','));
   if (draft.sort !== defaultDraft(draft.mode).sort) params.set('tri', draft.sort);
   const set = (name: string, value: number | null) => { if (value !== null) params.set(name, String(value)); };
   const setFlag = (name: string, on: boolean) => { if (on) params.set(name, '1'); };
   if (draft.mode !== 'hotel') {
-    set('piecesMax', draft.roomsMax);
     set('chambresMin', draft.bedroomsMin);
     set('chambresMax', draft.bedroomsMax);
     if (draft.worstEnergyClass) params.set('dpe', draft.worstEnergyClass);
@@ -936,6 +948,8 @@ export function paramsFromDraft(draft: SearchDraft): URLSearchParams {
     set('brutMin', draft.minGrossYieldPercent);
     set('netMin', draft.minNetYieldPercent);
     set('cashflowMin', draft.minMonthlyCashFlow);
+    set('brutMax', draft.maxGrossYieldPercent);
+    set('cashflowMax', draft.maxMonthlyCashFlow);
     set('travauxMax', draft.maxWorksAmount);
     setFlag('mixte', draft.mixedBuilding);
     set('taxeMax', draft.maxAnnualPropertyTax);
@@ -1066,6 +1080,36 @@ export function yieldPercent(percent: number): string {
   return `${new Intl.NumberFormat('fr-FR', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(percent)} %`;
 }
 
+/** « 5 » ou « 6,5 », sans le signe % (début d'une fourchette). */
+const percentNumber = (percent: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(percent);
+
+/**
+ * Rendement brut (en %) : « 7 % » (minimum seul), « 8 % max », « 5 – 8 % » ; `null` si vide ou incohérent
+ * (SearchDraft.grossYieldChip). Un pourcentage hors 0–100 % ne compte pas.
+ */
+export function grossYieldChip(minPercent: number | null, maxPercent: number | null): string | null {
+  const min = minPercent !== null && validPercent(minPercent) ? minPercent : null;
+  const max = maxPercent !== null && validPercent(maxPercent) ? maxPercent : null;
+  if (min !== null && max !== null) {
+    if (min === max) return yieldPercent(min);
+    return min < max ? `${percentNumber(min)} – ${yieldPercent(max)}` : null;
+  }
+  if (min !== null) return yieldPercent(min);
+  if (max !== null) return `${yieldPercent(max)} max`;
+  return null;
+}
+
+/** Cash-flow : « +100 € » (minimum seul), « +300 € max », « −100 € à +300 € » ; `null` si vide ou incohérent (SearchDraft.cashFlowChip). */
+export function cashFlowChip(min: number | null, max: number | null): string | null {
+  if (min !== null && max !== null) {
+    if (min === max) return formatSignedAmount(min);
+    return min < max ? `${formatSignedAmount(min)} à ${formatSignedAmount(max)}` : null;
+  }
+  if (min !== null) return formatSignedAmount(min);
+  if (max !== null) return `${formatSignedAmount(max)} max`;
+  return null;
+}
+
 /** Étage d'une pastille : « rez-de-chaussée », « 1er », « 3e » (n° 163). */
 const floorChipLabel = (floor: number) => (floor === 0 ? 'rez-de-chaussée' : floor === 1 ? '1er' : `${floor}e`);
 
@@ -1084,16 +1128,15 @@ export function filterChips(draft: SearchDraft): FilterChip[] {
     const perSquare = rangeLabel(draft.pricePerSquareMeterMin, draft.pricePerSquareMeterMax, (n) => `${euroFormat.format(n)}/m²`);
     add('pricePerSquareMeter', perSquare && `Prix au m² : ${perSquare}`, (d) => ({ ...d, pricePerSquareMeterMin: null, pricePerSquareMeterMax: null }));
   }
-  if (invest && draft.minGrossYieldPercent !== null && validPercent(draft.minGrossYieldPercent)) {
-    add('gross', `Rendement : ${yieldPercent(draft.minGrossYieldPercent)}`, (d) => ({ ...d, minGrossYieldPercent: null }));
+  if (invest) {
+    const gross = grossYieldChip(draft.minGrossYieldPercent, draft.maxGrossYieldPercent);
+    add('gross', gross && `Rendement : ${gross}`, (d) => ({ ...d, minGrossYieldPercent: null, maxGrossYieldPercent: null }));
   }
   const types = MODE_PROPERTY_TYPES[mode].filter((t) => draft.types.includes(t));
   if (mode !== 'hotel' && types.length) add('types', types.map((t) => TYPE_NAMES[t]).join(', '), (d) => ({ ...d, types: [] }));
   const area = rangeLabel(draft.livingAreaMin, draft.livingAreaMax, (n) => `${areaFormat.format(n)} m²`);
   add('area', area && `Surface : ${area}`, (d) => ({ ...d, livingAreaMin: null, livingAreaMax: null }));
-  const rooms = mode === 'hotel'
-    ? countRangeLabel(draft.roomsMin, null, BEDROOM_NOUNS)
-    : countRangeLabel(draft.roomsMin, draft.roomsMax, ROOM_NOUNS);
+  const rooms = countRangeLabel(draft.roomsMin, draft.roomsMax, mode === 'hotel' ? BEDROOM_NOUNS : ROOM_NOUNS);
   add('rooms', rooms, (d) => ({ ...d, roomsMin: null, roomsMax: null }));
   if (mode === 'buy' && draft.isNewBuild !== null) add('newBuild', draft.isNewBuild ? 'Neuf' : 'Ancien', (d) => ({ ...d, isNewBuild: null }));
   if (mode === 'hotel') {
@@ -1123,7 +1166,8 @@ export function filterChips(draft: SearchDraft): FilterChip[] {
     if (draft.minNetYieldPercent !== null && validPercent(draft.minNetYieldPercent)) {
       add('net', `Net : ${yieldPercent(draft.minNetYieldPercent)}`, (d) => ({ ...d, minNetYieldPercent: null }));
     }
-    if (draft.minMonthlyCashFlow !== null) add('cashflow', `Cash-flow : ${formatSignedAmount(draft.minMonthlyCashFlow)}`, (d) => ({ ...d, minMonthlyCashFlow: null }));
+    const cashFlow = cashFlowChip(draft.minMonthlyCashFlow, draft.maxMonthlyCashFlow);
+    add('cashflow', cashFlow && `Cash-flow : ${cashFlow}`, (d) => ({ ...d, minMonthlyCashFlow: null, maxMonthlyCashFlow: null }));
     if (draft.downPayment !== null) add('downPayment', `Apport : ${compactPrice(draft.downPayment)}`, (d) => ({ ...d, downPayment: null }));
     if (draft.maxWorksAmount !== null) {
       add('works', draft.maxWorksAmount === 0 ? 'Sans travaux' : `Travaux : ${compactPrice(draft.maxWorksAmount)} max`, (d) => ({ ...d, maxWorksAmount: null }));

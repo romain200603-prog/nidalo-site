@@ -28,12 +28,25 @@ function fitTexts(root: HTMLElement) {
   }
 }
 
-/** Ref à poser sur la carte : ses textes `data-fit` s'ajustent à chaque rendu et quand la carte change de largeur. */
+/** Ref à poser sur la carte : ses textes `data-fit` s'ajustent à chaque rendu, quand la carte change de largeur et quand
+    une police finit d'arriver (un texte mesuré avec la police de secours garderait sinon une taille un peu fausse). */
 export function useFitTexts<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   useLayoutEffect(() => {
     if (ref.current) fitTexts(ref.current);
   });
+  useEffect(() => {
+    const fonts = typeof document === 'undefined' ? undefined : document.fonts;
+    if (!fonts) return;
+    let active = true;
+    const refit = () => { if (active && ref.current) fitTexts(ref.current); };
+    fonts.addEventListener?.('loadingdone', refit);
+    void fonts.ready.then(refit);
+    return () => {
+      active = false;
+      fonts.removeEventListener?.('loadingdone', refit);
+    };
+  }, []);
   useEffect(() => {
     const root = ref.current;
     if (!root || typeof ResizeObserver === 'undefined') return;

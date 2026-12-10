@@ -6,7 +6,7 @@
 .link-button[disabled] { opacity: 0.5; cursor: default; text-decoration: none; }
 .link-button.is-danger { color: var(--red); }
 .small-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--blue-soft); color: var(--blue); font-size: 13.5px; font-weight: 700; cursor: pointer; }
-.small-button:hover { background: #E2E8F6; }
+.small-button:hover { background: #E1EAFA; }
 .small-button[disabled] { opacity: 0.55; cursor: default; }
 .icon-tile { display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 14px; background: var(--blue-soft); color: var(--blue); }
 .icon-tile-48 { width: 48px; height: 48px; }
@@ -48,7 +48,7 @@
    de zoom de Safari à la saisie). */
 .text-input { width: 100%; height: 52px; padding: 0 14px; border: 1px solid #E4E7EB; border-radius: 16px; background: #F6F7F9; color: var(--ink); font: inherit; font-size: 16px; font-weight: 500; }
 .text-input::placeholder { color: var(--placeholder); }
-.text-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(60, 92, 176, 0.18); }
+.text-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0, 101, 242, 0.18); }
 .text-input[aria-invalid="true"] { border-color: var(--red); }
 .text-input:disabled { background: var(--page-inset); color: var(--text-secondary); }
 
@@ -82,24 +82,24 @@
 }
 
 /* Boutons des pages de Mon compte (NidaloPrimaryButtonStyle, NidaloSecondaryButtonStyle) : 56 de haut, coins 18, 16
-   gras ; plein bleu (plus foncé pressé), ou blanc bordé de #C9DAFB au texte bleu (bleu pâle pressé). */
+   gras ; plein bleu (plus foncé pressé), ou blanc bordé de #B8D4FB au texte bleu (bleu pâle pressé). */
 .app-button {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; margin: 0; padding: 0 16px;
   border: 0; border-radius: 18px; font: 700 16px/1.2 var(--app-font); text-align: center; text-decoration: none; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .app-button .icon { width: 18px; height: 18px; }
-.app-button-primary { background: var(--app-brand, #3C5CB0); color: #FFFFFF; }
+.app-button-primary { background: var(--app-brand, #0065F2); color: #FFFFFF; }
 .app-button-primary:active { background: var(--blue-press); }
-.app-button-secondary { border: 1px solid var(--blue-border); background: #FFFFFF; color: var(--app-brand, #3C5CB0); }
-.app-button-secondary:active { background: var(--app-brand-soft, #EEF2FA); }
+.app-button-secondary { border: 1px solid var(--blue-border); background: #FFFFFF; color: var(--app-brand, #0065F2); }
+.app-button-secondary:active { background: var(--app-brand-soft, #EDF4FE); }
 .app-button-danger { background: #C0392B; color: #FFFFFF; }
 .app-button-danger:active { opacity: 0.85; }
 .app-button:is([disabled], [aria-disabled="true"]) { opacity: 0.5; cursor: default; }
-.app-button:focus-visible { outline: 3px solid var(--app-brand, #3C5CB0); outline-offset: 2px; }
+.app-button:focus-visible { outline: 3px solid var(--app-brand, #0065F2); outline-offset: 2px; }
 @media (hover: hover) {
   .app-button-primary:not([disabled]):hover { background: var(--blue-press); }
-  .app-button-secondary:not([disabled]):hover { background: #F7F9FD; }
+  .app-button-secondary:not([disabled]):hover { background: #F6FBFF; }
 }
 .space-section { display: flex; flex-direction: column; gap: 12px; }
 .section-title { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 18px; font-weight: 700; }
@@ -115,7 +115,7 @@
 }
 .space-profile-photo {
   display: inline-flex; flex: none; align-items: center; justify-content: center; width: 64px; height: 64px; overflow: hidden;
-  border-radius: 50%; background: linear-gradient(135deg, #396CDF, #2549AC); color: #FFFFFF; font-size: 24px; font-weight: 700;
+  border-radius: 50%; background: linear-gradient(135deg, #0033F6, #00D7FE); color: #FFFFFF; font-size: 24px; font-weight: 700;
 }
 .space-profile-photo img { width: 100%; height: 100%; object-fit: cover; }
 .space-profile-text { display: flex; flex: 1; min-width: 0; flex-direction: column; align-items: flex-start; gap: 2px; }
@@ -176,9 +176,9 @@
 .save-capsule .spinner-white { width: 16px; height: 16px; }
 /* Bouton texte de la barre de navigation de l'iPhone (« Ajouter », « Modifier », « Inviter » des pages pro) : Inter 17
    demi-gras bleu de l'app, dans la même pastille claire que le retour rond. */
-.nav-text-button { display: inline-flex; align-items: center; justify-content: center; height: 42px; padding: 0 16px; border: 1px solid var(--border); border-radius: 21px; background: var(--card); color: var(--app-brand, #3C5CB0); font: 600 17px/1 var(--app-font); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nav-text-button { display: inline-flex; align-items: center; justify-content: center; height: 42px; padding: 0 16px; border: 1px solid var(--border); border-radius: 21px; background: var(--card); color: var(--app-brand, #0065F2); font: 600 17px/1 var(--app-font); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .nav-text-button:active { opacity: 0.6; }
-.nav-text-button:focus-visible { outline: 2px solid var(--app-brand, #3C5CB0); outline-offset: 2px; }
+.nav-text-button:focus-visible { outline: 2px solid var(--app-brand, #0065F2); outline-offset: 2px; }
 /* Écrans simples */
 /* Page « en construction » de l'app (ProfilePlaceholderView : ContentUnavailableView) : marteau et titre de 16 gras,
    texte de 12 gris, au milieu de l'écran. */
@@ -354,7 +354,7 @@
 .favorites-searches { max-width: 720px; margin-top: 15px; }
 .favorites-search { display: flex; gap: 10px; max-width: 720px; margin-top: 15px; }
 .favorites-field { display: flex; flex: 1; min-width: 0; align-items: center; gap: 10px; height: 52px; padding: 0 8px 0 14px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
-.favorites-field:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(60, 92, 176, 0.18); }
+.favorites-field:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0, 101, 242, 0.18); }
 .favorites-field > .icon { width: 20px; height: 20px; color: var(--ink); }
 .favorites-field input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; font-weight: 500; }
 .favorites-field input::placeholder { color: var(--placeholder); }
@@ -514,7 +514,7 @@ a.save-capsule { text-decoration: none; }
 .diffusion-price { margin: 0; font-size: 15px; font-weight: 700; }
 .diffusion-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .diffusion-tool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 64px; padding: 8px 4px; border: 0; border-radius: 14px; background: var(--blue-soft); color: var(--blue); font: inherit; font-size: 12.5px; font-weight: 700; text-decoration: none; cursor: pointer; }
-.diffusion-tool:hover { background: #E2E8F6; }
+.diffusion-tool:hover { background: #E1EAFA; }
 .diffusion-tool .icon { width: 21px; height: 21px; }
 .diffusion-qr-box { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 4px; }
 .diffusion-qr { width: min(220px, 70vw); height: auto; border: 1px solid var(--border); border-radius: 12px; }
@@ -559,7 +559,7 @@ a.save-capsule { text-decoration: none; }
 /* Mes contacts */
 .contacts-intro { margin: 0; color: var(--text-secondary); font-size: 14px; line-height: 1.45; }
 .contacts-search { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: var(--text-secondary); }
-.contacts-search:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(60, 92, 176, 0.18); }
+.contacts-search:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0, 101, 242, 0.18); }
 .contacts-search .icon { flex: none; width: 18px; height: 18px; }
 .contacts-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; font-weight: 500; outline: none; }
 .contacts-search input::placeholder { color: var(--placeholder); }

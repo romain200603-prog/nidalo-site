@@ -1,16 +1,16 @@
 /* Nidalo sur le web : mêmes couleurs que l'app (DesignSystem/Tokens/AppColors.swift) et sa police, Inter (Typography.swift :
    « manrope » de l'app, déclarée sous le nom « Nidalo Inter » dans ordinateur.css), sur toutes les largeurs. */
-/* Fond blanc : version « A · Blanc net », choisie le 2 décembre 2026, pour le site seulement (l'app garde son fond
-   crème). Les fonds de page (--page, --app-page, --d-bg, --auth-page) sont blancs et les gris sont des gris froids :
+/* Fond blanc : version « A · Blanc net », choisie le 2 décembre 2026 pour le site, reprise par l'app le lendemain. Les
+   fonds de page (--page, --app-page, --d-bg, --auth-page) sont blancs et les gris sont des gris froids :
    ne pas remettre le crème ni les gris beiges en recopiant AppColors.swift. --page-inset, --app-inset et --d-inset
    (#F6F7F9) servent aux champs et aux petits panneaux posés sur une carte blanche, qui reprenaient la couleur de la
    page sur le crème. */
 :root {
   /* Les jetons de l'app (AppColors.swift) sous les anciens noms du site, sur toutes les largeurs. */
-  --blue: #3C5CB0;
-  --blue-press: #2F4A92;
-  --blue-soft: #EEF2FA;
-  --blue-border: #C9DAFB;
+  --blue: #0065F2;
+  --blue-press: #004DDA;
+  --blue-soft: #EDF4FE;
+  --blue-border: #B8D4FB;
   --ink: #242D38;
   --text: #242D38;
   --text-secondary: #75808B;
@@ -34,8 +34,11 @@
   --radius-small: 12px;
   /* Ombre des cartes de l'app (nidaloShadowCard : cardShadow, rayon 8, y 2). */
   --shadow: 0 2px 16px rgba(36, 45, 56, 0.04);
+  /* Halo bleu des boutons pleins de l'app (BrandGlow.swift : bleu de la marque à 22 %, rayon 3, y 2) : sous un
+     bouton actif seulement, jamais sous un texte, une icône ou un fond bleu pâle. */
+  --brand-glow: 0 2px 6px rgba(0, 101, 242, 0.22);
   /* Barre d'onglets de l'app (AppTabBar.height) ; sa zone du bas est ajoutée à part (--tabbar-bottom). */
-  --tabbar-height: 42px;
+  --tabbar-height: 49px;
   /* À partir de 1024 px, les écrans de l'app élargis, centrés sur le fond de page : la colonne (720, marges de 16 de
      l'écran comprises) pour tous les écrans, le grand conteneur (1180) pour ceux faits de cartes d'annonces. */
   --app-column: 720px;
@@ -84,9 +87,10 @@ body:has(.phone-page-head) .doc > h1 + * { margin-top: 0; }
 }
 
 /* Barre d'onglets de l'app (AppTabBar.swift), sur toutes les largeurs : Accueil · Favoris · « + » Publier · Messages ·
-   Mon compte. 42 de haut au-dessus de la zone du bas de l'écran (4 au moins, pour que les libellés ne touchent pas le
-   bord), fond blanc, filet #ECEEF1 en haut ; cinq boutons égaux entre 12,5 de marge ; mesures depuis le haut du filet :
-   icône centrée à 19,7 (cadre de 22 à 8,7), libellé Inter 8 semi-gras à 34,4 ; bleu de l'app pour l'onglet affiché,
+   Mon compte. 49 de haut (la hauteur d'une barre d'onglets d'iOS) au-dessus de la zone du bas de l'écran (4 au moins,
+   pour que les libellés ne touchent pas le bord), fond blanc, filet #ECEEF1 en haut ; cinq boutons égaux entre 12,5 de
+   marge ; mesures depuis le haut du filet : icône centrée à 19 (cadre de 24,5 à 6,75), libellé Inter 10,5 medium à
+   35,4 ; « + » : carré bleu de 30 (coins 9,5) avec le halo des boutons pleins ; bleu de l'app pour l'onglet affiché,
    #75808B sinon. */
 :root { --tabbar-bottom: max(4px, env(safe-area-inset-bottom)); }
 .tabbar {
@@ -101,22 +105,25 @@ body:has(.phone-page-head) .doc > h1 + * { margin-top: 0; }
 .tabbar a.tabbar-publish { color: #75808B; }
 .tabbar a:focus-visible { outline: none; }
 .tabbar a:focus-visible .tabbar-icon { outline: 2px solid var(--app-brand); outline-offset: 3px; border-radius: 8px; }
-.tabbar-icon { position: absolute; left: 50%; top: 8.7px; display: flex; align-items: center; justify-content: center; height: 22px; transform: translateX(-50%); }
+.tabbar-icon { position: absolute; left: 50%; top: 6.75px; display: flex; align-items: center; justify-content: center; height: 24.5px; transform: translateX(-50%); }
 .tabbar-icon .icon { flex: none; }
-.tabbar-house { width: 18px; height: 16.479px; }
-.tabbar-heart { width: 24px; height: 24px; }
-.tabbar-messages { width: 19.56px; height: 19.56px; }
-.tabbar-account { width: 22px; height: 22px; }
-.tabbar .plus { flex: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8.5px; background: var(--app-brand); color: #FFFFFF; }
-.tabbar .plus .icon { width: 18px; height: 18px; }
-.tabbar-label { position: absolute; left: 0; right: 0; top: 34.4px; font: 600 8px/9.7px var(--app-font); text-align: center; white-space: nowrap; }
-/* Pastille des messages non lus (n° 44) : capsule rouge de 12 à liseré blanc de 1, chiffre Inter 7, centrée à (11, -9)
-   du centre de l'icône ; 3 de chaque côté du nombre à partir de 10, « 99+ » au-delà de 99. */
+.tabbar-house { width: 20px; height: 18.31px; }
+.tabbar-heart { width: 27px; height: 27px; }
+.tabbar-messages { width: 21.96px; height: 21.96px; }
+.tabbar-account { width: 24.5px; height: 24.5px; }
+.tabbar .plus { flex: none; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9.5px; background: var(--app-brand); box-shadow: var(--brand-glow); color: #FFFFFF; }
+.tabbar .plus .icon { width: 20px; height: 20px; }
+.tabbar-label { position: absolute; left: 0; right: 0; top: 35.4px; font: 500 10.5px/12.7px var(--app-font); text-align: center; white-space: nowrap; }
+/* « Mon compte », le plus long : sur un écran très étroit (moins de 342 px) il rétrécit un peu plutôt que de déborder de
+   sa colonne, comme dans l'app (minimumScaleFactor 0,8). */
+.tabbar a:last-child .tabbar-label { font-size: clamp(8.4px, calc((100vw - 25px) / 30.2), 10.5px); }
+/* Pastille des messages non lus (n° 44) : capsule rouge de 13 à liseré blanc de 1, chiffre Inter 7,5, centrée à
+   (12,5, -10) du centre de l'icône ; 3 de chaque côté du nombre à partir de 10, « 99+ » au-delà de 99. */
 .tabbar-badge {
-  position: absolute; left: calc(50% + 11px); top: calc(50% - 9px); transform: translate(-50%, -50%);
-  min-width: 12px; height: 12px; padding: 0; box-sizing: border-box; border-radius: 999px;
+  position: absolute; left: calc(50% + 12.5px); top: calc(50% - 10px); transform: translate(-50%, -50%);
+  min-width: 13px; height: 13px; padding: 0; box-sizing: border-box; border-radius: 999px;
   background: var(--heart); box-shadow: 0 0 0 1px #FFFFFF; color: #FFFFFF;
-  font: 400 7px/12px var(--app-font); text-align: center; white-space: nowrap;
+  font: 400 7.5px/13px var(--app-font); text-align: center; white-space: nowrap;
 }
 .tabbar-badge.is-wide { padding: 0 3px; }
 body { padding-bottom: calc(var(--tabbar-height) + var(--tabbar-bottom)); }
@@ -138,9 +145,19 @@ body:has([data-hides-tab-bar]) .tabbar { display: none; }
 /* Cartes, boutons, puces */
 .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
 /* Boutons de l'app (DomiaPrimaryButtonStyle, DomiaSecondaryButtonStyle) : 52 de haut, rayon 12, Inter 15 semi-gras ;
-   le plein passe à #2F4A92 sous le doigt, le bleu pâle à 85 %. */
+   le plein passe à #004DDA sous le doigt, le bleu pâle à 85 %. */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 20px; border-radius: 12px; border: 0; font: 600 15px/1.25 var(--app-font); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .btn-primary { background: var(--blue); color: #FFFFFF; }
+/* Halo bleu sous les boutons pleins qui l'ont dans l'app (DomiaPrimaryButtonStyle, NidaloPrimaryButtonStyle,
+   PrimaryGradientButton, « Gérer l'annonce », « Voir les biens » de la carte) et sous leurs équivalents de l'ordinateur
+   (« Envoyer un message » de la carte du prix, « Publier une annonce » de l'en-tête). Un bouton inactif n'en a pas. Les
+   petits boutons des cartes, les puces, les pastilles et les bulles n'en ont pas non plus, comme dans l'app. */
+.btn-primary, .app-button-primary, .dsc-button-primary, .app-request-primary, .dl-submit, .dm-button, .fav-empty-button,
+.save-search-submit, .app-profile-continue, .action-button.is-filled, .owner-bar-manage, .zone-commit,
+.price-card-message, .site-header-publish { box-shadow: var(--brand-glow); }
+.dm-button.is-light,
+:is(.btn-primary, .app-button-primary, .dsc-button-primary, .app-request-primary, .dl-submit, .dm-button, .save-search-submit,
+  .app-profile-continue, .action-button.is-filled, .zone-commit):is(:disabled, [aria-disabled="true"], .is-disabled) { box-shadow: none; }
 .btn-primary:hover, .btn-primary:active { background: var(--blue-press); color: #FFFFFF; }
 .btn-light { background: var(--blue-soft); color: var(--blue); }
 .btn-light:active { opacity: 0.85; }
@@ -208,7 +225,7 @@ main:focus { outline: none; }
 .place-field { position: relative; flex: 1; min-width: 0; }
 .place-field input { width: 100%; height: 50px; padding: 0 44px 0 44px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); color: var(--ink); font: inherit; font-size: 16px; }
 .place-field input::placeholder { color: var(--placeholder); }
-.place-field input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(60, 92, 176, 0.18); }
+.place-field input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0, 101, 242, 0.18); }
 .place-field-icon { position: absolute; left: 14px; top: 14px; width: 22px; height: 22px; color: var(--icon); pointer-events: none; }
 .place-field-clear { position: absolute; right: 6px; top: 6px; width: 38px; height: 38px; border: 0; border-radius: 10px; background: transparent; color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .place-field-clear .icon { width: 18px; height: 18px; }
@@ -371,7 +388,7 @@ main:focus { outline: none; }
 .map-back:focus-visible { outline: 3px solid var(--app-brand); outline-offset: 2px; }
 /* Champ du lieu de la carte : sans bordure, ombré, loupe de 19 à 16 du bord, lieu 12 après. */
 .map-app-top .place-field-app input { padding-left: 47px; border: 0; box-shadow: 0 4px 16px rgba(36, 45, 56, 0.12); }
-.map-app-top .place-field-app input:focus { box-shadow: 0 4px 16px rgba(36, 45, 56, 0.12), 0 0 0 3px rgba(60, 92, 176, 0.25); }
+.map-app-top .place-field-app input:focus { box-shadow: 0 4px 16px rgba(36, 45, 56, 0.12), 0 0 0 3px rgba(0, 101, 242, 0.25); }
 .map-app-top .place-field-app .place-field-icon { left: 16px; top: 14.5px; width: 19px; height: 19px; }
 .map-app-top .place-field-idle { left: 47px; }
 /* Suggestions de lieu sous toute la ligne. */
@@ -487,7 +504,7 @@ body.map-is-open { overflow: hidden; }
 /* Date « Disponible au plus tard le » */
 .date-choice { display: flex; flex-direction: column; gap: 8px; }
 .date-input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; }
-.date-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(60, 92, 176, 0.18); }
+.date-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0, 101, 242, 0.18); }
 
 /* Ligne d'information bleu pâle (InfoLine) */
 .info-line { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px; border-radius: 12px; background: var(--blue-soft); color: var(--text-secondary); font-size: 12.5px; font-weight: 500; line-height: 1.4; }
@@ -498,7 +515,7 @@ body.map-is-open { overflow: hidden; }
 .text-field label { color: var(--text-secondary); font-size: 13px; font-weight: 600; }
 .text-field input { height: 48px; padding: 0 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; }
 .text-field input::placeholder { color: var(--placeholder); }
-.text-field input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(60, 92, 176, 0.18); }
+.text-field input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0, 101, 242, 0.18); }
 .zone-list { margin: 0; padding: 4px; list-style: none; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
 .zone-list button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 9px; background: none; text-align: left; cursor: pointer; }
 .zone-list button:hover { background: var(--blue-soft); }
@@ -517,8 +534,8 @@ body.map-is-open { overflow: hidden; }
 .range-slider input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 24px; height: 24px; margin-top: 3px; border: 5px solid var(--blue); border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(36, 45, 56, 0.15); pointer-events: auto; cursor: grab; }
 .range-slider input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 24px; height: 24px; border: 5px solid var(--blue); border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(36, 45, 56, 0.15); pointer-events: auto; cursor: grab; }
 .range-slider input[type="range"]:focus-visible { outline: none; }
-.range-slider input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(60, 92, 176, 0.3); }
-.range-slider input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px rgba(60, 92, 176, 0.3); }
+.range-slider input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(0, 101, 242, 0.3); }
+.range-slider input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px rgba(0, 101, 242, 0.3); }
 .range-bounds { display: flex; justify-content: space-between; gap: 12px; color: var(--text-secondary); font-size: 12px; font-weight: 500; }
 
 /* Champs de nombres (AmountField) : unité à droite, dans le cadre */
@@ -526,7 +543,7 @@ body.map-is-open { overflow: hidden; }
 .number-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .number-field label { color: var(--text-secondary); font-size: 13px; font-weight: 600; }
 .number-input { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
-.number-input:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(60, 92, 176, 0.18); }
+.number-input:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0, 101, 242, 0.18); }
 .number-input input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .number-input input:focus, .number-input input:focus-visible { outline: none; }
 .number-input input::placeholder { color: var(--placeholder); }
@@ -566,11 +583,11 @@ body.map-is-open { overflow: hidden; }
 .selection-dialog { width: min(480px, calc(100vw - 32px)); max-height: min(760px, calc(100dvh - 32px)); padding: 0; border: 0; border-radius: 28px; background: var(--card); color: var(--ink); box-shadow: 0 24px 60px rgba(36, 45, 56, 0.3); }
 .selection-dialog::backdrop { background: rgba(36, 45, 56, 0.38); }
 .selection-sheet { display: flex; flex-direction: column; max-height: inherit; }
-.selection-head { display: flex; align-items: flex-start; gap: 14px; padding: 26px 20px 16px; }
+.selection-head { display: flex; align-items: center; gap: 14px; padding: 26px 20px 16px; }
 .selection-grabber { display: none; }
 .selection-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 50%; background: var(--blue-soft); color: var(--ink); }
 .selection-icon .icon { width: 24px; height: 24px; }
-.selection-titles { flex: 1; min-width: 0; padding-top: 6px; }
+.selection-titles { flex: 1; min-width: 0; }
 .selection-titles h2 { font-size: 20px; font-weight: 700; }
 .selection-titles p { margin: 4px 0 0; color: var(--text-secondary); font-size: 14px; font-weight: 500; }
 .selection-close { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--blue-soft); color: var(--ink); cursor: pointer; }
@@ -587,9 +604,11 @@ body.map-is-open { overflow: hidden; }
 .selection-row { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 8px 14px; border: 0; border-radius: 16px; background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
 /* Filet droit entre deux lignes, à 14 des bords (comme la liste de l'app), sauf autour de la ligne choisie. */
 .selection-row { position: relative; }
-.selection-row + .selection-row:not(.is-selected)::before { content: ''; position: absolute; top: 0; left: 14px; right: 14px; height: 1px; background: rgba(230, 233, 238, 0.7); pointer-events: none; }
-.selection-row.is-selected + .selection-row::before { display: none; }
-.selection-row:hover { background: rgba(238, 242, 250, 0.6); }
+.selection-row + .selection-row:not(.is-selected, .is-in-range)::before { content: ''; position: absolute; top: 0; left: 14px; right: 14px; height: 1px; background: rgba(230, 233, 238, 0.7); pointer-events: none; }
+.selection-row:is(.is-selected, .is-in-range) + .selection-row::before { display: none; }
+.selection-row:hover { background: rgba(237, 244, 254, 0.6); }
+/* Entre les deux bouts d'une plage : le bleu pâle à 45 %. */
+.selection-row.is-in-range { background: rgba(237, 244, 254, 0.45); }
 .selection-row.is-selected { background: var(--blue-soft); }
 .selection-any { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: var(--blue-soft); color: var(--ink); }
 .selection-any .icon { width: 18px; height: 18px; }
@@ -599,8 +618,9 @@ body.map-is-open { overflow: hidden; }
 .selection-subtitle { color: var(--text-secondary); font-size: 12.5px; font-weight: 500; }
 .selection-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 1.5px solid var(--border); border-radius: 50%; }
 .selection-mark.is-square { border-radius: 6px; }
-.selection-row.is-selected .selection-mark { width: 24px; height: 24px; border: 0; background: var(--blue); color: #FFFFFF; }
-.selection-mark .icon { width: 14px; height: 14px; stroke-width: 3; }
+/* Coche pleine exactement à la taille et à la place du rond (ou du carré) vide : rien ne bouge au toucher. */
+.selection-row.is-selected .selection-mark { border: 0; background: var(--blue); color: #FFFFFF; }
+.selection-mark .icon { width: 11px; height: 11px; stroke-width: 3; }
 .selection-foot { padding: 14px 16px 16px; }
 .selection-foot .btn { width: 100%; min-height: 52px; font-size: 15px; font-weight: 700; }
 .selection-foot .btn[disabled] { opacity: 0.45; }

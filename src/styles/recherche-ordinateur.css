@@ -118,8 +118,8 @@
   .search-layout .search-head .zone-chip .criterion-chip-label { color: var(--app-brand-pressed); }
   .search-layout .search-head .zone-chip .criterion-chip-remove { color: var(--app-brand-pressed); }
   .search-layout .search-head .zone-chip .criterion-chip-cross { background: var(--app-brand-soft); }
-  .search-layout .search-head .zone-chip .criterion-chip:hover { background: #F7F9FD; }
-  .search-layout .search-head .zone-chip .criterion-chip-remove:hover .criterion-chip-cross { background: #E0E7F5; }
+  .search-layout .search-head .zone-chip .criterion-chip:hover { background: #F6FBFF; }
+  .search-layout .search-head .zone-chip .criterion-chip-remove:hover .criterion-chip-cross { background: #DFE9F9; }
   .search-layout .search-head .criterion-chip-icon { flex: none; width: 16px; height: 16px; }
 
   /* ——— Liste : la colonne de gauche, qui défile seule (22 au-dessus, 24 des bords) ——— */
@@ -135,7 +135,7 @@
   .search-layout .search-results .results-subtitle { margin: 0; color: var(--app-text-dark); font: 400 15px/1.5 var(--app-font); }
   .search-layout .search-results .save-search-button { gap: 8px; height: 42px; margin: 0; padding: 0 14px; font-size: 15px; }
   .search-layout .search-results .save-search-button .icon { width: 17px; height: 17px; }
-  .search-layout .search-results .save-search-button:not(.is-saved):hover { background: #E4EAF6; }
+  .search-layout .search-results .save-search-button:not(.is-saved):hover { background: #E3ECFA; }
   .search-layout .search-results .results-head .sort-select {
     flex: none; align-self: auto; gap: 8px; height: 42px; margin: 0; padding: 0 14px; border: 1px solid var(--d-field-border); border-radius: 12px;
     background: #FFFFFF; color: var(--app-navy); font: 600 15px/1 var(--app-font);
@@ -231,7 +231,7 @@
     min-width: 0; min-height: 34px; margin-left: 2px; padding: 0 12px; border-radius: 10px; background: var(--app-brand-soft);
     color: var(--app-brand); font: 700 14px/34px var(--app-font);
   }
-  .search-layout .zone-banner-cancel:hover { opacity: 1; background: #E4EAF6; }
+  .search-layout .zone-banner-cancel:hover { opacity: 1; background: #E3ECFA; }
   .search-layout .zone-banner-cancel:focus-visible { border-radius: 10px; }
   .search-layout .zone-banner-center:focus {
     left: 0; right: auto; top: calc(100% + 8px); bottom: auto; height: 44px; padding: 0 14px; background: #FFFFFF;

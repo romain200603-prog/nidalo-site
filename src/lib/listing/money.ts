@@ -12,6 +12,11 @@ export function thin(text: string): string {
   return text.replaceAll(NARROW, NO_BREAK);
 }
 
+/** Espaces fines insécables à la place des espaces insécables normales (`FicheType.narrow`, l'écriture de la fiche). */
+export function narrow(text: string): string {
+  return text.replaceAll(NO_BREAK, NARROW);
+}
+
 /** « 238 000 € », « −1 440 € », « +1 485 € » : arrondi à l'euro, seulement à l'affichage (TopCardFormat.euros). */
 export function euros(value: DecimalLike, signed = false): string {
   const exact = D(value);

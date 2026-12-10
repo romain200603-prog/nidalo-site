@@ -128,7 +128,7 @@
   .dm-main .dm-bubble.is-out { border-radius: 18px 18px 6px 18px; background: var(--app-brand); }
   .dm-main .dm-bubble .dm-meta-space { display: none; }
   .dm-main .dm-bubble .dm-meta { position: static; display: flex; justify-content: flex-end; margin-top: 4px; color: var(--app-text-dark); font-size: 12px; line-height: 16px; }
-  .dm-main .dm-bubble.is-out .dm-meta, .dm-main .dm-bubble.is-out .dm-meta .dm-check { color: #DCE4F6; }
+  .dm-main .dm-bubble.is-out .dm-meta, .dm-main .dm-bubble.is-out .dm-meta .dm-check { color: #DBE6FA; }
   .dm-main .dm-caption { border-radius: 18px 18px 18px 6px; font-size: 15px; line-height: 22px; }
   .dm-main .dm-caption:not(.is-out) { border-color: var(--app-segment); background: var(--app-segment); }
   .dm-main .dm-caption.is-out { border-radius: 18px 18px 6px 18px; }
@@ -160,7 +160,7 @@
   .dm-main .dm-quick button { height: 36px; color: var(--app-brand-pressed); font-weight: 500; }
   .dm-main .dm-reply-bar { margin: 0 0 8px; }
   .dm-main .dm-composer { align-items: flex-end; gap: 10px; padding: 6px 6px 6px 8px; border: 1px solid var(--d-field-border); border-radius: 18px; background: #FFFFFF; }
-  .dm-main .dm-composer:has(textarea:focus) { border-color: var(--app-brand); box-shadow: 0 0 0 3px rgba(60, 92, 176, 0.14); }
+  .dm-main .dm-composer:has(textarea:focus) { border-color: var(--app-brand); box-shadow: 0 0 0 3px rgba(0, 101, 242, 0.14); }
   .dm-main .dm-plus { width: 44px; height: 44px; margin: 0; border-radius: 12px; background: var(--app-segment); color: var(--app-navy); }
   .dm-main .dm-plus:hover { background: #E5E8EC; }
   .dm-main .dm-plus .icon { width: 20px; height: 20px; stroke-width: 2; }

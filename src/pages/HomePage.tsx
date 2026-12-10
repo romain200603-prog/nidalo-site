@@ -58,22 +58,28 @@ function prefersReducedMotion(): boolean {
   }
 }
 
+/** Valeur écrite dans le champ : libellé court (« Fonds seul », « Jusqu'à 250 k€ », « 3 types »). */
+const fieldValue = (tile: CriterionTileSpec): string => (tile.kind === 'single' ? (tile.fieldFormat ?? tile.format)(tile.value) : tile.valueLabel);
+
 /**
  * Champ de la carte des catégories (HomeFilterField) : icône, petit libellé, valeur en gras, chevron seulement sur toute
- * la largeur ; ouvre le menu de sélection.
+ * la largeur ; ouvre le menu de sélection, épuré comme dans l'app (aucun sous-titre).
  */
 function CriterionTile({ tile, onApply }: {
   tile: CriterionTileSpec;
   onApply: (apply: (draft: SearchDraft) => SearchDraft) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const value = tile.kind === 'single' ? tile.format(tile.value) : tile.valueLabel;
-  const full = tile.fullWidth === true;
-  const sheetIcon = tile.sheetIcon ?? tile.icon;
+  const close = () => setOpen(false);
+  const value = fieldValue(tile);
+  // Valeur lue par un lecteur d'écran, si elle diffère de celle affichée (« de 150 000 € à 250 000 € »).
+  const spoken = tile.kind === 'single' ? tile.format(tile.value) : tile.spokenLabel;
+  const full = tile.kind === 'single' && tile.fullWidth === true;
+  const sheet = { open, onClose: close, title: tile.sheetTitle ?? tile.label, icon: tile.sheetIcon ?? tile.icon, details: false };
   return (
     <>
       <button type="button" className={`criterion-tile${full ? ' is-full' : ''}`} onClick={() => setOpen(true)} aria-haspopup="dialog"
-        aria-label={`${tile.label} : ${value}`}>
+        aria-label={`${tile.label} : ${spoken}`}>
         <Icon name={tile.icon} className="icon criterion-icon" />
         <span className="criterion-text">
           <span className="criterion-label">{tile.label}</span>
@@ -83,34 +89,97 @@ function CriterionTile({ tile, onApply }: {
       </button>
       {tile.kind === 'single' ? (
         <SelectionDialog
-          open={open}
-          onClose={() => setOpen(false)}
-          title={tile.sheetTitle ?? tile.label}
-          subtitle={tile.subtitle}
-          icon={sheetIcon}
+          {...sheet}
           options={tile.options}
           selection={tile.value}
           currentTitle={tile.format}
-          customAmount={tile.custom}
           onValidate={(next) => onApply((draft) => tile.apply(draft, next))}
+        />
+      ) : tile.kind === 'range' ? (
+        <SelectionDialog
+          range
+          {...sheet}
+          options={tile.options}
+          minimum={tile.minimum}
+          maximum={tile.maximum}
+          singleBound={tile.singleBound}
+          currentTitle={tile.format}
+          customAmount={tile.custom}
+          onValidate={(minimum, maximum) => onApply((draft) => tile.apply(draft, minimum, maximum))}
         />
       ) : (
         <SelectionDialog
           multiple
-          open={open}
-          onClose={() => setOpen(false)}
-          title={tile.sheetTitle}
-          subtitle={tile.subtitle}
-          icon={sheetIcon}
+          {...sheet}
           options={tile.options}
           selection={tile.values}
           anyTitle={tile.anyTitle}
-          anySubtitle={tile.anySubtitle}
           onValidate={(next) => onApply((draft) => tile.apply(draft, next))}
         />
       )}
     </>
   );
+}
+
+/** Largeur exacte du texte entier d'un élément coupé par « … », mesurée sur un double invisible (scrollWidth est arrondi). */
+function fullTextWidth(element: HTMLElement): number {
+  const probe = document.createElement('span');
+  probe.textContent = element.textContent;
+  probe.style.cssText = 'position:absolute;left:-10000px;top:0;visibility:hidden;white-space:nowrap';
+  element.append(probe);
+  const width = probe.getBoundingClientRect().width;
+  probe.remove();
+  return width;
+}
+
+/**
+ * Écriture des champs de la grille (deux par ligne), comme l'app (HomeFieldValuesKey.scale) : les valeurs ont toutes la
+ * même taille, la plus petite qu'il faut pour que chacune tienne dans son champ (0,5 au moins) ; chaque titre se resserre
+ * pour lui seul, jusqu'à 0,7 (minimumScaleFactor). `signature` : les textes affichés, pour recalculer quand ils changent.
+ */
+function useFieldTextFit(signature: string) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const grid = ref.current;
+    if (!grid) return;
+    const fit = () => {
+      const values = [...grid.querySelectorAll<HTMLElement>('.criterion-tile:not(.is-full) .criterion-value')];
+      const overflow = () => Math.max(0, ...values.map((value) => fullTextWidth(value) / Math.max(1, value.getBoundingClientRect().width - 1)));
+      grid.style.removeProperty('--criterion-value-scale');
+      // 1 px de marge pour l'arrondi du rendu.
+      let scale = Math.min(1, 1 / Math.max(overflow(), 0.0001));
+      if (scale < 1) {
+        grid.style.setProperty('--criterion-value-scale', String(scale));
+        // L'espacement des lettres ne suit pas exactement la taille : on resserre encore tant qu'une valeur dépasse.
+        while (scale > 0.5 && overflow() > 1) {
+          scale -= 0.01;
+          grid.style.setProperty('--criterion-value-scale', String(scale));
+        }
+        // Plancher très bas : rien n'est coupé dans les cas réels.
+        if (scale < 0.5) grid.style.setProperty('--criterion-value-scale', '0.5');
+      }
+      for (const label of grid.querySelectorAll<HTMLElement>('.criterion-label')) {
+        label.style.fontSize = '';
+        const room = label.getBoundingClientRect().width;
+        const width = fullTextWidth(label);
+        if (width <= room) continue;
+        const size = parseFloat(getComputedStyle(label).fontSize);
+        label.style.fontSize = `${size * Math.max(0.7, (room - 0.5) / width)}px`;
+      }
+    };
+    fit();
+    // Police chargée après le premier rendu (ordinateur) : les largeurs changent.
+    let cancelled = false;
+    document.fonts?.ready.then(() => { if (!cancelled) fit(); }).catch(() => {});
+    if (typeof ResizeObserver === 'undefined') return () => { cancelled = true; };
+    const observer = new ResizeObserver(fit);
+    observer.observe(grid);
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, [signature]);
+  return ref;
 }
 
 /**
@@ -296,6 +365,7 @@ function HomeCategoryCard({ mode, draft, changeMode, update, choosePlace, startS
 
   const shown = open || leavingTop !== null;
   const fields = categoryFields(draft);
+  const fieldsGrid = useFieldTextFit(`${shown ? mode : ''}|${fields.map((tile) => `${tile.label}=${fieldValue(tile)}`).join('|')}`);
   const hint = categoryMoreHint(mode);
   const more = (
     <button type="button" className="home-more" onClick={openFilters} aria-label={`Plus de critères : ${hint}`}>
@@ -341,7 +411,7 @@ function HomeCategoryCard({ mode, draft, changeMode, update, choosePlace, startS
             onSubmit={() => startSearch()}
             shortcuts
           />
-          <div className="home-category-fields">
+          <div ref={fieldsGrid} className="home-category-fields">
             {fields.map((tile) => (
               <CriterionTile key={`${mode}-${tile.id}`} tile={tile} onApply={update} />
             ))}

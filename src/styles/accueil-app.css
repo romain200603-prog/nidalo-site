@@ -34,22 +34,28 @@
 /* Lieu (64) : épingle, titre, saisie (exemple en 16 si vide), chevron ; fond #F6F7F9, contour #E6E9EE, rayon 18. */
 .home-category .home-category-place input { height: 64px; padding: 18px 40px 0 51px; border: 1px solid var(--app-field-border); border-radius: 18px; background: var(--app-field); color: var(--app-navy); font: 700 16px/20px var(--app-font-system); }
 .home-category .home-category-place input::placeholder { color: var(--app-placeholder); font-weight: 400; }
-.home-category .home-category-place input:focus { border-color: var(--app-brand); box-shadow: 0 0 0 3px rgba(60, 92, 176, 0.16); }
+.home-category .home-category-place input:focus { border-color: var(--app-brand); box-shadow: 0 0 0 3px rgba(0, 101, 242, 0.16); }
 .home-category .home-category-place .place-field-caption { left: 51px; top: 14px; color: var(--app-text-muted); font: 500 12px/14px var(--app-font-system); }
 .home-category .home-category-place .place-field-icon { left: 18px; top: 22px; width: 20px; height: 20px; color: var(--app-navy); }
 .home-category .home-category-place .place-field-chevron { right: 15px; top: 24px; width: 16px; height: 16px; color: var(--app-navy); }
 .home-category .home-category-place .place-field-clear { top: 13px; right: 4px; color: var(--app-text-muted); }
 .home-category .home-category-place .place-list { top: 70px; }
 
-/* Champs (66) : icône de 20, titre 12 moyen gris, valeur 15 gras ; deux par ligne, 10 entre eux. */
+/* Champs (66) : icône de 20, titre 12 moyen gris, valeur 15 gras ; deux par ligne, 10 entre eux. Dans la grille, 12 à
+   gauche, 7 entre l'icône et le texte et 3 à droite, pour que les valeurs tiennent en entier ; sur toute la largeur,
+   15 / 8 / 15 et un chevron (le contour de 1 px est compris dans ces marges). Les valeurs ont une taille commune
+   (--criterion-value-scale, HomePage). */
 .home-category-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.home-category .criterion-tile { display: flex; align-items: center; width: 100%; min-width: 0; height: auto; min-height: 66px; padding: 0 8px 0 12px; border: 1px solid var(--app-field-border); border-radius: 18px; background: var(--app-field); color: var(--app-navy); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.home-category .criterion-tile { display: flex; align-items: center; width: 100%; min-width: 0; height: auto; min-height: 66px; padding: 0 2px 0 11px; border: 1px solid var(--app-field-border); border-radius: 18px; background: var(--app-field); color: var(--app-navy); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .home-category .criterion-tile:hover { border-color: var(--app-field-border); }
-.home-category .criterion-tile.is-full { grid-column: 1 / -1; padding: 0 15px; }
+.home-category .criterion-tile.is-full { grid-column: 1 / -1; padding: 0 14px; }
 .home-category .criterion-icon { flex: none; width: 20px; height: 20px; color: var(--app-navy); }
-.home-category .criterion-text { flex: 1; gap: 4px; min-width: 0; margin-left: 10px; }
+.home-category .criterion-text { flex: 1; gap: 4px; min-width: 0; margin-left: 7px; }
+@media (max-width: 1023.98px) {
+  .home-category .criterion-tile.is-full .criterion-text { margin-left: 8px; }
+}
 .home-category .criterion-label { color: var(--app-text-muted); font: 500 12px/14px var(--app-font-system); }
-.home-category .criterion-value { color: var(--app-navy); font: 700 15px/18px var(--app-font-system); }
+.home-category .criterion-value { color: var(--app-navy); font: 700 15px/18px var(--app-font-system); font-size: calc(15px * var(--criterion-value-scale, 1)); }
 .home-category .criterion-chevron { flex: none; width: 16px; height: 16px; margin-left: 4px; color: var(--app-navy); }
 
 /* « Plus de critères » (52, fond bleu clair) */
@@ -60,7 +66,7 @@
 .home-more .home-more-chevron { width: 16px; height: 16px; margin-left: 8px; }
 
 /* Bouton de recherche (56, bleu plein, ombre bleue 30 %, flou 24, décalage 10) */
-.home-category .home-search-button { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: auto; min-height: 56px; padding: 0 44px; border: 0; border-radius: 18px; background: var(--app-brand); color: #FFFFFF; font: 700 17px/22px var(--app-font-system); box-shadow: 0 10px 24px rgba(60, 92, 176, 0.3); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.home-category .home-search-button { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: auto; min-height: 56px; padding: 0 44px; border: 0; border-radius: 18px; background: var(--app-brand); color: #FFFFFF; font: 700 17px/22px var(--app-font-system); box-shadow: 0 10px 24px rgba(0, 101, 242, 0.3); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .home-category .home-search-button:hover { background: var(--app-brand-pressed); }
 .home-category .home-search-button .icon { position: absolute; top: 50%; width: 20px; height: 20px; margin-top: -10px; }
 .home-category .home-search-button .icon:first-child { left: 17px; }
@@ -92,7 +98,7 @@
 .home-section-tile { display: flex; align-items: center; justify-content: center; flex: none; width: 36px; height: 36px; border-radius: 10px; }
 .home-section-tile .icon { width: 22px; height: 22px; }
 .home-section-tile.tint-opportunities { background: #E5F2EA; color: #2E7D4F; }
-.home-section-tile.tint-cities { background: #EAEFFA; color: #3C5CB0; }
+.home-section-tile.tint-cities { background: #EDF4FE; color: #0065F2; }
 .home-section-tile.tint-viewed { background: #EEF0F3; color: #5B6571; }
 .home-section-tile.tint-similar { background: #EEEBFB; color: #6247C4; }
 .home-section-tile.tint-newest { background: #DFF2F4; color: #008A9C; }

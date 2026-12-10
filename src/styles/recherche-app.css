@@ -27,7 +27,7 @@
   color: var(--app-navy); font: 500 16px/1.2 var(--app-font); text-overflow: ellipsis;
 }
 .place-field-app input::placeholder { color: var(--app-text-muted); }
-.place-field-app input:focus { border-color: var(--app-brand); box-shadow: 0 0 0 3px rgba(60, 92, 176, 0.15); }
+.place-field-app input:focus { border-color: var(--app-brand); box-shadow: 0 0 0 3px rgba(0, 101, 242, 0.15); }
 .place-field-app input.is-idle, .place-field-app input.is-idle::placeholder { color: transparent; }
 .place-field-app .place-field-icon { left: 14px; top: 14px; width: 20px; height: 20px; color: var(--app-navy); }
 .place-field-idle {
@@ -67,7 +67,7 @@
   color: var(--app-navy); font: 400 16px/1.2 var(--app-font);
 }
 .save-search-name::placeholder { color: var(--app-text-muted); }
-.save-search-name:focus { outline: none; border-color: var(--app-brand); box-shadow: 0 0 0 3px rgba(60, 92, 176, 0.15); }
+.save-search-name:focus { outline: none; border-color: var(--app-brand); box-shadow: 0 0 0 3px rgba(0, 101, 242, 0.15); }
 /* Interrupteur « M'alerter des nouveautés » (FeatureToggle) : cloche de 17, titre 14 medium, précision 12,5. */
 .save-search-alert { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
 .save-search-alert > .icon { flex: none; width: 17px; height: 17px; color: var(--app-navy); }

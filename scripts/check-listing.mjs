@@ -609,6 +609,188 @@ async function fitted(page, name) {
   return shrunk;
 }
 
+/** Teintes de la pastille de catégorie de l'en-tête sous 1024 px : fond puis texte (ListingHeaderTone de l'app). */
+const HEADER_TONES = {
+  buy: 'rgb(237, 244, 254) rgb(0, 101, 242)', rent: 'rgb(227, 241, 239) rgb(44, 122, 114)',
+  invest: 'rgb(230, 240, 234) rgb(47, 122, 78)', hotel: 'rgb(248, 238, 216) rgb(148, 107, 30)',
+};
+
+/**
+ * En-tête de la fiche sous 1024 px, « version B » de l'app (ListingTopCards) : tout est centré ; la pastille de la
+ * catégorie s'écrit normalement, à la teinte de sa catégorie ; aucun pictogramme ; les chiffres clés tiennent en
+ * colonnes de même largeur, la valeur au-dessus du libellé, ou en pile quand une colonne ne tiendrait pas.
+ */
+async function checkHeaderB(page, name, { category, tone }) {
+  const m = await page.evaluate(() => {
+    const card = document.querySelector('.header-card.header-b');
+    if (!card) return null;
+    const box = (el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width };
+    };
+    const pill = card.querySelector('.hc-category');
+    const pillStyle = getComputedStyle(pill);
+    const facts = card.querySelector('.hc-facts');
+    return {
+      card: box(card), pill: box(pill), category: pill.textContent, tone: `${pillStyle.backgroundColor} ${pillStyle.color}`,
+      aligned: [...card.querySelectorAll('.hc-price, .hc-title, .hc-location')].map((el) => getComputedStyle(el).textAlign),
+      pictures: card.querySelectorAll('svg, img').length,
+      stacked: facts ? facts.classList.contains('is-stacked') : null,
+      facts: [...card.querySelectorAll('.hc-fact')].map((el) => ({ ...box(el), value: box(el.querySelector('dd')), caption: box(el.querySelector('dt')) })),
+    };
+  });
+  if (!m) {
+    problems.push(`${name}: pas d'en-tête centré (version B)`);
+    return;
+  }
+  const near = (a, b) => Math.abs(a - b) <= 0.6;
+  expectJSON(name, 'pastille de la catégorie', [m.category, m.tone], [category, HEADER_TONES[tone]]);
+  if (!near((m.pill.left + m.pill.right) / 2, (m.card.left + m.card.right) / 2)) problems.push(`${name}: la pastille de la catégorie n'est pas au centre de l'en-tête`);
+  if (m.aligned.some((value) => value !== 'center')) problems.push(`${name}: textes de l'en-tête non centrés (${m.aligned.join(', ')})`);
+  if (m.pictures) problems.push(`${name}: ${m.pictures} pictogramme(s) dans l'en-tête centré`);
+  for (const fact of m.facts) {
+    if (fact.value.top >= fact.caption.top) problems.push(`${name}: un chiffre clé a son libellé au-dessus de sa valeur`);
+  }
+  if (m.stacked === false && m.facts.length > 1) {
+    const widths = m.facts.map((fact) => fact.width);
+    if (widths.some((width) => !near(width, widths[0]))) problems.push(`${name}: colonnes des chiffres clés de largeurs différentes (${widths.map((width) => width.toFixed(1)).join(', ')})`);
+    if (m.facts.some((fact) => !near(fact.top, m.facts[0].top))) problems.push(`${name}: chiffres clés sur plusieurs lignes sans être en pile`);
+    for (const fact of m.facts) {
+      if (fact.value.left < fact.left - 0.6 || fact.value.right > fact.right + 0.6 || fact.caption.left < fact.left - 0.6 || fact.caption.right > fact.right + 0.6) {
+        problems.push(`${name}: un chiffre clé dépasse de sa colonne`);
+      }
+    }
+  }
+}
+
+/**
+ * « Rentabilité hôtelière » comme la carte de l'investissement (HotelProfitabilitySection de l'app, 05/12) : une seule
+ * carte avec les deux chiffres en colonnes, l'encadré de l'EBITDA mensuel (sans puces), « Votre mois type » avec sa
+ * barre et ses deux lignes, puis « Ajuster le financement » ; « Indicateurs clés » dans une carte à part.
+ */
+async function checkHotelCard(page, name) {
+  const m = await page.evaluate(() => {
+    const plain = (text) => text?.replace(/[  ]/g, ' ').trim() ?? null;
+    const card = document.querySelector('section[aria-labelledby="rentabilite-hoteliere"]');
+    if (!card) return null;
+    const bar = card.querySelector('.month-bar');
+    return {
+      title: plain(card.querySelector('.spec-header h2')?.textContent),
+      labels: [...card.querySelectorAll('.renta-label')].map((el) => plain(el.textContent)),
+      cashLabel: plain(card.querySelector('.renta-cash-label')?.textContent),
+      cash: plain(card.querySelector('.renta-cash-value')?.textContent),
+      pill: plain(card.querySelector('.renta-pill')?.textContent),
+      chips: card.querySelectorAll('.renta-chips li').length,
+      rows: [...card.querySelectorAll('.spec-month-rows .spec-bar-line')].map((line) => `${plain(line.querySelector('.spec-bar-label')?.textContent)} ${plain(line.querySelector('.spec-bar-detail')?.textContent)}`),
+      amounts: [...card.querySelectorAll('.spec-month-rows .spec-bar-amount')].map((el) => plain(el.textContent)),
+      spoken: plain(bar?.getAttribute('aria-label')),
+      rent: plain(bar?.querySelector('.month-bar-rent')?.textContent),
+      flow: plain(bar?.querySelector('.month-bar-flow')?.textContent),
+      segments: [...(bar?.querySelectorAll('.month-bar-segment') ?? [])].map((el) => el.dataset.segment),
+      financing: plain(card.querySelector('[role="group"][aria-labelledby="financement-hotel"] h3')?.textContent),
+      old: document.querySelectorAll('.spec-banner-hotel, .listing-category .spec-total').length,
+      cards: [...document.querySelectorAll('.listing-category .spec-card')].map((el) => el.getAttribute('aria-labelledby')),
+    };
+  });
+  if (!m) {
+    problems.push(`${name}: pas de carte « Rentabilité hôtelière »`);
+    return;
+  }
+  expectJSON(name, 'carte de l’hôtel : titre, colonnes, encadré', [m.title, m.labels, m.cashLabel, m.chips], ['Rentabilité hôtelière', ['Chiffre d’affaires annuel', 'EBITDA'], 'EBITDA mensuel (moy.)', 0]);
+  if (!/^[+−][\d ]+ €$/.test(m.cash ?? '')) problems.push(`${name}: EBITDA mensuel de l'encadré « ${m.cash} » (signé, en euros entiers)`);
+  if (!/^(Marge EBITDA \d+,\d %|EBITDA)$/.test(m.pill ?? '')) problems.push(`${name}: pastille de l'encadré « ${m.pill} »`);
+  expectJSON(name, 'lignes du mois type de l’hôtel', m.rows, ['Chiffre d’affaires mensuel (moy.)', 'Charges d’exploitation (est.)']);
+  if (!/^\+[\d ]+ €$/.test(m.amounts[0] ?? '') || !/^−[\d ]+ €$/.test(m.amounts[1] ?? '')) problems.push(`${name}: montants du mois type de l'hôtel ${JSON.stringify(m.amounts)}`);
+  expect(name, 'libellé sous la barre de l’hôtel', m.rent, 'Chiffre d’affaires mensuel');
+  // Sous la barre, le même montant signé que dans l'encadré.
+  expect(name, 'reste sous la barre de l’hôtel', m.flow, `Reste ${m.cash}`);
+  if (!/^Sur [\d ]+ € de chiffre d’affaires mensuel : charges d’exploitation [\d ]+ €, reste( négatif)? [\d ]+ €$/.test(m.spoken ?? '')) problems.push(`${name}: texte lu de la barre de l'hôtel « ${m.spoken} »`);
+  expectJSON(name, 'segments de la barre de l’hôtel', m.segments, (m.cash ?? '').startsWith('−') ? ['charges'] : ['charges', 'reste']);
+  expect(name, 'financement dans la carte de l’hôtel', m.financing, 'Ajuster le financement');
+  if (m.old) problems.push(`${name}: l'ancien bandeau ou l'ancien total de l'hôtel est encore affiché`);
+  expectJSON(name, 'cartes de l’hôtel', m.cards, ['rentabilite-hoteliere', 'indicateurs-cles']);
+}
+
+/**
+ * Fermeture de la visionneuse en glissant vers le bas, comme l'app (MediaPager) : la photo suit le doigt et rétrécit
+ * (85 % au bout de 300 px), les flèches s'effacent ; lâchée avant 120 px et sous 800 px par seconde, elle revient en
+ * place ; au-delà de 120 px, ou lancée plus vite, la visionneuse se ferme. Chaque geste est envoyé avec son heure, pour
+ * une vitesse exacte. `still` (« Réduire les animations ») : la photo reste en place et s'estompe seulement.
+ * `reopen` rouvre la visionneuse après une fermeture.
+ */
+async function checkViewerDismiss(page, name, { reopen, still = false }) {
+  const client = await page.context().newCDPSession(page);
+  let clock = Date.now() / 1000;
+  const send = (type, y, wait) => {
+    clock += wait;
+    return client.send('Input.dispatchMouseEvent', { type, x: 195, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, timestamp: clock, pointerType: 'mouse' });
+  };
+  /** Glisse depuis 250 px du haut : `steps` = [descente en px, secondes depuis le geste précédent]. */
+  const drag = async (steps) => {
+    await send('mousePressed', 250, 1);
+    for (const [down, wait] of steps) await send('mouseMoved', 250 + down, wait);
+  };
+  const state = () => page.evaluate(() => {
+    const photo = document.querySelector('.viewer-page[aria-hidden="false"] .viewer-photo');
+    if (!photo) return null;
+    const style = getComputedStyle(photo);
+    const matrix = new DOMMatrixReadOnly(style.transform);
+    const arrows = document.querySelector('.viewer-arrows');
+    const round = (value) => Math.round(value * 1000) / 1000;
+    return [round(matrix.a), round(matrix.f), round(Number(style.opacity)), arrows ? round(Number(getComputedStyle(arrows).opacity)) : null];
+  });
+  const expectState = async (what, expected) => {
+    const found = await state();
+    if (!found || found.some((value, i) => value === null || Math.abs(value - expected[i]) > 0.02)) {
+      problems.push(`${name}: ${what} : taille, descente, opacité de la photo et opacité des flèches ${JSON.stringify(found)}, attendu ${JSON.stringify(expected)}`);
+    }
+  };
+  const open = () => page.$('dialog.viewer-dialog[open]');
+  const closed = async (what) => {
+    try {
+      await page.waitForSelector('dialog.viewer-dialog[open]', { state: 'detached', timeout: 3000 });
+    } catch {
+      problems.push(`${name}: ${what} : la visionneuse ne se ferme pas`);
+      await page.tap('.viewer-close');
+      await page.waitForSelector('dialog.viewer-dialog[open]', { state: 'detached' });
+    }
+  };
+
+  // 1. 60 px sans vitesse : la photo à 97 %, descendue de 60 × 0,97 ; flèches à 80 % ; lâchée, tout revient.
+  await drag([[12, 0.2], [60, 0.2]]);
+  await expectState('glissement de 60 px', still ? [1, 0, 0.88, 0.8] : [0.97, 58.2, 1, 0.8]);
+  await send('mouseReleased', 310, 0.3);
+  await page.waitForTimeout(900);
+  if (!(await open())) {
+    problems.push(`${name}: la visionneuse se ferme après 60 px sans vitesse`);
+    await reopen();
+  }
+  await expectState('retour après 60 px', [1, 0, 1, 1]);
+
+  // 2. 40 px à 700 px par seconde : sous les deux seuils, elle reste ouverte.
+  await drag([[12, 0.02], [26, 0.02], [40, 0.02]]);
+  await send('mouseReleased', 290, 0.02);
+  await page.waitForTimeout(900);
+  if (!(await open())) {
+    problems.push(`${name}: la visionneuse se ferme à 700 px par seconde`);
+    await reopen();
+  }
+  await expectState('retour après un geste lent', [1, 0, 1, 1]);
+
+  // 3. 130 px sans vitesse : au-delà de 120 px, elle se ferme.
+  await drag([[12, 0.2], [130, 0.2]]);
+  await expectState('glissement de 130 px', still ? [1, 0, 0.74, 0.567] : [0.935, 121.55, 1, 0.567]);
+  await send('mouseReleased', 380, 0.3);
+  await closed('130 px sans vitesse');
+
+  // 4. 70 px lancés à 2 750 px par seconde : sous 120 px, la vitesse suffit.
+  await reopen();
+  await drag([[15, 0.01], [40, 0.01], [70, 0.01]]);
+  await send('mouseReleased', 320, 0.01);
+  await closed('70 px à 2 750 px par seconde');
+  await client.detach();
+}
+
 /** Capture d'une partie de la fiche sans la barre d'actions, qui flotte sinon au milieu de l'image. */
 async function partShot(page, selector, file) {
   await page.$eval('.action-bar', (bar) => { bar.style.visibility = 'hidden'; });
@@ -618,7 +800,7 @@ async function partShot(page, selector, file) {
 
 /** Couleurs de « Votre mois type » (MonthlyBreakdown.Kind.monthColorHex de l'app), le reste en vert comme les loyers. */
 const MONTH_COLORS = {
-  collectedRent: 'rgb(47, 122, 78)', loan: 'rgb(60, 92, 176)', nonRecoverableCharges: 'rgb(235, 104, 52)', propertyTax: 'rgb(27, 175, 122)',
+  collectedRent: 'rgb(47, 122, 78)', loan: 'rgb(0, 101, 242)', nonRecoverableCharges: 'rgb(235, 104, 52)', propertyTax: 'rgb(27, 175, 122)',
   landlordInsurance: 'rgb(237, 161, 0)', managementFees: 'rgb(232, 123, 164)', maintenance: 'rgb(98, 80, 214)', reste: 'rgb(47, 122, 78)',
 };
 
@@ -681,7 +863,7 @@ async function checkMonthBar(page, name, { rentCaption }) {
   expectJSON(name, 'lignes sans barre ni total « Cash-flow »', [info.bars, info.totals], [0, 0]);
   expectJSON(name, 'barre lue d\'un seul texte', [info.role, info.hidden, /^Sur [\d ]+ € de loyers : .+, (reste|effort d’épargne) [\d ]+ €$/.test(info.label ?? '')], ['img', true, true]);
   expect(name, 'libellé sous la barre', info.rent, rentCaption);
-  // Sous la barre, le cash-flow de la case en euros entiers (CategoryFormat.euros de l'app ; la case garde les centimes).
+  // Sous la barre, le cash-flow de la case : en euros entiers aux deux endroits (TopCardFormat.euros de l'app).
   const value = Number((info.cashFlow ?? '').replace(/\/mois$/, '').replace('−', '-').replace(/[^\d,-]/g, '').replace(',', '.'));
   const negative = value < 0;
   const whole = Math.round(Math.abs(value));
@@ -953,7 +1135,7 @@ async function checkDuo(page, name, { seller }) {
   expect(name, 'indice de « Envoyer un message »', m.hint, `Ouvre la conversation avec le ${seller}`);
   if (m.hintHidden !== true) problems.push(`${name}: l'indice de « Envoyer un message » est affiché`);
   expect(name, 'police des capsules', m.font, '600 17px -0.2px');
-  expectJSON(name, 'couleurs des capsules', m.colors, ['rgba(255, 255, 255, 0.92)', 'rgb(60, 92, 176)', 'rgb(60, 92, 176)', 'rgb(255, 255, 255)']);
+  expectJSON(name, 'couleurs des capsules', m.colors, ['rgba(255, 255, 255, 0.92)', 'rgb(0, 101, 242)', 'rgb(0, 101, 242)', 'rgb(255, 255, 255)']);
   if (!near(m.call.width, callWidth) || !near(m.message.width, messageWidth) || m.call.height !== 56 || m.message.height !== 56) {
     problems.push(`${name}: capsules de ${round(m.call.width)} × ${round(m.call.height)} et ${round(m.message.width)} × ${round(m.message.height)} au lieu de ${round(callWidth)} et ${round(messageWidth)} × 56`);
   }
@@ -1097,7 +1279,8 @@ async function checkOwnerBar(page, name) {
       buttons: [...bar.querySelectorAll('.owner-bar-button')].map((el) => {
         const box = el.getBoundingClientRect();
         const style = getComputedStyle(el);
-        return { left: box.left, right: box.right, height: box.height, look: `${style.borderRadius} ${style.fontWeight} ${style.fontSize} ${style.backgroundColor} ${style.color}`, text: el.textContent.trim() };
+        return { left: box.left, right: box.right, height: box.height, look: `${style.borderRadius} ${style.fontWeight} ${style.fontSize} ${style.backgroundColor} ${style.color}`, text: el.textContent.trim(),
+          spacing: style.letterSpacing, shadow: style.boxShadow };
       }),
     };
   });
@@ -1112,7 +1295,11 @@ async function checkOwnerBar(page, name) {
   if (m.position !== 'fixed' || !near(m.bar[0], left) || !near(m.bar[1], right) || !near(m.bar[2], vh) || m.background !== 'rgb(255, 255, 255)') problems.push(`${name}: barre blanche ${JSON.stringify(m)}`);
   if (m.duo) problems.push(`${name}: la barre Duo est affichée sur sa propre annonce`);
   expectJSON(name, 'boutons de la barre blanche', m.buttons.map((button) => [button.text, button.look]), [
-    ['Voir les demandes', '12px 700 14px rgb(238, 242, 250) rgb(60, 92, 176)'], ['Gérer l\'annonce', '12px 700 14px rgb(60, 92, 176) rgb(255, 255, 255)'],
+    ['Voir les demandes', '12px 600 15px rgb(237, 244, 254) rgb(0, 101, 242)'], ['Gérer l’annonce', '12px 600 15px rgb(0, 101, 242) rgb(255, 255, 255)'],
+  ]);
+  // Comme l'app : texte resserré de 0,9 % (15 × −0,009), halo bleu sous le bouton plein seulement.
+  expectJSON(name, 'resserrement et halo des boutons de la barre blanche', m.buttons.map((button) => [button.spacing, button.shadow]), [
+    ['-0.135px', 'none'], ['-0.135px', 'rgba(0, 101, 242, 0.22) 0px 2px 6px 0px'],
   ]);
   const [requests, manage] = m.buttons;
   if (!requests || !manage || !near(requests.left, left + inset) || !near(manage.right, right - inset) || !near(manage.left - requests.right, 10)
@@ -1125,8 +1312,8 @@ async function checkOwnerBar(page, name) {
  * Pastille « Demander » : 32 px, comme « Agenda » à côté d'elle, 13 px gras, aux couleurs des pastilles de la fiche
  * (sous 1024 px). Sur ordinateur (maquette 05), « Demander une visite » sous le texte de la carte : 38 px, 14 px gras.
  */
-const PHONE_PILL = '32 13px 700 rgb(238, 242, 250) rgb(60, 92, 176)';
-const DESKTOP_PILL = '38 14px 700 rgb(238, 242, 250) rgb(47, 74, 146)';
+const PHONE_PILL = '32 13px 700 rgb(237, 244, 254) rgb(0, 101, 242)';
+const DESKTOP_PILL = '38 14px 700 rgb(237, 244, 254) rgb(0, 77, 218)';
 
 /** Pastille « Demander » de la carte « Aucune visite prévue » (agendaCard de l'app) : la capsule d'« Agenda ». */
 async function checkVisitRequestPill(page, name, selector, look, text = 'Demander') {
@@ -1148,8 +1335,8 @@ const CONVERSATION_ROUTE = '**/rest/v1/rpc/start_listing_conversation';
  */
 async function checkConversationFailures(context, suffix, { message, offer, listing, retryConversation }) {
   const quiet = /status of 400|ERR_INTERNET_DISCONNECTED/;
-  const title = 'Impossible d\'ouvrir la conversation';
-  const offline = 'La conversation n\'a pas pu s\'ouvrir. Vérifiez votre connexion.';
+  const title = 'Impossible d’ouvrir la conversation';
+  const offline = 'La conversation n’a pas pu s’ouvrir. Vérifiez votre connexion.';
   let name = `conversation-refusee-${suffix}`;
   let page = await open(context, `/annonce/?id=${SALE}`, name, { init: recordDuo, quiet });
   await ready(page, name);
@@ -1298,7 +1485,7 @@ async function checkAsideContacts(page, name, { seller }) {
   expectJSON(name, 'boutons de la colonne de droite', m.names, ['Envoyer un message', 'Appeler']);
   expectJSON(name, 'taille des boutons de la colonne de droite', m.boxes, [[270, 52], [270, 52]]);
   expect(name, 'écart entre les boutons de la colonne de droite', m.gap, 10);
-  expectJSON(name, 'couleurs des boutons de la colonne de droite', m.colors, ['rgb(60, 92, 176) rgb(255, 255, 255)', 'rgb(255, 255, 255) rgb(47, 74, 146)']);
+  expectJSON(name, 'couleurs des boutons de la colonne de droite', m.colors, ['rgb(0, 101, 242) rgb(255, 255, 255)', 'rgb(255, 255, 255) rgb(0, 77, 218)']);
   expect(name, 'indice de « Envoyer un message »', m.hint, `Ouvre la conversation avec le ${seller}`);
   if (m.hintHidden !== true) problems.push(`${name}: l'indice de « Envoyer un message » est affiché`);
 }
@@ -1322,12 +1509,12 @@ async function checkOwnerButtons(page, name) {
     buttons: [...document.querySelectorAll('.listing-aside .price-card .owner-bar-button')].map((el) => {
       const r = el.getBoundingClientRect();
       const style = getComputedStyle(el);
-      return [el.textContent.trim(), `${Math.round(r.width)} × ${Math.round(r.height)} ${style.borderRadius} ${style.fontWeight} ${style.fontSize} ${style.backgroundColor} ${style.color}`];
+      return [el.textContent.trim(), `${Math.round(r.width)} × ${Math.round(r.height)} ${style.borderRadius} ${style.fontWeight} ${style.fontSize} ${style.backgroundColor} ${style.color} ${style.letterSpacing}`];
     }),
   }));
   if (m.bar) problems.push(`${name}: barre du bas ou boutons de contact affichés sur sa propre annonce`);
   expectJSON(name, 'boutons de sa propre annonce', m.buttons, [
-    ['Voir les demandes', '270 × 52 14px 700 16px rgb(238, 242, 250) rgb(60, 92, 176)'], ['Gérer l\'annonce', '270 × 52 14px 700 16px rgb(60, 92, 176) rgb(255, 255, 255)'],
+    ['Voir les demandes', '270 × 52 14px 700 16px rgb(237, 244, 254) rgb(0, 101, 242) normal'], ['Gérer l’annonce', '270 × 52 14px 700 16px rgb(0, 101, 242) rgb(255, 255, 255) normal'],
   ]);
 }
 
@@ -1425,9 +1612,9 @@ async function checkPhoneScreen(page, name) {
       if (r.width === 0) continue;
       if (r.left < box.left - 0.5 || r.right > box.right + 0.5) found.push(`« ${(el.textContent || el.getAttribute('aria-label') || el.tagName).trim().slice(0, 40)} » sort de l’écran`);
     }
-    // Bouton principal bleu (#3C5CB0) : les styles du téléphone (ecrans-fiche-telephone.css) s'appliquent.
+    // Bouton principal bleu (#0065F2) : les styles du téléphone (ecrans-fiche-telephone.css) s'appliquent.
     const submit = screen.querySelector('.dl-submit');
-    if (!submit || getComputedStyle(submit).backgroundColor !== 'rgb(60, 92, 176)') found.push('les styles du téléphone ne s’appliquent pas au bouton principal');
+    if (!submit || getComputedStyle(submit).backgroundColor !== 'rgb(0, 101, 242)') found.push('les styles du téléphone ne s’appliquent pas au bouton principal');
     const tabbar = document.querySelector('.tabbar');
     if (tabbar && getComputedStyle(tabbar).display !== 'none') found.push('la barre d’onglets du site est visible');
     return found;
@@ -1496,7 +1683,7 @@ try {
   // Les actions de la barre Duo (« Envoyer un message », « Appeler ») dans la colonne de droite, sous le prix ; la visite
   // se demande avec « Demander une visite » sur la carte « Aucune visite prévue ».
   await checkAsideContacts(page, 'vente-ordinateur', { seller: 'vendeur' });
-  expect('vente-ordinateur', 'carte des visites', await page.textContent('.visit-card .visit-text'), 'Aucune visite prévueDemandez une visite au vendeur ou à l\'agence.');
+  expect('vente-ordinateur', 'carte des visites', await page.textContent('.visit-card .visit-text'), 'Aucune visite prévueDemandez une visite au vendeur ou à l’agence.');
   await checkVisitRequestPill(page, 'vente-ordinateur', '.visit-card .visit-request', DESKTOP_PILL, 'Demander une visite');
   expect('vente-ordinateur', 'offre', await page.textContent('.header-card button.hc-offer'), 'Faire une offre');
   await page.screenshot({ path: join(out, 'vente-ordinateur.png') });
@@ -1542,7 +1729,7 @@ try {
   if (page.url() !== `${base}/annonce/?id=${SALE}`) problems.push(`vente-ordinateur: adresse ${page.url()} après la connexion refermée`);
   await expectSignIn(page, 'vente-ordinateur', 'Ajouter aux favoris', '.listing-tool-heart');
   // « Signaler l'annonce », sous la note des risques : la connexion d'abord, comme dans l'app.
-  await expectSignIn(page, 'vente-ordinateur', 'Signaler l\'annonce', '.listing-report');
+  await expectSignIn(page, 'vente-ordinateur', 'Signaler l’annonce', '.listing-report');
   await page.click('.listing-tool[aria-label="Partager l\'annonce"]');
   // Le message du bas de l'app (showToast), le même qu'au téléphone.
   await page.waitForSelector('.app-toast:not(.is-leaving)');
@@ -1643,7 +1830,7 @@ try {
   // Location : « propriétaire » au lieu de « vendeur » (n° 74), dans l'indice de « Envoyer un message », la carte des
   // visites, l'interlocuteur et la fenêtre sans numéro.
   await checkAsideContacts(page, 'location-ordinateur', { seller: 'propriétaire' });
-  expect('location-ordinateur', 'carte des visites', await page.textContent('.visit-card .visit-text'), 'Aucune visite prévueDemandez une visite au propriétaire ou à l\'agence.');
+  expect('location-ordinateur', 'carte des visites', await page.textContent('.visit-card .visit-text'), 'Aucune visite prévueDemandez une visite au propriétaire ou à l’agence.');
   expect('location-ordinateur', 'bouton de l’interlocuteur', await page.textContent('.publisher .btn-primary'), 'Contacter le propriétaire');
   await page.click('.price-card-call');
   expect('location-ordinateur', 'fenêtre du téléphone', await dialogTitle(page), 'Numéro non disponible');
@@ -1681,10 +1868,10 @@ try {
   await checkWideListing(page, 'hotel-ordinateur');
   expect('hotel-ordinateur', 'catégorie', await page.textContent('.hc-category'), 'HÔTEL');
   if (!(await page.$('.gallery-many'))) problems.push('hotel-ordinateur: la galerie de plusieurs photos n’est pas affichée');
-  if (!(await page.$('.spec-banner-hotel'))) problems.push('hotel-ordinateur: pas de bandeau de rentabilité hôtelière');
+  await checkHotelCard(page, 'hotel-ordinateur');
   await page.screenshot({ path: join(out, 'hotel-ordinateur.png') });
   await page.screenshot({ path: join(out, 'hotel-ordinateur-long.png'), fullPage: true });
-  await checkSegment(page, 'hotel-ordinateur', { group: 'Durée', result: 'section[aria-labelledby="financement-hotel"] .spec-result-value' });
+  await checkSegment(page, 'hotel-ordinateur', { group: 'Durée', result: '[aria-labelledby="financement-hotel"] .spec-result-value' });
   await page.close();
 
   // Maison non louée avec un loyer potentiel : points d'attention.
@@ -1724,6 +1911,8 @@ try {
   await ready(page, 'vente-telephone');
   await common(page, 'vente-telephone', { phone: true });
   await fitted(page, 'vente-telephone');
+  await partShot(page, '.header-card', 'vente-telephone-entete.png');
+  await checkHeaderB(page, 'vente-telephone', { category: 'Vente', tone: 'buy' });
   // Barre de contact « Duo » : l'arrivée de l'app, puis ses mesures une fois arrivée.
   await checkDuoArrival(page, 'vente-telephone');
   await checkDuo(page, 'vente-telephone', { seller: 'vendeur' });
@@ -1738,12 +1927,20 @@ try {
   await page.screenshot({ path: join(out, 'vente-telephone-visionneuse.png') });
   await page.tap('.viewer-close');
   await page.waitForSelector('dialog.viewer-dialog[open]', { state: 'detached' });
+  // Glisser vers le bas pour fermer, comme l'app.
+  const reopenViewer = async () => {
+    await page.tap('.gallery-page >> nth=1');
+    await page.waitForSelector('dialog.viewer-dialog[open]');
+    await page.waitForTimeout(400);
+  };
+  await reopenViewer();
+  await checkViewerDismiss(page, 'vente-telephone', { reopen: reopenViewer });
   // Sans compte, comme sur ordinateur : « Envoyer un message », « Demander » (carte des visites) et « Faire une offre »
   // ouvrent d'abord la connexion ; « Appeler » n'a pas de numéro (le serveur ne le donne qu'avec un compte) et propose
   // d'écrire.
   expect('vente-telephone', 'boutons de la barre', await page.$$eval('.action-bar .duo-capsule', (els) => els.map((el) => el.getAttribute('aria-label')).join(' | ')), 'Appeler | Envoyer un message');
   expect('vente-telephone', 'offre', await page.textContent('.header-card button.hc-offer'), 'Faire une offre');
-  expect('vente-telephone', 'carte des visites', await page.textContent('.visit-card .visit-text'), 'Aucune visite prévueDemandez une visite au vendeur ou à l\'agence.');
+  expect('vente-telephone', 'carte des visites', await page.textContent('.visit-card .visit-text'), 'Aucune visite prévueDemandez une visite au vendeur ou à l’agence.');
   await checkVisitRequestPill(page, 'vente-telephone', '.visit-card .visit-request', PHONE_PILL);
   // Clic plutôt que toucher pour les captures : le reflet bleu du toucher de Chromium y resterait affiché.
   await page.click('.visit-card .visit-request');
@@ -1799,6 +1996,8 @@ try {
   await ready(page, 'investissement-telephone');
   await common(page, 'investissement-telephone', { phone: true });
   await fitted(page, 'investissement-telephone');
+  await partShot(page, '.header-card', 'investissement-telephone-entete.png');
+  await checkHeaderB(page, 'investissement-telephone', { category: 'Investissement locatif', tone: 'invest' });
   await checkDuo(page, 'investissement-telephone', { seller: 'vendeur' });
   await checkMonthBar(page, 'investissement-telephone', { rentCaption: 'Loyer encaissé' });
   await partShot(page, '.spec-card', 'investissement-telephone-mois-type.png');
@@ -1817,9 +2016,11 @@ try {
   await ready(page, 'location-telephone');
   await common(page, 'location-telephone', { phone: true });
   await fitted(page, 'location-telephone');
+  await partShot(page, '.header-card', 'location-telephone-entete.png');
+  await checkHeaderB(page, 'location-telephone', { category: 'Location', tone: 'rent' });
   // Location : « propriétaire » (n° 74) dans l'indice de « Envoyer un message », la carte des visites et l'interlocuteur.
   await checkDuo(page, 'location-telephone', { seller: 'propriétaire' });
-  expect('location-telephone', 'carte des visites', await page.textContent('.visit-card .visit-text'), 'Aucune visite prévueDemandez une visite au propriétaire ou à l\'agence.');
+  expect('location-telephone', 'carte des visites', await page.textContent('.visit-card .visit-text'), 'Aucune visite prévueDemandez une visite au propriétaire ou à l’agence.');
   expect('location-telephone', 'bouton de l’interlocuteur', await page.textContent('.publisher .btn-primary'), 'Contacter le propriétaire');
   await page.screenshot({ path: join(out, 'location-telephone.png') });
   await page.screenshot({ path: join(out, 'location-telephone-long.png'), fullPage: true });
@@ -1835,6 +2036,9 @@ try {
   await ready(page, 'hotel-telephone');
   await common(page, 'hotel-telephone', { phone: true });
   await fitted(page, 'hotel-telephone');
+  await partShot(page, '.header-card', 'hotel-telephone-entete.png');
+  await checkHeaderB(page, 'hotel-telephone', { category: 'Hôtel', tone: 'hotel' });
+  await checkHotelCard(page, 'hotel-telephone');
   await checkDuo(page, 'hotel-telephone', { seller: 'vendeur' });
   await page.screenshot({ path: join(out, 'hotel-telephone.png') });
   await page.screenshot({ path: join(out, 'hotel-telephone-long.png'), fullPage: true });
@@ -1933,6 +2137,15 @@ try {
   expect('barre-reduite-telephone', 'fenêtre du téléphone', await dialogTitle(page), 'Numéro non disponible');
   await closeAlert(page);
   expectJSON('barre-reduite-telephone', 'animations de la barre', await page.evaluate(() => window.duoEffects.map((effect) => effect.kind)), []);
+  // Visionneuse avec « Réduire les animations » : la photo reste en place et s'estompe pendant le glissement.
+  const reopenStill = async () => {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.tap('.gallery-page >> nth=0');
+    await page.waitForSelector('dialog.viewer-dialog[open]');
+    await page.waitForTimeout(400);
+  };
+  await reopenStill();
+  await checkViewerDismiss(page, 'barre-reduite-telephone', { reopen: reopenStill, still: true });
   await page.close();
   await still.close();
 
@@ -1990,7 +2203,7 @@ try {
   page = await open(phoneFresh, `/annonce/?id=${FICHE}`, 'fiche-telephone-actions');
   await ready(page, 'fiche-telephone-actions');
   expect('fiche-telephone-actions', 'offre', await page.textContent('.header-card button.hc-offer'), 'Faire une offre');
-  expect('fiche-telephone-actions', 'carte des visites', await page.textContent('.visit-card .visit-text'), 'Aucune visite prévueDemandez une visite au vendeur ou à l\'agence.');
+  expect('fiche-telephone-actions', 'carte des visites', await page.textContent('.visit-card .visit-text'), 'Aucune visite prévueDemandez une visite au vendeur ou à l’agence.');
   if (await page.$('.visit-card a, a.visit-card')) problems.push('fiche-telephone-actions: la carte « Aucune visite prévue » est un lien');
 
   // « Demander » (carte « Aucune visite prévue ») : le formulaire à son adresse, create_visit_request, puis la
@@ -2073,7 +2286,7 @@ try {
   await page.tap('dialog[open] .dm-wide-row:has-text("Faire une offre")');
   await page.waitForSelector('.dm-pane .dl-offer-screen h1');
   expect('messages-telephone', 'écran de l’offre', await page.textContent('.dm-pane .dl-offer-screen .dl-screen-head p'), 'Appartement 3 pièces · prix affiché 238 000 €');
-  expect('messages-telephone', 'couleur du bouton d’envoi', await page.$eval('.dm-pane .dl-offer-screen .dl-submit', (el) => getComputedStyle(el).backgroundColor), 'rgb(60, 92, 176)');
+  expect('messages-telephone', 'couleur du bouton d’envoi', await page.$eval('.dm-pane .dl-offer-screen .dl-submit', (el) => getComputedStyle(el).backgroundColor), 'rgb(0, 101, 242)');
   await page.screenshot({ path: join(out, 'telephone-messages-offre.png') });
   await page.tap('.dl-screen-close');
   await page.waitForSelector('.dm-plus');
@@ -2155,7 +2368,7 @@ try {
   await page.tap('.listing-report');
   await page.waitForSelector('dialog.report-sheet[open] h2');
   await page.waitForTimeout(500);
-  expect('signaler-telephone', 'titre', await page.textContent('dialog.report-sheet[open] h2'), 'Signaler l\'annonce');
+  expect('signaler-telephone', 'titre', await page.textContent('dialog.report-sheet[open] h2'), 'Signaler l’annonce');
   expect('signaler-telephone', 'motifs', await page.$$eval('dialog.report-sheet[open] .choice-chip', (els) => els.map((el) => el.textContent.trim()).join(' | ')),
     'Fraude immobilière ou arnaque | Annonce trompeuse | Spam | Contenu inapproprié | Autre');
   expect('signaler-telephone', 'bouton sans motif', await page.$eval('dialog.report-sheet[open] .sheet-submit', (el) => el.disabled), true);
@@ -2198,7 +2411,7 @@ try {
   page = await open(phoneFresh, `/annonce/?id=${MINE}`, 'mon-annonce-telephone');
   await ready(page, 'mon-annonce-telephone');
   await common(page, 'mon-annonce-telephone', { phone: true });
-  expect('mon-annonce-telephone', 'boutons de la barre', await page.$$eval('.action-bar .owner-bar-button', (els) => els.map((el) => el.textContent.trim()).join(' | ')), 'Voir les demandes | Gérer l\'annonce');
+  expect('mon-annonce-telephone', 'boutons de la barre', await page.$$eval('.action-bar .owner-bar-button', (els) => els.map((el) => el.textContent.trim()).join(' | ')), 'Voir les demandes | Gérer l’annonce');
   await checkOwnerBar(page, 'mon-annonce-telephone');
   if (await page.$('.hc-offer, .visit-card')) problems.push('mon-annonce-telephone: offre ou visite proposée sur sa propre annonce');
   for (const table of ['rpc/my_conversations', 'rpc/my_offers', 'rpc/my_visit_requests', 'agenda_visits', 'rpc/start_listing_conversation']) {
@@ -2461,7 +2674,7 @@ try {
   await checkAsideContacts(page, 'fiche-connecte', { seller: 'vendeur' });
   // Avec un compte, le numéro de l'agence : « Appeler » l'appelle.
   expect('fiche-connecte', 'appel', await page.getAttribute('.price-card a.price-card-call', 'href'), 'tel:0639984567');
-  expect('fiche-connecte', 'carte des visites', await page.textContent('.visit-card .visit-text'), 'Aucune visite prévueDemandez une visite au vendeur ou à l\'agence.');
+  expect('fiche-connecte', 'carte des visites', await page.textContent('.visit-card .visit-text'), 'Aucune visite prévueDemandez une visite au vendeur ou à l’agence.');
   await checkVisitRequestPill(page, 'fiche-connecte', '.visit-card .visit-request', DESKTOP_PILL, 'Demander une visite');
   if (await page.$('.visit-card a, a.visit-card')) problems.push('fiche-connecte: la carte « Aucune visite prévue » est un lien');
 
@@ -2679,7 +2892,7 @@ try {
   await common(page, 'mon-annonce', { phone: false });
   await checkWideListing(page, 'mon-annonce');
   await checkOwnerButtons(page, 'mon-annonce');
-  expect('mon-annonce', 'boutons', await page.$$eval('.price-card .owner-bar-button', (els) => els.map((el) => el.textContent.trim()).join(' | ')), 'Voir les demandes | Gérer l\'annonce');
+  expect('mon-annonce', 'boutons', await page.$$eval('.price-card .owner-bar-button', (els) => els.map((el) => el.textContent.trim()).join(' | ')), 'Voir les demandes | Gérer l’annonce');
   if (await page.$('.hc-offer, .duo-capsule, .price-card-message, .price-card-call, .visit-card, .visit-request')) problems.push('mon-annonce: offre, message, appel ou visite proposés sur sa propre annonce');
   if (await page.$('.listing-report')) problems.push('mon-annonce: « Signaler l\'annonce » sur sa propre annonce');
   for (const table of ['rpc/my_offers', 'rpc/my_visit_requests', 'agenda_visits', 'rpc/start_listing_conversation']) {

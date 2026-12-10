@@ -23,11 +23,11 @@ body:has(.app-profile-step) .tabbar { display: none; }
 .app-type-cards { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
 .app-type-card {
   position: relative; display: flex; align-items: flex-start; gap: 13px; width: 100%; margin: 0; padding: 16px; border: 0; border-radius: 22px;
-  background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--app-border), 0 4px 20px rgba(60, 92, 176, 0); color: var(--app-navy);
+  background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--app-border), 0 4px 20px rgba(0, 101, 242, 0); color: var(--app-navy);
   font-family: var(--app-font); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: box-shadow var(--app-duration) var(--app-ease);
 }
-.app-type-card.is-selected { box-shadow: inset 0 0 0 2px var(--app-brand), 0 4px 20px rgba(60, 92, 176, 0.18); }
+.app-type-card.is-selected { box-shadow: inset 0 0 0 2px var(--app-brand), 0 4px 20px rgba(0, 101, 242, 0.18); }
 .app-type-card:focus-visible { outline: 3px solid var(--app-brand); outline-offset: 2px; }
 .app-type-icon {
   display: inline-flex; flex: none; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 14px;
@@ -83,11 +83,11 @@ body:has(.app-profile-step) .tabbar { display: none; }
 }
 .app-profile-continue-text { min-width: 0; overflow: hidden; font-size: clamp(12px, 5cqi, 15px); text-overflow: ellipsis; white-space: nowrap; }
 .app-profile-continue .icon { width: 18px; height: 18px; }
-.app-profile-continue:active:not(:disabled) { background: #2F4A92; }
+.app-profile-continue:active:not(:disabled) { background: #004DDA; }
 .app-profile-continue:disabled { cursor: default; }
 .app-profile-continue:focus-visible { outline: 3px solid var(--app-brand); outline-offset: 2px; }
 @media (hover: hover) {
-  .app-profile-continue:hover:not(:disabled) { background: #2F4A92; }
+  .app-profile-continue:hover:not(:disabled) { background: #004DDA; }
 }
 
 /* « Réduire les animations » : des fondus de 0,3 s, comme l'app (easeInOut(duration: 0.3)). */
