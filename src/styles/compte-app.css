@@ -9,5 +9,7 @@
 .app-space .app-menu-group { display: flex; flex-direction: column; gap: 8px; margin-top: 24px; }
 .app-space .app-menu-group > .field-error { margin: 0; padding-left: 4px; }
 .app-space .pro-stats { margin-top: 12px; }
+/* « Mon dossier immobilier » d'un particulier : sa carte à 12 px sous la carte du profil, comme l'app. */
+.app-space > .space-dossier { margin-top: 12px; }
 .app-space .logout-button { margin-top: 28px; }
 .app-space .delete-account-link { margin-top: 18px; }

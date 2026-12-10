@@ -18,12 +18,11 @@ const TYPES: { value: AccountType; icon: IconName; title: string; text: string }
   { value: 'professional', icon: 'briefcase', title: 'Professionnel', text: 'Agence, promoteur, mandataire ou gestionnaire immobilier.' },
 ];
 
-/** Ce que le compte apporte : trois lignes d'information, sans action ni chevron (benefits(for:) de l'app). */
+/** Ce que le compte apporte : des lignes d'information (deux pour un particulier, trois pour un pro), sans action ni chevron (benefits(for:) de l'app). */
 const BENEFITS: Record<AccountType, MenuRowItem[]> = {
   individual: [
     { icon: 'target', title: 'Mon projet immobilier', subtitle: 'Critères, budget et dossier', tint: 'green', info: true },
     { icon: 'calendarBlank', title: 'Mon agenda de visites', subtitle: 'Demandes, rappels et comptes rendus', tint: 'blue', info: true },
-    { icon: 'fileText', title: 'Contrats et location', subtitle: 'Bail, quittances, états des lieux, offres', tint: 'teal', info: true },
   ],
   professional: [
     { icon: 'home', title: 'Annonces et mandats', subtitle: 'Diffusion, suivi et statistiques', tint: 'blue', info: true },

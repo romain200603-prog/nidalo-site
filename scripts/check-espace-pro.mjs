@@ -1746,7 +1746,7 @@ try {
   });
   /** Attend que la page ait retiré `ok=` de son adresse (message lu). */
   const toastRead = (page) => page.waitForFunction(() => !window.location.search.includes('ok='));
-  const STEPS_HINT = 'Ajoutez les dates au fil de la vente avec « Modifier ».';
+  const STEPS_HINT = 'Le compromis se signe chez le notaire ou à l\'agence, l\'acte chez le notaire. Ajoutez les dates au fil de la vente avec « Modifier ».';
   {
     const N = 'mes ventes (téléphone)';
     const state = newState({ pro: true, listings: [SALE], contacts: true, sales: true });

@@ -265,7 +265,7 @@ function SaleDetail({ row, conversationId, listing }: { row: SaleRow; conversati
             </li>
           ))}
         </ol>
-        {state === 'active' && <p className="sale-caption">Ajoutez les dates au fil de la vente avec « Modifier ».</p>}
+        {state === 'active' && <p className="sale-caption">Le compromis se signe chez le notaire ou à l'agence, l'acte chez le notaire. Ajoutez les dates au fil de la vente avec « Modifier ».</p>}
         {state === 'cancelled' && <p className="sale-caption">{saleStage(row)}.</p>}
       </section>
 

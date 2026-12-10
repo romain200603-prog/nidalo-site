@@ -2211,7 +2211,7 @@ function textsOf(page, selector, inner = null) {
   }), inner);
 }
 
-/** Groupe de Mon compte (Mon espace, Contrats et location, Compte et sécurité…), trouvé par son petit titre. */
+/** Groupe de Mon compte (Mon espace, Compte et sécurité…), trouvé par son petit titre. */
 function spaceGroup(page, title) {
   return page.locator('.app-space .app-menu-group').filter({ has: page.locator('.app-section-label', { hasText: new RegExp(`^${title}$`) }) });
 }
@@ -5979,7 +5979,7 @@ try {
         await textOf(page, '.space-profile-badge'), await textOf(page, '.space-profile-photo')],
       ['Mon espace', '/compte/?vue=notifications', 'Claire Martin', USER_EMAIL, '/compte/?vue=informations', 'Particulier', 'C']);
       expectSame(E, 'groupes', await textsOf(page, '.app-space .app-menu-group .app-section-label'),
-        ['Mon espace', 'Contrats et location', 'Compte et sécurité', 'Paramètres et assistance']);
+        ['Mon espace', 'Compte et sécurité', 'Paramètres et assistance']);
       expectSame(E, 'projet', await spaceProjectRow(page), ['Mon projet', SPACE_PROJECT_CARDS.buy[0], '/compte/?vue=projet']);
       // Mon espace, les lignes de l'app : trois visites à venir (la demande comprise), une annonce en ligne (le brouillon
       // n'est pas compté, comme dans l'app).
@@ -5989,14 +5989,12 @@ try {
           ['Mes annonces', '1 en ligne', '/compte/?vue=annonces']]);
       expectSame(E, 'icônes et teintes', await spaceGroup(page, 'Mon espace').locator('.app-row-tile').evaluateAll((tiles) => tiles.map((tile) => tile.className)),
         ['app-row-tile is-blue', 'app-row-tile is-blue', 'app-row-tile is-blue', 'app-row-tile is-green', 'app-row-tile is-blue']);
-      // Contrats et location : les lignes de l'app (le titre seul), chacune vers l'écran « bientôt » du site ; les
-      // documents restent dans l'app.
+      // « Contrats et location » n'existe plus, comme dans l'app ; « Mon dossier immobilier » reste, vers l'écran
+      // « bientôt » du site (les documents restent dans l'app).
       const soon = (key) => `/compte/?vue=bientot&ecran=${key}`;
-      const contracts = [['Mon bail de location', 'bail'], ['Quittances de loyer', 'quittances'], ['États des lieux', 'etats'], ['Offres et compromis', 'offres'],
-        ['Documents à signer', 'signature'], ['Mon dossier immobilier', 'dossier']];
+      const contracts = [['Mon dossier immobilier', 'dossier']];
       // Sur ordinateur (étape 6, maquette 11), « Mon dossier immobilier » est la carte de la colonne de gauche, sous le
       // profil : la même ligne (titre, icône, teinte) et le même lien, une seule fois dans la page.
-      expectSame(E, 'contrats et location', await spaceRows(page, 'Contrats et location'), contracts.slice(0, -1).map(([title, key]) => [title, null, soon(key)]));
       expectSame(E, 'carte du dossier', await page.$$eval('.app-space a.app-row', (rows) => rows.filter((row) => row.textContent.includes('Mon dossier immobilier'))
         .map((row) => [row.closest('.space-dossier') !== null, row.querySelector('.app-row-title')?.textContent ?? null, row.getAttribute('href'), row.querySelector('.app-row-tile')?.className ?? null])),
       [[true, 'Mon dossier immobilier', soon('dossier'), 'app-row-tile is-teal']]);
@@ -6013,7 +6011,7 @@ try {
       let mark = writes.length;
       const spaceMark = space.calls.length;
       for (const [title, key] of contracts) {
-        await (key === 'dossier' ? page.locator('.space-dossier .app-row') : spaceGroup(page, 'Contrats et location').locator('.app-row', { hasText: title })).click();
+        await page.locator('.space-dossier .app-row').click();
         await page.waitForURL(`${base}${soon(key)}`, { timeout: 8000 }).catch(() => problems.push(`${E} : « ${title} » ouvre ${page.url()}`));
         await page.waitForSelector('.soon-state', { timeout: 8000 }).catch(() => undefined);
         expectSame(E, `écran « bientôt » de ${title}`, [await textOf(page, '.screen-header h1'), await textOf(page, '.soon-state h2')], [title, title]);
@@ -7026,9 +7024,6 @@ try {
       ['Mon espace', [['Mon agenda', null, '/compte/?vue=agenda', 'blue'], ['Mes recherches', '2 recherches enregistrées', '/compte/?vue=recherches', 'blue'],
         ['Biens consultés', null, '/compte/?vue=consultes', 'blue'], ['Mon projet', 'Résidence principale · Lyon', '/compte/?vue=projet', 'green'],
         ['Mes annonces', '1 en ligne', '/compte/?vue=annonces', 'blue']]],
-      ['Contrats et location', [['Mon bail de location', null, soon('bail'), 'teal'], ['Quittances de loyer', null, soon('quittances'), 'teal'],
-        ['États des lieux', null, soon('etats'), 'teal'], ['Offres et compromis', null, soon('offres'), 'amber'], ['Documents à signer', null, soon('signature'), 'amber'],
-        ['Mon dossier immobilier', null, soon('dossier'), 'teal']]],
       ['Compte et sécurité', [['Connexion et sécurité', null, '/compte/?vue=securite', 'gray'], ['Confidentialité et données', null, '/compte/?vue=confidentialite', 'gray'],
         ['Type de compte', 'Particulier', '/compte/?vue=type', 'gray']]],
       // Comme l'app : la cloche de l'en-tête remplace la ligne « Notifications » ; « Alertes sur cet iPhone » reste dans
@@ -7036,6 +7031,16 @@ try {
       ['Paramètres et assistance', [['Préférences', null, '/compte/?vue=preferences', 'gray'],
         ['Aide et assistance', null, '/compte/?vue=aide', 'gray'], ['Informations légales', null, '/compte/?vue=legal', 'gray']]],
     ]);
+    // « Mon dossier immobilier » : une carte à 12 px sous la carte du profil, comme l'app (« Contrats et location »
+    // n'existe plus).
+    expectSame(M, 'carte du dossier', await page.evaluate(() => {
+      const card = document.querySelector('.app-space > .space-dossier');
+      const row = card?.querySelector('a.app-row');
+      const profile = document.querySelector('.space-profile');
+      return card && row && profile ? [row.querySelector('.app-row-title')?.textContent ?? null, row.getAttribute('href'),
+        row.querySelector('.app-row-tile')?.className.replace('app-row-tile is-', '') ?? null,
+        Math.round(card.getBoundingClientRect().top - profile.getBoundingClientRect().bottom)] : null;
+    }), ['Mon dossier immobilier', soon('dossier'), 'teal', 12]);
     // Mesures de l'app : lignes de 64 px au moins, carré d'icône de 40, carte du profil de 105 (nom, e-mail et pastille,
     // plus hauts que la photo de 64, marges de 16 et bord), « Se déconnecter » de 52, rien ne dépasse de l'écran.
     expectSame(M, 'mesures', await page.evaluate(() => {
@@ -7114,8 +7119,7 @@ try {
       cards: [['Particulier', 'Je recherche un bien, je loue, je vends ou je souhaite investir.', String(type === 'individual')],
         ['Professionnel', 'Agence, promoteur, mandataire ou gestionnaire immobilier.', String(type === 'professional')]],
       rows: ['Avec ce compte', type === 'individual'
-        ? [['Mon projet immobilier', 'Critères, budget et dossier', 'green', 'DIV', false], ['Mon agenda de visites', 'Demandes, rappels et comptes rendus', 'blue', 'DIV', false],
-          ['Contrats et location', 'Bail, quittances, états des lieux, offres', 'teal', 'DIV', false]]
+        ? [['Mon projet immobilier', 'Critères, budget et dossier', 'green', 'DIV', false], ['Mon agenda de visites', 'Demandes, rappels et comptes rendus', 'blue', 'DIV', false]]
         : [['Annonces et mandats', 'Diffusion, suivi et statistiques', 'blue', 'DIV', false], ['Contacts et ventes', 'Acquéreurs, vendeurs, compromis signés', 'blue', 'DIV', false],
           ['Équipe et profil agence', 'Collaborateurs et page de l\'agence', 'blue', 'DIV', false]]],
       bottom: [type === 'individual' ? 'Aucun justificatif à fournir' : 'À fournir ensuite : Kbis, carte professionnelle, RCP', 'Modifiable à tout moment depuis Mon compte',

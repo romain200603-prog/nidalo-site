@@ -125,7 +125,7 @@ export function Hub({ account }: { account: Account }) {
 
 type SpaceProps = { securityRows: MenuRowItem[]; settingsRows: MenuRowItem[] };
 
-/** 3a · Espace particulier : la carte du profil, puis Mon espace, Contrats et location, Compte et sécurité, Paramètres et assistance. */
+/** 3a · Espace particulier : la carte du profil, la carte du dossier, puis Mon espace, Compte et sécurité, Paramètres et assistance. */
 function IndividualSpace({ account, securityRows, settingsRows }: SpaceProps & { account: Account }) {
   const listings = useStore(myListingsStore);
   const searches = useStore(savedSearchesStore);
@@ -135,8 +135,8 @@ function IndividualSpace({ account, securityRows, settingsRows }: SpaceProps & {
   const upcoming = itemsIn(agendaItems(agenda, currentUserId(), now), 'upcoming', now);
   const online = listings.status === 'ready' ? listings.items.filter((row) => ONLINE_STATUSES.includes(row.status)).length : 0;
   const desktop = useDesktop();
-  // « Mon dossier immobilier » : la ligne du site, gardée (l'app a une carte à la place, avec les documents de l'iPhone).
-  // Sur ordinateur, la même ligne en carte dans la colonne de gauche, à la place de sa ligne dans le groupe.
+  // « Mon dossier immobilier » : une carte sous la carte du profil, comme l'app (sa carte montre aussi les documents de
+  // l'iPhone, que le site n'a pas). Sur ordinateur, dans la colonne de gauche.
   const dossier: MenuRowItem = { icon: 'folderCheck', title: 'Mon dossier immobilier', tint: 'teal', href: soonPath('dossier') };
   return (
     <>
@@ -149,7 +149,7 @@ function IndividualSpace({ account, securityRows, settingsRows }: SpaceProps & {
         href={accountPath('informations')}
         action={desktop ? 'Modifier mon profil' : undefined}
       />
-      {desktop && <DossierCard row={dossier} />}
+      <DossierCard row={dossier} />
       <SpaceGroups desktop={desktop}>
         <MenuGroup title="Mon espace" rows={[
           { icon: 'calendarBlank', title: 'Mon agenda', tint: 'blue', href: accountPath('agenda'),
@@ -160,14 +160,6 @@ function IndividualSpace({ account, securityRows, settingsRows }: SpaceProps & {
           { icon: 'target', title: 'Mon projet', tint: 'green', href: accountPath('projet'),
             subtitle: project.status === 'ready' ? projectSubtitle(project.project) || null : null },
           { icon: 'home', title: 'Mes annonces', tint: 'blue', href: accountPath('annonces'), subtitle: onlineSubtitle(online) },
-        ]} />
-        <MenuGroup title="Contrats et location" rows={[
-          { icon: 'fileText', title: 'Mon bail de location', tint: 'teal', href: soonPath('bail') },
-          { icon: 'euro', title: 'Quittances de loyer', tint: 'teal', href: soonPath('quittances') },
-          { icon: 'clipboardCheck', title: 'États des lieux', tint: 'teal', href: soonPath('etats') },
-          { icon: 'tag', title: 'Offres et compromis', tint: 'amber', href: soonPath('offres') },
-          { icon: 'filePenLine', title: 'Documents à signer', tint: 'amber', href: soonPath('signature') },
-          ...(desktop ? [] : [dossier]),
         ]} />
         <MenuGroup title="Compte et sécurité" rows={securityRows} />
         <MenuGroup title="Paramètres et assistance" rows={settingsRows} />
@@ -266,7 +258,7 @@ function SpaceGroups({ desktop, children }: { desktop: boolean; children: ReactN
   return desktop ? <div className="app-space-groups">{children}</div> : <>{children}</>;
 }
 
-/** Ordinateur : « Mon dossier immobilier » en carte dans la colonne de gauche (maquette 11), la même ligne et le même lien. */
+/** « Mon dossier immobilier » en carte : sous le profil pour un particulier, comme l'app ; sur ordinateur, dans la colonne de gauche (maquette 11). */
 function DossierCard({ row }: { row: MenuRowItem }) {
   return <GroupCard className="space-dossier"><li><MenuRow {...row} /></li></GroupCard>;
 }
