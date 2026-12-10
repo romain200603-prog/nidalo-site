@@ -2997,8 +2997,9 @@ try {
         overflowX: document.documentElement.scrollWidth - innerWidth,
       };
     });
+    // La carte des catégories est ouverte (Résidentiel) dès l'arrivée : toute la largeur du contenu.
     expectSame(A, 'accueil [pleine largeur sans bandeau, bords gauches, catégories (écart au milieu, largeur), grille des Opportunités (colonnes, lignes), largeur des cartes, lignes par rangée, cartes entières, débord]', layout,
-      { band: [0, true, true], lefts: [edge], category: [0, Math.min(980, content)], grid: [3, true], widths: [Math.round((content - 48) / 3)], rows: [1], shown: 3, overflowX: 0 });
+      { band: [0, true, true], lefts: [edge], category: [0, content], grid: [3, true], widths: [Math.round((content - 48) / 3)], rows: [1], shown: 3, overflowX: 0 });
     const noPhoto = await page.locator('section:has(#opportunites) .home-no-photo').count();
     if (noPhoto < 1 || await page.getByText('Photos à venir').count()) problems.push(`${A} : annonce sans photo mal affichée`);
     await page.mouse.move(0, 0);
@@ -3155,7 +3156,8 @@ try {
     if (signedIn) await page.waitForSelector('.home-resume', { timeout: 8000 }).catch(() => undefined);
     await page.waitForTimeout(600);
     const computer = screen !== 'téléphone';
-    expectSame(H, 'sections', await page.locator('.home-app h2').allTextContents(), [...(computer ? ['Que recherchez-vous ?'] : []),
+    // Titres visibles seulement : les feuilles des champs de la carte (Budget, Type de bien…), fermées, ont aussi un h2.
+    expectSame(H, 'sections', await page.$$eval('.home-app h2', (els) => els.filter((el) => el.getClientRects().length > 0).map((el) => el.textContent)), [...(computer ? ['Que recherchez-vous ?'] : []),
       'Opportunités du moment', 'Explorer par ville', ...(signedIn ? ['Vus récemment'] : []), 'Selon votre recherche', 'Nouvelles annonces', 'Baisses de prix',
       ...(computer ? ['Reprenez un hôtel, chiffres à l’appui', 'Tout pour décider, au même endroit', 'Vous vendez ou louez un bien ?'] : [])]);
     // Par section, les cartes telles qu'affichées : [classe, largeur, photo, pastille, cœurs, ancien prix barré] (le
@@ -6802,9 +6804,17 @@ try {
   await page.waitForSelector('#opportunites');
   await page.screenshot({ path: join(out, 'accueil-telephone.png') });
   await page.screenshot({ path: join(out, 'accueil-telephone-long.png'), fullPage: true });
-  // Carte des catégories (HomeCategoryCard) : aucune ouverte au départ ; Investir ouvre ses filtres dans la carte,
-  // « Réduire » les referme, puis Résidentiel.
-  expectSame('accueil téléphone', 'catégories fermées', [await page.locator('.home-category-filters').count(), await page.locator('.mode-tab[aria-expanded="true"]').count()], [0, 0]);
+  // Titres des rangées sans phrase dessous (demande du 10 décembre 2026).
+  expectSame('accueil téléphone', 'phrases sous les titres des rangées', await page.locator('.home-section-text > p').count(), 0);
+  // Carte des catégories (HomeCategoryCard) : Résidentiel ouverte au départ, à la grande taille de la carte, et la
+  // toucher ne change rien ; Investir ouvre ses filtres dans la carte, « Réduire » les referme, puis Résidentiel.
+  const cardAtStart = () => page.evaluate(() => [document.querySelectorAll('.home-category-filters').length,
+    document.querySelector('.mode-tab[aria-expanded="true"] .mode-name')?.textContent ?? null, Math.round(document.querySelector('.home-category').getBoundingClientRect().height)]);
+  const startCard = await cardAtStart();
+  expectSame('accueil téléphone', 'Résidentiel ouverte au départ', startCard.slice(0, 2), [1, 'Résidentiel']);
+  await page.click('.mode-tab >> nth=0');
+  await page.waitForTimeout(600);
+  expectSame('accueil téléphone', 'Résidentiel touchée : la carte ne change pas', await cardAtStart(), startCard);
   await page.click('.mode-tab >> nth=2');
   await page.waitForSelector('.home-category-filters');
   await page.waitForTimeout(600);

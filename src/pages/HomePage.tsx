@@ -292,13 +292,14 @@ type CategoryCardProps = {
 /**
  * Carte des catégories (HomeCategoryCard) : quatre pavés ; toucher une catégorie ouvre ses filtres dans la carte, en
  * accordéon (lieu, champs de la catégorie, « Plus de critères », recherche, « Réduire »). Une autre catégorie bascule
- * sur ses filtres, la même ou « Réduire » referme. Aucune ouverte au départ. La carte change de hauteur avec la
- * courbe de l'app ; avec « Réduire les animations », sans mouvement.
+ * sur ses filtres ; la même ne change rien, « Réduire » referme. Résidentiel est ouverte au départ, à la grande taille
+ * de la carte (demande du 10 décembre 2026 : la carte ne grandit plus au premier toucher). La carte change de hauteur
+ * avec la courbe de l'app ; avec « Réduire les animations », sans mouvement.
  */
 function HomeCategoryCard({ mode, draft, changeMode, update, choosePlace, startSearch, openFilters }: CategoryCardProps) {
   const desktop = useDesktop();
   const filtersId = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const [entering, setEntering] = useState(false);
   /** Filtres en train de se refermer : sortis du flux, à leur place, le temps que la carte rapetisse. */
   const [leavingTop, setLeavingTop] = useState<number | null>(null);
@@ -322,10 +323,8 @@ function HomeCategoryCard({ mode, draft, changeMode, update, choosePlace, startS
   }
 
   function toggle(next: SearchMode) {
-    if (open && next === mode) {
-      collapse(false);
-      return;
-    }
+    // La catégorie ouverte le reste : la carte garde sa taille ; seul « Réduire » la referme.
+    if (open && next === mode) return;
     rememberHeight();
     if (next !== mode) changeMode(next);
     if (!open) setEntering(true);
@@ -535,7 +534,7 @@ function PhoneHome({ mode, draft, drafts, feed, feedStatus, onRetryFeed, extras,
         {feedStatus === 'loading' && <div className="home-feed-state home-feed-loading"><span className="spinner" role="status" aria-label="Chargement" /></div>}
         {opportunities.length > 0 && (
           <section className="home-app-section is-first" aria-labelledby="opportunites">
-            <AppSectionHeader id="opportunites" title="Opportunités du moment" subtitle="Les dernières annonces pour investir."
+            <AppSectionHeader id="opportunites" title="Opportunités du moment"
               href={searchHref(switchMode(draft, 'invest', drafts.invest))} icon="trend" tint="opportunities" />
             <ul className="home-app-carousel">
               {opportunities.map(({ row, highlights }) => (
@@ -593,7 +592,7 @@ function PhoneHome({ mode, draft, drafts, feed, feedStatus, onRetryFeed, extras,
 
         {sections && feed && feed.newest.length > 0 && (
           <section className="home-app-section" aria-labelledby="nouveautes">
-            <AppSectionHeader id="nouveautes" title="Nouvelles annonces" subtitle="Les dernières annonces publiées." href={sectionHref}
+            <AppSectionHeader id="nouveautes" title="Nouvelles annonces" href={sectionHref}
               icon="sparkles" tint="newest" />
             <ul className="home-app-carousel">
               {feed.newest.map((row) => (
@@ -607,7 +606,7 @@ function PhoneHome({ mode, draft, drafts, feed, feedStatus, onRetryFeed, extras,
 
         {sections && feed && feed.priceDrops.length > 0 && (
           <section className="home-app-section" aria-labelledby="baisses">
-            <AppSectionHeader id="baisses" title="Baisses de prix" subtitle="Leur prix vient de baisser." href={sectionHref}
+            <AppSectionHeader id="baisses" title="Baisses de prix" href={sectionHref}
               icon="trendingDown" tint="drops" />
             <ul className="home-app-carousel">
               {feed.priceDrops.map((row) => (
