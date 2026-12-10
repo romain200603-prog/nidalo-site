@@ -1,10 +1,10 @@
 import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { Icon } from '../../components/Icon';
 import { AlertDialog } from '../listing/Dialogs';
-import { loadMyListings, myListingsStore } from '../../lib/account/myListings';
+import { loadMyListings, myListingsStore, setListingStatus } from '../../lib/account/myListings';
 import {
-  dayLabel, deleteSale, followOffer, groupedPrice, loadSales, SALE_FILTERS, SALE_FOLLOWED_MESSAGE, SALE_NAME_MAX, SALE_NOTE_MAX,
-  SALE_TITLE_MAX, saleErrors, saleFormFor, salePrice, salesIn, salesStore, saleStage, saleState, saleSteps, saveSale, setSaleCancelled,
+  dayLabel, deleteSale, followOffer, groupedPrice, loadSales, MARK_SOLD_PREVIEW, SALE_FILTERS, SALE_FOLLOWED_MESSAGE, SALE_NAME_MAX, SALE_NOTE_MAX,
+  SALE_TITLE_MAX, saleErrors, saleFormFor, saleFormForListing, salePrice, salesIn, salesStore, saleStage, saleState, saleSteps, saveSale, sellableListings, setSaleCancelled,
   type SaleField, type SaleForm, type SaleRow, type SaleState, type SaleSuggestion,
 } from '../../lib/account/sales';
 import { useStore } from '../../lib/account/session';
@@ -24,6 +24,7 @@ const SAVED_TOASTS: Record<string, string> = {
   supprimee: 'Suivi supprimé',
   annulee: 'Vente annulée',
   reprise: 'Vente reprise',
+  'ajoutee-annonce': 'Vente ajoutée, mais l\'annonce n\'a pas pu passer en « Vendu » : faites-le dans Mes annonces.',
 };
 
 /** Message bref après un enregistrement (`ok=` dans l'adresse), retiré de l'adresse aussitôt lu. */
@@ -41,6 +42,8 @@ function useSavedToast(): string | null {
 }
 
 const goTo = (id: string, ok: string) => window.location.assign(accountPath('ventes', { vente: id.toLowerCase(), ok }));
+/** « Vendu » d'une annonce de « Vos annonces » : « Nouvelle vente » reprise de l'annonce. */
+const soldPath = (listingId: string) => accountPath('ventes', { ecran: 'ajouter', annonce: listingId.toLowerCase() });
 
 export function Sales({ saleId, screen }: { saleId: string | null; screen: string | null }) {
   const state = useStore(salesStore);
@@ -61,7 +64,13 @@ export function Sales({ saleId, screen }: { saleId: string | null; screen: strin
   }
   if (state.status !== 'ready') return <Spinner />;
   const myListings = listings.status === 'ready' ? listings.items : [];
-  if (screen === 'ajouter') return <SaleEditor row={null} />;
+  if (screen === 'ajouter') {
+    // « Vendu » (`annonce=`) : le formulaire reprend l'annonce, une fois Mes annonces lues.
+    const listingId = new URLSearchParams(window.location.search).get('annonce')?.toLowerCase() ?? null;
+    if (listingId && (listings.status === 'none' || listings.status === 'loading')) return <Spinner />;
+    const listing = listingId ? sellableListings(state.rows, myListings).find((item) => item.id.toLowerCase() === listingId) ?? null : null;
+    return <SaleEditor row={null} listing={listing} />;
+  }
   if (!saleId) return <SaleList rows={state.rows} suggestions={state.suggestions} listings={myListings} />;
   const row = state.rows.find((item) => item.id.toLowerCase() === saleId.toLowerCase()) ?? null;
   if (!row) {
@@ -91,6 +100,12 @@ function SaleThumb({ listing, size }: { listing: ListingRow | null; size: 'small
   );
 }
 
+/** « En ligne · 230 000 € » : l'état de l'annonce (« Suspendue » pour une annonce suspendue) et son prix. */
+const listingLine = (listing: ListingRow): string => [
+  listing.status === 'archived' ? 'Suspendue' : listing.status === 'underOffer' ? 'Sous offre' : 'En ligne',
+  listing.price > 0 ? formatPrice(listing.price) : null,
+].filter(Boolean).join(' · ');
+
 const saleLine = (row: SaleRow): string => {
   const price = salePrice(row);
   return [price ? formatPrice(price) : null, row.buyer_name?.trim() || null].filter(Boolean).join(' · ');
@@ -110,6 +125,9 @@ function SaleList({ rows, suggestions, listings }: { rows: SaleRow[]; suggestion
   const [following, setFollowing] = useState<string | null>(null);
   const [followError, setFollowError] = useState<string | null>(null);
   const shown = salesIn(rows, filter);
+  const [allListings, setAllListings] = useState(false);
+  const sellable = sellableListings(rows, listings);
+  const listed = allListings ? sellable : sellable.slice(0, MARK_SOLD_PREVIEW);
 
   async function follow(suggestion: SaleSuggestion) {
     setFollowing(suggestion.offerId);
@@ -148,6 +166,27 @@ function SaleList({ rows, suggestions, listings }: { rows: SaleRow[]; suggestion
             ))}
           </ul>
           {followError && <p className="signin-error" role="alert">{followError}</p>}
+        </section>
+      )}
+      {/* « Vos annonces » (ProSalesView.listingsCard) : chaque annonce à vendre avec « Vendu », 5 puis « Voir les N annonces ». */}
+      {sellable.length > 0 && (
+        <section className="sale-card sales-listings space-card">
+          <h2 className="sale-card-title"><Icon name="house" />Vos annonces</h2>
+          <ul className="sales-listing-list">
+            {listed.map((listing) => (
+              <li key={listing.id} className="sales-listing">
+                <SaleThumb listing={listing} size="small" />
+                <span className="sales-listing-text">
+                  <span className="sales-listing-title">{listing.title}</span>
+                  <span className="sales-listing-line">{listingLine(listing)}</span>
+                </span>
+                <a className="sales-sold" href={soldPath(listing.id)} aria-label={`Déclarer vendu : ${listing.title}`}>Vendu</a>
+              </li>
+            ))}
+          </ul>
+          {sellable.length > listed.length && (
+            <button type="button" className="sales-see-all" onClick={() => setAllListings(true)}>Voir les {sellable.length} annonces</button>
+          )}
         </section>
       )}
       {rows.length === 0 ? (
@@ -302,8 +341,8 @@ function SaleDetail({ row, conversationId, listing }: { row: SaleRow; conversati
 
 // MARK: - Formulaire
 
-function SaleEditor({ row }: { row: SaleRow | null }) {
-  const initial = useMemo(() => saleFormFor(row), [row]);
+function SaleEditor({ row, listing = null }: { row: SaleRow | null; listing?: ListingRow | null }) {
+  const initial = useMemo(() => (listing && !row ? saleFormForListing(listing) : saleFormFor(row)), [row, listing]);
   const [form, setForm] = useState<SaleForm>(initial);
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -329,13 +368,16 @@ function SaleEditor({ row }: { row: SaleRow | null }) {
       return;
     }
     setSaving(true);
-    const result = await saveSale(row?.id ?? null, form);
+    const linked = row ? null : listing;
+    const result = await saveSale(row?.id ?? null, form, linked?.id ?? null);
     if ('error' in result) {
       setSaving(false);
       setSaveError(result.error);
       return;
     }
-    goTo(result.id, row ? 'modifiee' : 'ajoutee');
+    // Vente d'une de mes annonces : l'annonce passe en « Vendu » ; un échec laisse la vente enregistrée.
+    const listingFailed = linked ? (await setListingStatus(linked.id, 'sold')) !== null : false;
+    goTo(result.id, row ? 'modifiee' : listingFailed ? 'ajoutee-annonce' : 'ajoutee');
   }
 
   async function remove() {
@@ -362,6 +404,15 @@ function SaleEditor({ row }: { row: SaleRow | null }) {
       <form ref={formRef} className="info-form" noValidate onSubmit={(event) => { event.preventDefault(); void save(); }}>
         <section className="info-card space-card">
           <h2 className="field-group-title">Le bien et l&apos;acquéreur</h2>
+          {listing && !row && (
+            <div className="sale-linked">
+              <div className="sale-linked-row" role="group" aria-label={`Annonce liée : ${listing.title}`}>
+                <SaleThumb listing={listing} size="small" />
+                <span className="sale-linked-title">{listing.title}</span>
+              </div>
+              <p className="sale-caption">En enregistrant, l&apos;annonce passe en « Vendu » et quitte les résultats de recherche.</p>
+            </div>
+          )}
           <TextInput label="Bien" value={form.title} error={errors.title} onChange={(value) => update('title', value)} maxLength={SALE_TITLE_MAX} placeholder="Appartement 3 pièces, rue…" />
           <TextInput label="Ville (facultative)" value={form.city} error={errors.city} onChange={(value) => update('city', value)} maxLength={SALE_NAME_MAX} autoComplete="address-level2" />
           <TextInput label="Acquéreur (facultatif)" value={form.buyerName} error={errors.buyerName} onChange={(value) => update('buyerName', value)} maxLength={SALE_NAME_MAX} />

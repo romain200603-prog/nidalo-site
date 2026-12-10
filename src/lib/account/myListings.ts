@@ -82,7 +82,7 @@ export function listingsCountText(items: ListingRow[]): string {
 }
 
 /** Suspendre (`archived`) ou republier (`active`). Les contrôles du serveur expliquent un refus (P0001). */
-export async function setListingStatus(id: string, status: 'active' | 'archived'): Promise<string | null> {
+export async function setListingStatus(id: string, status: 'active' | 'archived' | 'sold'): Promise<string | null> {
   const { data, error } = await supabase.from('listings').update({ status }).eq('id', id).select('id');
   if (error) return triggerMessage(error, 'Le statut de l\'annonce n\'a pas pu être modifié.');
   if (!data?.length) return NOT_ALLOWED_MESSAGE;

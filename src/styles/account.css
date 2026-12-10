@@ -890,6 +890,17 @@ a.save-capsule { text-decoration: none; }
 .sale-row-stage.is-cancelled { color: var(--red); }
 .sale-thumb.is-small { width: 54px; height: 54px; border-radius: 12px; background: var(--app-brand-soft); color: var(--app-brand); }
 .sale-thumb.is-small .icon { width: 23px; height: 23px; }
+/* « Vos annonces » de Mes ventes (ProSalesView.listingsCard) : vignette 54, titre 14,5 gras sur 2 lignes, « état · prix »
+   13 gris, capsule « Vendu » 13 gras bleu sur bleu pâle de 36 de haut, au moins 28 après le texte ; « Voir les N
+   annonces » 14 gras bleu. Même titre pour l'annonce liée de « Nouvelle vente » (vignette et titre, 10 au-dessus de la légende). */
+.sales-listing-list { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.sales-listing, .sale-linked-row { display: flex; align-items: center; gap: 12px; }
+.sales-listing-text { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; margin-right: 16px; }
+.sales-listing-title, .sale-linked-title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font: 700 14.5px/1.3 var(--app-font); }
+.sales-listing-line { overflow: hidden; color: var(--app-text-secondary); font: 400 13px/1.35 var(--app-font); text-overflow: ellipsis; white-space: nowrap; }
+.sales-sold { display: inline-flex; flex: none; align-items: center; height: 36px; padding: 0 12px; border-radius: 999px; background: var(--app-brand-soft); color: var(--app-brand); font: 700 13px/1 var(--app-font); text-decoration: none; }
+.sales-see-all { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--app-brand); font: 700 14px/1.3 var(--app-font); cursor: pointer; }
+.sale-linked { display: flex; flex-direction: column; gap: 10px; }
 .contact-row .row-chevron, .sale-row .row-chevron { flex: none; width: 16px; height: 16px; color: #A7AEB5; }
 
 /* Recherche des contacts (searchField) : 46 de haut, coins 12, loupe de 18 gris clair, croix « Effacer la recherche ». */

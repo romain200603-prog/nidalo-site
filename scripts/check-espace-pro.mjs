@@ -471,6 +471,14 @@ function rest(state, route) {
       break;
     case 'listings':
       if (method === 'GET') return json(route, filtered(state.listings, params));
+      // « Vendu » depuis Mes ventes : seul l'état d'une annonce du compte change.
+      if (method === 'PATCH') {
+        const id = (params.get('id') ?? '').replace(/^eq\./, '').toLowerCase();
+        const rows = state.listings.filter((row) => row.id.toLowerCase() === id);
+        if (rows.length !== 1 || JSON.stringify(Object.keys(body ?? {})) !== '["status"]') problems.push(`listings : modification ${decodeURIComponent(url.search)} ${JSON.stringify(body)}`);
+        for (const row of rows) Object.assign(row, body);
+        return json(route, rows.map((row) => ({ id: row.id })));
+      }
       break;
     case 'rpc/my_conversations': return json(route, state.conversations);
     case 'rpc/my_visit_requests': return json(route, state.visits);
@@ -1918,6 +1926,59 @@ try {
       writesSince(state, mark).map((call) => [call.method, call.table, call.search]), new URL(page.url()).search,
       (await salesList(page)).rows.map((item) => item[0]), (await salesList(page)).suggestions.length,
     ], [[['DELETE', 'pro_sales', `?id=eq.${added?.id}`]], '?vue=ventes', ['Maison avec jardin', SALE.title], 0]);
+    await context.close();
+  }
+
+  // 12 b. Téléphone, « Vos annonces » de Mes ventes (A49-A50, comme l'app) : mes annonces de vente en ligne, sous offre ou
+  //      suspendues, pas encore suivies (ni location ni brouillon), en ligne d'abord, avec « Vendu » ; « Vendu » ouvre
+  //      « Nouvelle vente » avec l'annonce liée, le bien, la ville et le prix repris ; l'enregistrer ajoute la vente liée à
+  //      l'annonce et passe l'annonce en « Vendu », puis la fiche de la vente s'ouvre et l'annonce quitte « Vos annonces ».
+  {
+    const N = 'vendu depuis vos annonces (téléphone)';
+    const euros = (value) => `${new Intl.NumberFormat('fr-FR').format(value).replace(/\s/g, ' ')} €`;
+    const archived = { ...structuredClone(SALE), id: randomUUID(), title: 'Studio suspendu', status: 'archived', updated_at: ago(1) };
+    const state = newState({ pro: true, listings: [structuredClone(SALE), archived, structuredClone(RENT), structuredClone(DRAFT)], sales: true });
+    const context = await phone();
+    await mock(context, state);
+    const page = await open(context, '/compte/?vue=ventes', N);
+    const yourListings = () => page.$$eval('.sales-listing', (els) => els.map((el) => [
+      el.querySelector('.sales-listing-title')?.textContent.replace(/\s+/g, ' ').trim(), el.querySelector('.sales-listing-line')?.textContent.replace(/\s+/g, ' ').trim(),
+      el.querySelector('.sales-sold')?.textContent.trim(), el.querySelector('.sales-sold')?.getAttribute('href'), Boolean(el.querySelector('.sale-thumb img')),
+    ]));
+    await page.locator('.sales-listing').first().waitFor({ timeout: 8000 }).catch(() => problems.push(`${N} : « Vos annonces » absente`));
+    expectSame(N, 'vos annonces', [tidy(await page.locator('.sales-listings .sale-card-title').textContent().catch(() => null)), await yourListings()], ['Vos annonces', [
+      [SALE.title, `En ligne · ${euros(SALE.price)}`, 'Vendu', `/compte/?vue=ventes&ecran=ajouter&annonce=${SALE.id.toLowerCase()}`, true],
+      ['Studio suspendu', `Suspendue · ${euros(SALE.price)}`, 'Vendu', `/compte/?vue=ventes&ecran=ajouter&annonce=${archived.id}`, true],
+    ]]);
+    await shot(page, 'ventes-vos-annonces.png');
+    const mark = state.calls.length;
+    await page.locator('.sales-sold').first().click();
+    await page.waitForURL(/ecran=ajouter&annonce=/);
+    await page.locator('.sale-linked').waitFor();
+    expectSame(N, 'nouvelle vente reprise de l\'annonce', [
+      tidy(await page.locator('.screen-header h1').textContent()), await texts(page, '.sale-linked-title, .sale-linked .sale-caption'),
+      await page.locator('.sale-linked .sale-thumb img').count(),
+      await field(page, 'Bien').inputValue(), await field(page, 'Ville (facultative)').inputValue(), await field(page, 'Acquéreur (facultatif)').inputValue(),
+      tidy(await field(page, 'Prix de vente (facultatif)').inputValue()),
+    ], ['Nouvelle vente', [SALE.title, 'En enregistrant, l\'annonce passe en « Vendu » et quitte les résultats de recherche.'], 1,
+      SALE.title, SALE.city, '', euros(SALE.price).replace(' €', '')]);
+    await shot(page, 'ventes-vendu.png');
+    await page.locator('.sale-save').click();
+    await page.locator('.account-toast', { hasText: 'Vente ajoutée' }).waitFor();
+    await toastRead(page);
+    const added = state.saleRows.find((item) => item.listing_id === SALE.id);
+    expectSame(N, 'vente ajoutée, annonce vendue', [
+      writesSince(state, mark).map((call) => [call.method, call.table, call.body]), new URL(page.url()).search, state.listings.find((item) => item.id === SALE.id)?.status,
+    ], [[
+      ['POST', 'pro_sales', {
+        title: SALE.title, city: SALE.city, buyer_name: null, price: SALE.price, accepted_on: null, compromise_on: null,
+        loan_deadline: null, conditions_on: null, deed_planned_on: null, deed_signed_on: null, notary: null, note: null, listing_id: SALE.id,
+      }],
+      ['PATCH', 'listings', { status: 'sold' }],
+    ], `?vue=ventes&vente=${added?.id}`, 'sold']);
+    await page.goto(`${base}/compte/?vue=ventes`, { waitUntil: 'networkidle' });
+    await page.locator('.sale-row').first().waitFor();
+    expectSame(N, 'vos annonces après la vente', (await yourListings()).map((item) => item[0]), ['Studio suspendu']);
     await context.close();
   }
 

@@ -1,4 +1,5 @@
 import { plural } from '../format';
+import type { ListingRow } from '../listings';
 import { fetchOffers, type OfferRow } from '../listing/offers';
 import { parisDay } from '../listing/views';
 import { fetchProfiles } from '../messages/api';
@@ -233,6 +234,32 @@ export function saleFormFor(row: SaleRow | null): SaleForm {
   };
 }
 
+/** « Vendu » depuis « Vos annonces » : le bien, la ville et le prix de l'annonce sont repris (ProSaleForm(listingId:…)). */
+export function saleFormForListing(listing: ListingRow): SaleForm {
+  return {
+    ...saleFormFor(null),
+    title: listing.title.slice(0, SALE_TITLE_MAX),
+    city: (listing.city ?? '').slice(0, SALE_NAME_MAX),
+    price: listing.price > 0 ? groupedPrice(listing.price) : '',
+  };
+}
+
+/** Lignes de « Vos annonces » montrées avant « Voir les N annonces » (ProSales.markSoldPreviewCount). */
+export const MARK_SOLD_PREVIEW = 5;
+const SELLABLE_STATUSES = ['active', 'underOffer', 'archived'];
+
+/**
+ * « Vos annonces » de Mes ventes (ProSales.canMarkSold) : mes annonces de vente en ligne, sous offre ou suspendues, pas
+ * encore suivies dans une vente ; en ligne et sous offre d'abord, puis suspendues, les plus récemment modifiées d'abord.
+ */
+export function sellableListings(rows: SaleRow[], listings: ListingRow[]): ListingRow[] {
+  const followed = new Set(rows.map((row) => row.listing_id?.toLowerCase() ?? ''));
+  const rank = (listing: ListingRow) => (listing.status === 'archived' ? 1 : 0);
+  return listings
+    .filter((listing) => listing.transaction === 'sale' && SELLABLE_STATUSES.includes(listing.status) && !followed.has(listing.id.toLowerCase()))
+    .sort((a, b) => rank(a) - rank(b) || b.updated_at.localeCompare(a.updated_at));
+}
+
 const priceValue = (text: string): number | null => {
   const digits = text.replace(/\D/g, '');
   return digits ? Number(digits) : null;
@@ -350,12 +377,15 @@ export async function loadSales(): Promise<void> {
 
 type Saved = { id: string } | { error: string };
 
-/** Ajoute ou modifie une vente ; rend son identifiant, ou le message d'erreur. */
-export async function saveSale(id: string | null, form: SaleForm): Promise<Saved> {
+/**
+ * Ajoute ou modifie une vente ; rend son identifiant, ou le message d'erreur. Une vente ajoutée depuis « Vos annonces »
+ * est liée à son annonce (`listingId`).
+ */
+export async function saveSale(id: string | null, form: SaleForm, listingId: string | null = null): Promise<Saved> {
   const values = saleWrite(form);
   const { data, error } = id
     ? await supabase.from('pro_sales').update(values).eq('id', id).select('id').single()
-    : await supabase.from('pro_sales').insert(values).select('id').single();
+    : await supabase.from('pro_sales').insert({ ...values, ...(listingId ? { listing_id: listingId } : {}) }).select('id').single();
   if (error || !data) return { error: failure(error) };
   return { id: (data as { id: string }).id };
 }

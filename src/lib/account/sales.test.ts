@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import type { ListingRow } from '../listings';
 import type { ProfileRow } from '../messages/inbox';
 import {
-  dayLabel, saleErrors, saleFormFor, saleStage, saleSteps, saleSuggestions, salesIn, salesSubtitle, saleWrite,
-  type SaleForm, type SaleOfferRow, type SaleRow,
+  dayLabel, saleErrors, saleFormFor, saleFormForListing, saleStage, saleSteps, saleSuggestions, salesIn, salesSubtitle, saleWrite,
+  sellableListings, type SaleForm, type SaleOfferRow, type SaleRow,
 } from './sales';
 
 const ME = 'aaaaaaaa-0000-4000-8000-000000000001';
@@ -108,5 +109,18 @@ describe('Mes ventes', () => {
       title: 'Maison', city: null, buyer_name: 'Paul D.', price: 1250000, accepted_on: null, compromise_on: '2026-11-05', loan_deadline: null,
       conditions_on: null, deed_planned_on: null, deed_signed_on: null, notary: null, note: null,
     });
+  });
+
+  it('propose dans « Vos annonces » les annonces à vendre pas encore suivies, en ligne d\'abord (ProSales.canMarkSold)', () => {
+    const listing = (id: string, status: string, updated: string, transaction: 'sale' | 'rent' = 'sale') => (
+      { id, status, transaction, title: `Annonce ${id}`, city: 'Lyon 6e', price: 230000, updated_at: updated } as unknown as ListingRow);
+    const listings = [
+      listing('A1', 'archived', '2026-11-09T10:00:00Z'), listing('a2', 'active', '2026-11-01T10:00:00Z'),
+      listing('a3', 'underOffer', '2026-11-05T10:00:00Z'), listing('a4', 'active', '2026-11-08T10:00:00Z'),
+      listing('a5', 'draft', '2026-11-09T10:00:00Z'), listing('a6', 'sold', '2026-11-09T10:00:00Z'),
+      listing('a7', 'active', '2026-11-09T10:00:00Z', 'rent'),
+    ];
+    expect(sellableListings([sale({ listing_id: 'A4' })], listings).map((item) => item.id)).toEqual(['a3', 'a2', 'A1']);
+    expect(saleFormForListing(listings[1])).toEqual({ ...saleFormFor(null), title: 'Annonce a2', city: 'Lyon 6e', price: '230\u202f000' });
   });
 });
