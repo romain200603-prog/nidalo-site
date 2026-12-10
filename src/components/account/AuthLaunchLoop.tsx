@@ -54,7 +54,11 @@ function usePageVisible(): boolean {
  * La zone du lancement (entre la croix et le titre de l'accueil). `running` : l'écran est ouvert et l'accueil affiché ;
  * la boucle repart du début à chaque reprise (retour sur l'accueil, onglet de nouveau à l'écran).
  */
-export function AuthLaunchLoop({ running }: { running: boolean }) {
+/**
+ * `faded` : clavier ouvert sur « Créez votre compte », la boucle s'efface en 0,2 s puis s'arrête, et repart à sa
+ * fermeture. `minHeight` : zone plus basse que cette hauteur, pas de boucle (l'app en demande 120 sur l'inscription).
+ */
+export function AuthLaunchLoop({ running, faded = false, minHeight = 0 }: { running: boolean; faded?: boolean; minHeight?: number }) {
   const zone = useRef<HTMLDivElement>(null);
   const group = useRef<HTMLDivElement>(null);
   const logo = useRef<HTMLImageElement>(null);
@@ -67,6 +71,18 @@ export function AuthLaunchLoop({ running }: { running: boolean }) {
   const shown = useRef<number | null>(0);
   const reduced = useReducedMotion();
   const visible = usePageVisible();
+  const [roomy, setRoomy] = useState(true);
+  // Le fondu fini, la boucle s'arrête (rien n'est dessiné à l'arrêt) ; elle repart dès que le clavier se ferme.
+  const [stopped, setStopped] = useState(faded);
+  useEffect(() => {
+    if (!faded) {
+      setStopped(false);
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setStopped(true), 200);
+    return () => window.clearTimeout(timer);
+  }, [faded]);
+  const live = running && roomy && !stopped;
 
   const draw = useCallback((time: number | null) => {
     shown.current = time;
@@ -112,6 +128,7 @@ export function AuthLaunchLoop({ running }: { running: boolean }) {
     const measure = () => {
       const box = element.getBoundingClientRect();
       width.current = box.width;
+      setRoomy(box.height >= minHeight);
       if (group.current) group.current.style.transform = `scale(${loopScale(box.height)})`;
       draw(shown.current);
     };
@@ -120,7 +137,7 @@ export function AuthLaunchLoop({ running }: { running: boolean }) {
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [draw]);
+  }, [draw, minHeight]);
 
   // Une seule horloge : le tour repart de 0 à chaque départ ; à l'arrêt, rien n'est affiché (comme l'app).
   useEffect(() => {
@@ -128,7 +145,7 @@ export function AuthLaunchLoop({ running }: { running: boolean }) {
       draw(null);
       return;
     }
-    if (!running || !visible) {
+    if (!live || !visible) {
       draw(0);
       return;
     }
@@ -139,10 +156,10 @@ export function AuthLaunchLoop({ running }: { running: boolean }) {
       frame = window.requestAnimationFrame(tick);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [running, visible, reduced, draw]);
+  }, [live, visible, reduced, draw]);
 
   return (
-    <div ref={zone} className="auth-loop-zone" aria-hidden="true">
+    <div ref={zone} className={`auth-loop-zone${faded ? ' is-faded' : ''}${roomy ? '' : ' is-cramped'}`} aria-hidden="true">
       <div ref={group} className="auth-loop">
         <img ref={logo} className="auth-loop-logo" src="/assets/logo-maison.svg" width={LOGO_ALONE.width} height={LOGO_ALONE.height} alt="" />
         {LETTERS.map((path, index) => (

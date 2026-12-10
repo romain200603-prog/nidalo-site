@@ -52,6 +52,8 @@
      zone, puis 64 jusqu'au titre ; la zone dépasse 176, le groupe garde donc sa taille. */
   .auth-loop-zone { flex: none; height: 208px; margin: 0; }
   .auth-loop { top: 0; margin-top: 0; }
+  /* L'inscription garde la maquette : pas de boucle au-dessus de son titre. */
+  .auth-steps > .auth-loop-zone { display: none; }
   .auth-welcome-head { padding: 0; }
   .auth-hero-title { font-size: 40px; font-weight: 800; line-height: 1.12; letter-spacing: -0.025em; }
   .auth-hero-subtitle { margin-top: 14px; font-size: 17px; font-weight: 400; line-height: 1.55; }

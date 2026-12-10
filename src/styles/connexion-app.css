@@ -129,7 +129,13 @@ dialog.legal-sheet {
 
 .auth-welcome { padding: 0 20px max(14px, env(safe-area-inset-bottom)); }
 /* Le lancement en boucle : entre le bas de la croix (43 sous le haut) et le haut du titre, sur toute la largeur. */
-.auth-loop-zone { position: relative; flex: 1 1 0; min-height: 0; margin: -11px -20px 0; }
+.auth-loop-zone { position: relative; flex: 1 1 0; min-height: 0; margin: -11px -20px 0; transition: opacity 0.2s ease-in-out; }
+/* « Créez votre compte » (comme l'app) : la boucle aussi au-dessus du titre, de la croix au haut du titre, s'il reste au
+   moins 120 px (sinon rien) ; clavier ouvert, elle s'efface en 0,2 s et revient à sa fermeture. */
+.auth-steps > .auth-loop-zone { margin: -11px 0 0; }
+.auth-loop-zone.is-faded { opacity: 0; }
+.auth-loop-zone.is-cramped { margin-top: 0; }
+.auth-loop-zone.is-cramped .auth-loop { visibility: hidden; }
 .auth-welcome-head { padding: 0 4px; }
 .auth-hero-title { color: var(--auth-ink); font-size: 33px; font-weight: 700; line-height: 37px; letter-spacing: -1px; }
 .auth-hero-subtitle { margin-top: 13px; color: var(--auth-subtle); font-size: 15px; font-weight: 500; line-height: calc(1.21em + 2px); }

@@ -86,6 +86,7 @@ export function SignInCard({ onClose, onSignedIn, linkError = null, providerErro
   const titleId = useId();
 
   const root = useRef<HTMLElement>(null);
+  const keyboard = useKeyboardOnScreen(root);
   const title = useRef<HTMLHeadingElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const stageGhosts = useRef<HTMLDivElement>(null);
@@ -588,6 +589,8 @@ export function SignInCard({ onClose, onSignedIn, linkError = null, providerErro
             </div>
           ) : (
             <div ref={layer} key="steps" className="auth-layer auth-steps">
+              {/* Comme l'app : la boucle tourne aussi au-dessus de « Créez votre compte », s'il y a la place. */}
+              {screen === 'signUp' && <AuthLaunchLoop running={opened} faded={keyboard} minHeight={120} />}
               <div className="auth-head-box">
                 <div ref={headGhosts} className="auth-ghosts" />
                 <div ref={head} key={screen} className="auth-step-head">
@@ -606,6 +609,41 @@ export function SignInCard({ onClose, onSignedIn, linkError = null, providerErro
       </div>
     </section>
   );
+}
+
+/**
+ * Clavier à l'écran (isKeyboardOnScreen de l'app) : un champ de saisie de la carte a le focus sur un écran tactile, ou la
+ * zone visible de la page est nettement plus basse que la fenêtre. Le passage d'un champ à l'autre ne le ferme pas.
+ */
+function useKeyboardOnScreen(root: { current: HTMLElement | null }): boolean {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const touch = window.matchMedia?.('(pointer: coarse)');
+    let timer = 0;
+    const update = () => {
+      const active = document.activeElement;
+      const typing = active instanceof HTMLElement && (root.current?.contains(active) ?? false)
+        && active.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]), textarea');
+      const squeezed = viewport ? window.innerHeight - viewport.height > 120 : false;
+      setOpen(typing && ((touch?.matches ?? false) || squeezed));
+    };
+    const later = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(update, 0);
+    };
+    update();
+    document.addEventListener('focusin', update);
+    document.addEventListener('focusout', later);
+    viewport?.addEventListener('resize', update);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('focusin', update);
+      document.removeEventListener('focusout', later);
+      viewport?.removeEventListener('resize', update);
+    };
+  }, [root]);
+  return open;
 }
 
 function without(set: ReadonlySet<Field>, field: Field): ReadonlySet<Field> {

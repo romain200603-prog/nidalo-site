@@ -681,6 +681,47 @@ async function checkSignInScreen(page, name) {
 }
 
 /**
+ * Lancement en boucle au-dessus de « Créez votre compte », comme l'app (A44) : sur téléphone, dans tout l'espace entre
+ * la croix et le cadre du titre, seulement s'il fait au moins 120 de haut (sinon rien, et la feuille ne bouge pas) ; il
+ * s'efface en 0,2 s quand le clavier s'ouvre et revient quand il se ferme. L'ordinateur garde la maquette 13 (sans boucle).
+ */
+async function checkSignUpLoop() {
+  for (const [width, height, wanted] of [[390, 844, ['boucle', 'visible', '1', 0, 0]], [320, 568, ['sans place', 'hidden', '1']], [1440, 900, 'aucune']]) {
+    const phone = width < 1024;
+    const context = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, locale: 'fr-FR' });
+    await mock(context);
+    const name = `inscription ${width} × ${height}`;
+    const p = await open(context, '/compte/', name);
+    await p.waitForSelector('.signin-card.is-page .auth-welcome');
+    await p.getByRole('button', { name: /Créer un compte/ }).click();
+    await p.waitForFunction(() => document.querySelector('.signin-card.is-page h1')?.textContent === 'Créez votre compte');
+    await p.waitForTimeout(1000);
+    const read = () => p.evaluate((short) => {
+      const zone = document.querySelector('.signin-card.is-page .auth-steps > .auth-loop-zone');
+      if (!zone || zone.getClientRects().length === 0) return 'aucune';
+      const box = zone.getBoundingClientRect();
+      const cross = document.querySelector('.signin-card.is-page .auth-round').getBoundingClientRect();
+      const head = document.querySelector('.signin-card.is-page .auth-head-box').getBoundingClientRect();
+      const state = [zone.classList.contains('is-cramped') ? 'sans place' : box.height >= 120 ? 'boucle' : `boucle de ${Math.round(box.height)}`,
+        getComputedStyle(zone.querySelector('.auth-loop')).visibility, getComputedStyle(zone).opacity, Math.round(box.top - cross.bottom), Math.round(head.top - box.bottom)];
+      return short ? state.slice(0, 3) : state;
+    }, Array.isArray(wanted) && wanted.length === 3);
+    expectSame(name, 'boucle au-dessus de « Créez votre compte »', await read(), wanted);
+    if (width === 390) {
+      await p.screenshot({ path: join(out, 'inscription-390.png') });
+      // Clavier ouvert (un champ a le focus sur un écran tactile) : la boucle s'efface ; clavier fermé : elle revient.
+      await p.locator('.signin-card.is-page .auth-sheet input').first().focus();
+      await p.waitForTimeout(500);
+      expectSame(name, 'boucle, clavier ouvert', await read(), ['boucle', 'visible', '0', 0, 0]);
+      await p.evaluate(() => document.activeElement?.blur());
+      await p.waitForTimeout(500);
+      expectSame(name, 'boucle, clavier fermé', await read(), wanted);
+    }
+    await context.close();
+  }
+}
+
+/**
  * Pastille Messages de la barre d'onglets (AppTabBar, n° 44), sous 1024 px = non-lus du serveur simulé (archivées
  * exclues), « 99+ » au-delà de 99, et le libellé de l'app pour les lecteurs d'écran ; à partir de 1024 px, la même dans
  * l'en-tête de l'ordinateur (checkHeaderBadge).
@@ -3074,6 +3115,7 @@ try {
     await p.close();
     return url.pathname + url.search;
   };
+  await checkSignUpLoop();
   const sameDesktop = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
   await mock(sameDesktop);
   const desktopSearch = await searchUrl(sameDesktop, 'accueil-recherche-ordinateur');
