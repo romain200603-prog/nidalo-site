@@ -14,6 +14,7 @@ import {
 import { blockedStore, forwardMessage, inboxStore, profileOf, removeMyReaction, threadStore } from '../../lib/messages/store';
 import { senderName } from '../../lib/messages/thread';
 import { ConversationAvatar, CounterpartAvatar, Dialog, Sheet, showNotice } from './parts';
+import { useHuggingWidth } from './huggingWidth';
 
 // Répondre, réagir, transférer, comme l'app (Features/Messages/MessageInteractionViews.swift ; demande du 17/11) :
 // la bulle garde ses gestes (le double toucher de l'app devient un double clic ou un double toucher ; l'appui long,
@@ -208,13 +209,15 @@ export function ForwardedLabel() {
 
 /**
  * Au-dessus d'une réponse : « Vous avez répondu à Sophie », puis la citation (petite bulle grise de 2 lignes au plus,
- * recouverte par la réponse) ; un clic montre l'original. « Message supprimé », en italique, quand il n'existe plus.
+ * arrêtée à sa ligne la plus longue comme l'app, recouverte par la réponse) ; un clic montre l'original. « Message supprimé », en italique, quand il n'existe plus.
  */
 export function ReplyContext({ header, text, deleted, onOpen }: { header: string; text: string; deleted: boolean; onOpen: () => void }) {
+  const hug = useHuggingWidth<HTMLButtonElement, HTMLSpanElement>(text);
   return (
     <div className="dm-reply">
       <p className="dm-reply-head"><Icon name="reply" /><span>{header}</span></p>
       <button
+        ref={hug.box}
         type="button"
         className={`dm-quote${deleted ? ' is-deleted' : ''}`}
         onClick={onOpen}
@@ -222,7 +225,7 @@ export function ReplyContext({ header, text, deleted, onOpen }: { header: string
         aria-label={`Message cité : ${text}`}
         title={deleted ? undefined : 'Affiche le message d\'origine'}
       >
-        <span>{keepNumbersTogether(text)}</span>
+        <span ref={hug.text}>{keepNumbersTogether(text)}</span>
       </button>
     </div>
   );

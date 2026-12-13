@@ -185,13 +185,18 @@ export type SiteThreadRow = { item: SiteThreadItem; startsGroup: boolean; endsGr
 /** Un jour du fil : « Aujourd'hui · 10:42 » (le jour et l'heure de son premier message), sa date, ses lignes. */
 export type SiteThreadDay = { key: string; label: string; date: Date; rows: SiteThreadRow[] };
 
-/** Expéditeur pour les séries : une ligne système est seule dans sa série. */
-const seriesKey = (item: SiteThreadItem) =>
-  (item.kind === 'message' && isSystem(item.message.content) ? `system:${item.key}` : (item.senderId ?? '').toLowerCase());
+/** Bulle (texte, photo, document, pièces jointes) : les cartes (offre, visite) et les lignes système coupent les suites. */
+const isBubble = (item: SiteThreadItem) =>
+  item.kind === 'message' && ['text', 'image', 'photos', 'file', 'attachments'].includes(item.message.content.kind);
+
+/** `next` suit `previous` dans la même suite (MessageSeries de l'app) : deux bulles de la même personne, le même jour. */
+const joins = (previous: SiteThreadItem, next: SiteThreadItem) =>
+  isBubble(previous) && isBubble(next) && (previous.senderId ?? '').toLowerCase() === (next.senderId ?? '').toLowerCase();
 
 /**
- * Jours (« Aujourd'hui · 10:42 », « Hier · 18:03 », « Lundi 28 septembre · 09:12 », comme l'app) et séries : messages
- * et demandes de visite qui se suivent du même expéditeur forment une série (l'avatar à côté du dernier).
+ * Jours (« Aujourd'hui · 10:42 », « Hier · 18:03 », « Lundi 28 septembre · 09:12 », comme l'app) et suites comme l'app :
+ * des bulles qui se suivent, de la même personne, forment une suite (l'avatar à côté de la dernière) ; une carte (offre,
+ * visite) ou une ligne système reste seule.
  */
 export function siteThreadDays(messages: Message[], requests: ConversationVisitRequest[], now: Date = new Date()): SiteThreadDay[] {
   const items: SiteThreadItem[] = [
@@ -214,8 +219,8 @@ export function siteThreadDays(messages: Message[], requests: ConversationVisitR
     day.rows.forEach((row, index) => {
       const previous = day.rows[index - 1];
       const next = day.rows[index + 1];
-      row.startsGroup = !previous || seriesKey(previous.item) !== seriesKey(row.item);
-      row.endsGroup = !next || seriesKey(next.item) !== seriesKey(row.item);
+      row.startsGroup = !previous || !joins(previous.item, row.item);
+      row.endsGroup = !next || !joins(row.item, next.item);
     });
   }
   return days;

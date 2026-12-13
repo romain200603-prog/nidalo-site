@@ -1737,6 +1737,41 @@ async function chatShot(page, file) {
   await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(400);
+  // Bulles comme l'app : sur plusieurs lignes, la bulle s'arrête à sa ligne la plus longue ; sur téléphone, 16 px aux
+  // coins, 4 px du côté de l'expéditeur là où une bulle de la même suite touche (BubbleCorners).
+  const shape = await page.evaluate(() => {
+    const wrong = [];
+    for (const bubble of document.querySelectorAll('.dm-thread .dm-msg .dm-bubble')) {
+      const text = bubble.querySelector('.dm-text');
+      if (!text || !bubble.getClientRects().length) continue;
+      const style = getComputedStyle(bubble);
+      if (innerWidth < 1024) {
+        const above = bubble.classList.contains('joins-above') ? 4 : 16;
+        const below = bubble.classList.contains('joins-below') ? 4 : 16;
+        const want = (bubble.classList.contains('is-out') ? [16, above, below, 16] : [above, 16, 16, below]).join(' ');
+        const got = [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius].map(parseFloat).join(' ');
+        if (got !== want) wrong.push(`coins ${got} au lieu de ${want} (${text.textContent.slice(0, 30)})`);
+      }
+      // Lignes mesurées à toute la largeur permise (sans la largeur posée), puis comparées à la bulle : même hauteur
+      // (le texte se coupe aux mêmes endroits) et largeur de la ligne la plus longue.
+      const hugged = bubble.getBoundingClientRect();
+      const posed = bubble.style.width;
+      bubble.style.width = '';
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const rects = [...range.getClientRects()].filter((rect) => rect.width > 0);
+      const free = bubble.getBoundingClientRect();
+      bubble.style.width = posed;
+      if (new Set(rects.map((rect) => Math.round(rect.top))).size < 2) continue;
+      const longest = Math.max(...rects.map((rect) => rect.right)) - Math.min(...rects.map((rect) => rect.left));
+      const want = Math.min(free.width, Math.ceil(longest) + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight));
+      if (Math.abs(hugged.width - want) > 1 || Math.abs(hugged.height - free.height) > 0.5) {
+        wrong.push(`${Math.round(hugged.width)} × ${Math.round(hugged.height)} au lieu de ${Math.round(want)} × ${Math.round(free.height)} (${text.textContent.slice(0, 30)})`);
+      }
+    }
+    return wrong;
+  });
+  for (const line of shape) problems.push(`${file} : bulle, ${line}`);
   await page.screenshot({ path: join(out, file) });
 }
 
@@ -4426,7 +4461,7 @@ try {
     expectSame(M, 'message transféré', await messageAround(page, 9), { forwarded: 'Transféré', header: null, quote: null, deleted: false, pill: null });
     expectSame(M, 'réponse avec un cœur', await messageAround(page, 10), REPLY_SHOWN);
     expectSame(M, 'ancien « ♥ »', (await messageAround(page, 3))?.pill, 'Réactions : ❤️, 1');
-    // Citation grise de 250 px au plus, recouverte de 10 px par la bulle ; pastille de 24 px, 10 px dans la bulle.
+    // Citation grise arrêtée à sa ligne la plus longue (250 px au plus, comme l'app), recouverte de 10 px par la bulle ; pastille de 24 px, 10 px dans la bulle.
     expectSame(M, 'citation et pastille', await page.evaluate((id) => {
       const row = document.querySelector(`.dm-msg[data-message-id="${id}"]`);
       const quote = row.querySelector('.dm-quote').getBoundingClientRect();
@@ -4436,7 +4471,7 @@ try {
         quoteColor: getComputedStyle(row.querySelector('.dm-quote')).backgroundColor, quoteWidth: Math.round(quote.width), overlap: Math.round(quote.bottom - bubble.top),
         pill: [Math.round(pill.left - bubble.left), Math.round(pill.top - bubble.bottom), Math.round(pill.height)],
       };
-    }, messageId(10)), { quoteColor: 'rgb(237, 239, 243)', quoteWidth: 250, overlap: 10, pill: [10, -10, 24] });
+    }, messageId(10)), { quoteColor: 'rgb(237, 239, 243)', quoteWidth: 249, overlap: 10, pill: [10, -10, 24] });
     // L'original cité est dans les messages lus : il n'est pas relu.
     if (chatCalls(chat, 'messages').some((call) => call.search.includes('&id=eq.'))) problems.push(`${M} : original relu alors qu'il est affiché`);
     expectSame(M, 'boutons et champs sans nom', await unnamedControls(page), []);

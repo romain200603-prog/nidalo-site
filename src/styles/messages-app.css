@@ -200,6 +200,15 @@
 .dm-msg { margin-top: 2px; }
 .dm-msg.starts-group { margin-top: 8px; }
 .dm-bubble { padding: 7px 12px; font-size: 16px; line-height: 21px; }
+/* Coins comme l'app (BubbleCorners) : 16 px partout ; dans une suite, du côté de l'expéditeur, 4 px là où une autre
+   bulle de la suite touche. Sur ordinateur, les coins de la maquette (messages-ordinateur.css). */
+@media (max-width: 1023.98px) {
+  .dm-bubble, .dm-bubble.is-out { border-radius: 16px; }
+  .dm-bubble:not(.is-out).joins-above { border-top-left-radius: 4px; }
+  .dm-bubble:not(.is-out).joins-below { border-bottom-left-radius: 4px; }
+  .dm-bubble.is-out.joins-above { border-top-right-radius: 4px; }
+  .dm-bubble.is-out.joins-below { border-bottom-right-radius: 4px; }
+}
 .dm-media-caption, .dm-caption { font-size: 16px; }
 /* Photos de l'app (AttachmentBubble) : 3 px entre les vignettes, légende de 14, « +N » de 22. */
 .dm-media-grid { gap: 3px; }

@@ -26,6 +26,7 @@ import {
   EmojiPickerSheet, ForwardedLabel, InteractiveMessage, MessageMenu, myEmojiOn, ReactionsSheet, ReplyContext, type FocusedMessage,
   type FocusMenuItem,
 } from './MessageInteractions';
+import { useHuggingWidth } from './huggingWidth';
 import { ActionMenu, ConfirmDialog, ConversationAvatar, CounterpartAvatar, Dialog, PlainSheet, showNotice, useSignedUrl, type MenuItem } from './parts';
 import { VisitEventCard } from './VisitEventCard';
 import { GifBubble, VoiceBubble } from './VoiceGif';
@@ -624,19 +625,25 @@ function ThreadRowView({ row, fresh, conversation, offers, me, lastSentId, onOff
       {context}
       <div className="dm-msg-line">
         {avatar}
-        {interactive(() => <Bubble message={message} outgoing={outgoing} />)}
+        {interactive(() => <Bubble message={message} outgoing={outgoing} joinsAbove={!startsGroup} joinsBelow={!endsGroup} />)}
       </div>
       {statusLine}
     </div>
   );
 }
 
-/** Bulle de texte : blanche à gauche, bleue à droite, le texte seul (l'heure et l'état ne sont que lus). */
-function Bubble({ message, outgoing }: { message: Message; outgoing: boolean }) {
+/**
+ * Bulle de texte : grise à gauche, bleue à droite, le texte seul (l'heure et l'état ne sont que lus). Comme l'app, sur
+ * plusieurs lignes elle s'arrête à sa ligne la plus longue ; dans une suite, sur téléphone, ses coins du côté de
+ * l'expéditeur passent à 4 px là où une autre bulle de la suite touche (messages-app.css).
+ */
+function Bubble({ message, outgoing, joinsAbove, joinsBelow }: { message: Message; outgoing: boolean; joinsAbove: boolean; joinsBelow: boolean }) {
+  const text = bubbleText(message.content);
+  const hug = useHuggingWidth<HTMLDivElement, HTMLSpanElement>(text);
   return (
     <div className="dm-bubble-wrap">
-      <div className={`dm-bubble${outgoing ? ' is-out' : ''}`}>
-        <span className="dm-text">{keepNumbersTogether(bubbleText(message.content))}</span>
+      <div ref={hug.box} className={`dm-bubble${outgoing ? ' is-out' : ''}${joinsAbove ? ' joins-above' : ''}${joinsBelow ? ' joins-below' : ''}`}>
+        <span ref={hug.text} className="dm-text">{keepNumbersTogether(text)}</span>
         <SpokenStatus time={message.createdAt} outgoing={outgoing} read={message.isRead} />
       </div>
     </div>

@@ -493,6 +493,21 @@ describe('Conversation ouverte (ConversationView, ConversationDetails)', () => {
     expect(days[1].rows.map((row) => `${row.item.key}${row.startsGroup ? '<' : ''}${row.endsGroup ? '>' : ''}`)).toEqual(['b<', 'c>', 'd<>']);
   });
 
+  it('une offre ou une ligne système coupe la suite de bulles, comme l’app', () => {
+    const at = (minute: number) => new Date(2026, 10, 6, 10, minute);
+    const days = siteThreadDays([
+      message({ id: 'a', createdAt: at(0) }),
+      message({ id: 'b', createdAt: at(1) }),
+      message({ id: 'o', createdAt: at(2), content: { kind: 'offer', offerId: 'x' } }),
+      message({ id: 'c', createdAt: at(3) }),
+      message({ id: 's', createdAt: at(4), content: { kind: 'system', text: 'Groupe créé' } }),
+      message({ id: 'd', createdAt: at(5) }),
+      message({ id: 'e', createdAt: at(6) }),
+    ], [], NOW);
+    expect(days[0].rows.map((row) => `${row.item.key}${row.startsGroup ? '<' : ''}${row.endsGroup ? '>' : ''}`))
+      .toEqual(['a<', 'b>', 'o<>', 'c<>', 's<>', 'd<', 'e>']);
+  });
+
   it('bandeau, prénom demandé, « Détails »', () => {
     expect(bannerLocation({ city: 'Lyon 2e' }, '12 rue de l\'Exemple, 69002 Lyon')).toBe('Lyon 2e · Rue de l\'Exemple');
     expect(bannerLocation({ city: 'Lyon 2e' }, null)).toBe('Lyon 2e');
