@@ -6,7 +6,7 @@ import { avatarUrl } from '../../lib/account/profile';
 import { useStore } from '../../lib/account/session';
 import type { Message } from '../../lib/messages/api';
 import { contentPreview } from '../../lib/messages/content';
-import { keepNumbersTogether } from '../../lib/messages/format';
+import { keepNumbersTogether, longPressTimeLabel } from '../../lib/messages/format';
 import { isDeletedAccount, matchesListSearch, membersLabel, sameId, type Conversation } from '../../lib/messages/inbox';
 import {
   forwardSendTitle, forwardTargets, MAX_FORWARD_TARGETS, MORE_REACTIONS, myReaction, QUICK_REACTIONS, reactionSummary, toggledTarget,
@@ -22,7 +22,9 @@ import { useHuggingWidth } from './huggingWidth';
 // d'une réponse et « Transféré » au-dessus d'un message transféré.
 
 /** Appui long (toucher) et double toucher, comme l'app. */
-const LONG_PRESS_MS = 350;
+const LONG_PRESS_MS = 300;
+/** Doigt immobile 0,11 s : la bulle s'enfonce à 96 % (pressDelay de l'app). */
+const PRESS_IN_MS = 110;
 const DOUBLE_TAP_MS = 300;
 /** Glisser pour répondre (ReplySwipeGesture) : course amortie de 70 px, réponse au-delà de 56 px, jamais à moins de
  * 30 px du bord gauche (le retour par balayage reste libre), seulement pour un geste surtout horizontal. */
@@ -36,7 +38,7 @@ const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.
 
 /**
  * Bulle avec ses gestes : double clic ou double toucher pour ❤️ (un cœur grossit puis rejoint la pastille) ; appui long
- * (0,35 s), clic droit ou « … » pour la barre d'emojis et le menu ; glisser vers la droite (au doigt) pour répondre ;
+ * (0,3 s, la bulle s'enfonce d'abord), clic droit ou « … » pour la barre d'emojis et le menu ; glisser vers la droite (au doigt) pour répondre ;
  * pastille des réactions dessous, à gauche.
  */
 export function InteractiveMessage({ message, flashing, onHeart, onMenu, onShowReactions, onReply = null, children }: {
@@ -52,7 +54,7 @@ export function InteractiveMessage({ message, flashing, onHeart, onMenu, onShowR
   children: ReactNode;
 }) {
   const body = useRef<HTMLDivElement>(null);
-  const press = useRef<{ timer: number; x: number; y: number } | null>(null);
+  const press = useRef<{ timer: number; pressIn: number; x: number; y: number } | null>(null);
   const lastTap = useRef<{ at: number; x: number; y: number } | null>(null);
   const heartAt = useRef(-Infinity);
   const timers = useRef<number[]>([]);
@@ -60,12 +62,23 @@ export function InteractiveMessage({ message, flashing, onHeart, onMenu, onShowR
   // Balayage en cours : départ du doigt, puis la course amortie de la bulle.
   const swipe = useRef<{ x: number; y: number; active: boolean } | null>(null);
   const [offset, setOffset] = useState(0);
+  const [pressed, setPressed] = useState(false);
   useEffect(() => () => {
     timers.current.forEach((timer) => window.clearTimeout(timer));
-    if (press.current) window.clearTimeout(press.current.timer);
+    if (press.current) {
+      window.clearTimeout(press.current.timer);
+      window.clearTimeout(press.current.pressIn);
+    }
   }, []);
 
-  const rect = () => body.current?.getBoundingClientRect() ?? new DOMRect();
+  /** Cadre de la bulle sans son enfoncement (96 %) : la copie du menu la reprend à sa vraie taille. */
+  const rect = () => {
+    const el = body.current;
+    if (!el) return new DOMRect();
+    const box = el.getBoundingClientRect();
+    if (Math.abs(box.width - el.offsetWidth) <= 0.5) return box;
+    return new DOMRect(box.x + (box.width - el.offsetWidth) / 2, box.y + (box.height - el.offsetHeight) / 2, el.offsetWidth, el.offsetHeight);
+  };
   const openMenu = () => onMenu(rect());
   const heart = () => {
     // Un double toucher peut aussi envoyer un double clic : un seul cœur. Horloge monotone : les gestes ne dépendent
@@ -81,8 +94,12 @@ export function InteractiveMessage({ message, flashing, onHeart, onMenu, onShowR
     timers.current.push(window.setTimeout(onHeart, HEART_DELAY_MS));
   };
   const cancelPress = () => {
-    if (press.current) window.clearTimeout(press.current.timer);
+    if (press.current) {
+      window.clearTimeout(press.current.timer);
+      window.clearTimeout(press.current.pressIn);
+    }
     press.current = null;
+    setPressed(false);
   };
   const onPointerDown = (event: PointerEvent) => {
     if (event.pointerType === 'mouse' || !event.isPrimary) return;
@@ -91,10 +108,13 @@ export function InteractiveMessage({ message, flashing, onHeart, onMenu, onShowR
     swipe.current = onReply && x > SWIPE_EDGE ? { x, y, active: false } : null;
     press.current = {
       x, y,
+      // Doigt immobile un court instant : la bulle s'enfonce ; elle revient au lever, ou quand le menu s'ouvre.
+      pressIn: window.setTimeout(() => setPressed(true), PRESS_IN_MS),
       timer: window.setTimeout(() => {
         press.current = null;
         lastTap.current = null;
         openMenu();
+        setPressed(false);
       }, LONG_PRESS_MS),
     };
   };
@@ -173,7 +193,7 @@ export function InteractiveMessage({ message, flashing, onHeart, onMenu, onShowR
         </span>
       )}
       <div
-        className={`dm-interactive-body${offset > 0 ? ' is-swiping' : ''}`}
+        className={`dm-interactive-body${offset > 0 ? ' is-swiping' : ''}${pressed ? ' is-pressed' : ''}`}
         ref={body}
         style={offset > 0 ? { transform: `translateX(${offset}px)` } : undefined}
       >
@@ -254,13 +274,13 @@ export function ReplyComposerBar({ title, preview, onCancel }: { title: string; 
 export type FocusedMessage = { message: Message; rect: DOMRect; outgoing: boolean; preview: ReactNode };
 export type FocusMenuItem = { label: string; icon: IconName; onSelect: () => void };
 
-const BAR_HEIGHT = 50;
-/** Les 6 emojis et « + » (plus d'emojis), 40 px chacun, 6 px de chaque côté. */
-const BAR_WIDTH = (QUICK_REACTIONS.length + 1) * 40 + 12;
+const BAR_HEIGHT = 54;
+/** Les 6 emojis et « + » (plus d'emojis), cases de 41 px, 6 px de chaque côté. */
+const BAR_WIDTH = (QUICK_REACTIONS.length + 1) * 41 + 12;
 const ROW_HEIGHT = 46;
-/** Bande grise de 6 px au-dessus de « Signaler » ou « Supprimer ». */
-const BAND_HEIGHT = 6;
-const MENU_WIDTH = 230;
+/** Ligne grise de l'heure du message, en haut du menu (« Aujourd'hui à 14:16 »). */
+const TIME_HEIGHT = 32;
+const MENU_WIDTH = 250;
 const GAP = 8;
 const MARGIN = 12;
 
@@ -270,7 +290,7 @@ const MARGIN = 12;
  */
 export function focusLayout(bubble: { top: number; bottom: number; left: number; right: number; height: number }, rows: number, outgoing: boolean,
   screen: { width: number; height: number }, destructive = false) {
-  const menuHeight = rows * ROW_HEIGHT + (destructive ? ROW_HEIGHT + BAND_HEIGHT : 0);
+  const menuHeight = TIME_HEIGHT + (rows + (destructive ? 1 : 0)) * ROW_HEIGHT;
   let bubbleY = bubble.top;
   const menuBelow = bubble.bottom + GAP + menuHeight <= screen.height - MARGIN;
   const above = BAR_HEIGHT + GAP + (menuBelow ? 0 : menuHeight + GAP);
@@ -285,9 +305,9 @@ export function focusLayout(bubble: { top: number; bottom: number; left: number;
 }
 
 /**
- * La bulle mise en avant (sa copie, à sa place), la barre des 6 emojis et « + », puis le menu : Répondre, Transférer,
- * Copier, et après une bande grise « Signaler » (message reçu) ou « Supprimer » (message envoyé), en rouge. Un clic à
- * côté ferme tout.
+ * La bulle mise en avant (sa copie, à sa place), la barre des 6 emojis et « + », puis le menu : l'heure du message en
+ * gris, Répondre, Copier, Transférer, et « Signaler » (message reçu) ou « Supprimer » (message envoyé) en rouge, chaque
+ * ligne sous un trait fin. Un clic à côté ferme tout.
  */
 export function MessageMenu({ focused, myEmoji, items, destructive, onEmoji, onMore, onClose }: {
   focused: FocusedMessage | null;
@@ -308,6 +328,7 @@ export function MessageMenu({ focused, myEmoji, items, destructive, onEmoji, onM
   const layout = focused
     ? focusLayout(focused.rect, items.length, focused.outgoing, { width: window.innerWidth, height: window.innerHeight }, destructive !== null)
     : null;
+  const time = focused ? longPressTimeLabel(focused.message.createdAt) : '';
   return (
     <Dialog open={focused !== null} onClose={onClose} className="dm-focus" label="Réagir, répondre ou transférer">
       {focused && layout && (
@@ -342,21 +363,19 @@ export function MessageMenu({ focused, myEmoji, items, destructive, onEmoji, onM
             </button>
           </div>
           {(items.length > 0 || destructive) && (
-            <div className="dm-focus-menu" role="menu" style={{ left: layout.menuX, top: layout.menuY, width: MENU_WIDTH }}>
+            <div className="dm-focus-menu" role="menu" aria-label={time} style={{ left: layout.menuX, top: layout.menuY, width: MENU_WIDTH }}>
+              <p className="dm-focus-time" aria-hidden="true">{time}</p>
               {items.map((item) => (
                 <button key={item.label} type="button" role="menuitem" onClick={item.onSelect}>
                   <span>{item.label}</span>
-                  <Icon name={item.icon} />
+                  <MenuIcon name={item.icon} />
                 </button>
               ))}
               {destructive && (
-                <>
-                  {items.length > 0 && <span className="dm-focus-band" aria-hidden="true" />}
-                  <button type="button" role="menuitem" className="is-destructive" onClick={destructive.onSelect}>
-                    <span>{destructive.label}</span>
-                    <Icon name={destructive.icon} />
-                  </button>
-                </>
+                <button type="button" role="menuitem" className="is-destructive" onClick={destructive.onSelect}>
+                  <span>{destructive.label}</span>
+                  <MenuIcon name={destructive.icon} />
+                </button>
               )}
             </div>
           )}
@@ -364,6 +383,11 @@ export function MessageMenu({ focused, myEmoji, items, destructive, onEmoji, onM
       )}
     </Dialog>
   );
+}
+
+/** Symboles pleins de 15 px, comme l'app ; le drapeau de « Signaler » reste au trait (17 px). */
+function MenuIcon({ name }: { name: IconName }) {
+  return <Icon name={name} className={name.endsWith('-fill') ? 'icon is-fill' : 'icon'} />;
 }
 
 // MARK: - Plus d'emojis (EmojiPickerPage)

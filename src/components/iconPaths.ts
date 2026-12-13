@@ -12,6 +12,11 @@ export const ICON_PATHS = {
   reply: "<path d=\"M20 18v-2a4 4 0 0 0-4-4H4\"/> <path d=\"m9 17-5-5 5-5\"/>",
   forward: "<path d=\"m15 17 5-5-5-5\"/> <path d=\"M4 18v-2a4 4 0 0 1 4-4h12\"/>",
   copy: "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>",
+  // Symboles pleins du menu de l'appui long, comme ceux de l'app (répondre, copier, transférer, supprimer).
+  'reply-fill': "<path fill=\"currentColor\" stroke=\"none\" d=\"M9.6 4.1 2.9 10a1.2 1.2 0 0 0 0 1.8l6.7 5.9a1 1 0 0 0 1.7-.8V4.9a1 1 0 0 0-1.7-.8z\"/> <path stroke-width=\"5.2\" d=\"M11 10.9h3.2a5.6 5.6 0 0 1 5.6 5.6v2.6\"/>",
+  'copy-fill': "<path fill=\"currentColor\" stroke=\"none\" d=\"M5.2 2h7.6A2.2 2.2 0 0 1 15 4.2V5H8.6a2.2 2.2 0 0 0-2.2 2.2V16H5.2A2.2 2.2 0 0 1 3 13.8V4.2A2.2 2.2 0 0 1 5.2 2z\"/> <rect fill=\"currentColor\" stroke=\"none\" x=\"8\" y=\"6.6\" width=\"13\" height=\"15.4\" rx=\"2.2\"/>",
+  'forward-fill': "<g transform=\"matrix(-1 0 0 1 24 0)\"><path fill=\"currentColor\" stroke=\"none\" d=\"M9.6 4.1 2.9 10a1.2 1.2 0 0 0 0 1.8l6.7 5.9a1 1 0 0 0 1.7-.8V4.9a1 1 0 0 0-1.7-.8z\"/> <path stroke-width=\"5.2\" d=\"M11 10.9h3.2a5.6 5.6 0 0 1 5.6 5.6v2.6\"/></g>",
+  'trash-fill': "<rect fill=\"currentColor\" stroke=\"none\" x=\"3\" y=\"4.6\" width=\"18\" height=\"2.4\" rx=\"1.2\"/> <path fill=\"currentColor\" stroke=\"none\" fill-rule=\"evenodd\" d=\"M9.5 2h5A1.5 1.5 0 0 1 16 3.5v1.1H8V3.5A1.5 1.5 0 0 1 9.5 2zm.5 1.4v1.2h4V3.4z\"/> <path fill=\"currentColor\" stroke=\"none\" d=\"M5 8.6h14l-.9 11.4a2.2 2.2 0 0 1-2.2 2H8.1a2.2 2.2 0 0 1-2.2-2z\"/>",
   crown: "<path d=\"M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z\"/> <path d=\"M5 21h14\"/>",
   pencil: "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/> <path d=\"m15 5 4 4\"/>",
   messagesSquare: "<path d=\"M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\"/> <path d=\"M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1\"/>",

@@ -324,18 +324,19 @@ export function Thread({
   };
   const destructiveItem = (message: Message, outgoing: boolean): FocusMenuItem | null => {
     const close = () => setFocused(null);
-    if (outgoing) return { label: 'Supprimer', icon: 'trash', onSelect: () => { close(); setToDelete(message); } };
+    if (outgoing) return { label: 'Supprimer', icon: 'trash-fill', onSelect: () => { close(); setToDelete(message); } };
     return { label: 'Signaler', icon: 'flag', onSelect: () => { close(); setReported(message); } };
   };
   const menuItems = (message: Message): FocusMenuItem[] => {
     const items: FocusMenuItem[] = [];
     const close = () => setFocused(null);
-    if (canWrite && canReply(message.content)) items.push({ label: 'Répondre', icon: 'reply', onSelect: () => { close(); onReply(message); } });
-    if (canForward(message.content)) items.push({ label: 'Transférer', icon: 'forward', onSelect: () => { close(); onForward(message); } });
+    // Ordre de l'app : Répondre, Copier, Transférer.
+    if (canWrite && canReply(message.content)) items.push({ label: 'Répondre', icon: 'reply-fill', onSelect: () => { close(); onReply(message); } });
     if (message.content.kind === 'text') {
       const text = message.content.text;
-      items.push({ label: 'Copier', icon: 'copy', onSelect: () => { void navigator.clipboard?.writeText(text).catch(() => undefined); close(); } });
+      items.push({ label: 'Copier', icon: 'copy-fill', onSelect: () => { void navigator.clipboard?.writeText(text).catch(() => undefined); close(); } });
     }
+    if (canForward(message.content)) items.push({ label: 'Transférer', icon: 'forward-fill', onSelect: () => { close(); onForward(message); } });
     return items;
   };
 

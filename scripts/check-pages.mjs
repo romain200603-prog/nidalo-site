@@ -4461,6 +4461,12 @@ try {
       emojis: [...document.querySelectorAll('dialog.dm-focus[open] .dm-focus-emoji')].map((el) => el.textContent),
       pressed: [...document.querySelectorAll('dialog.dm-focus[open] .dm-focus-emoji[aria-pressed="true"]')].map((el) => el.getAttribute('aria-label')),
       items: [...document.querySelectorAll('dialog.dm-focus[open] [role="menuitem"]')].map((el) => el.textContent.trim()),
+      time: document.querySelector('dialog.dm-focus[open] .dm-focus-time')?.textContent ?? null,
+      // Barre puis menu, hauteur et largeur (sans l'animation d'ouverture).
+      sizes: ['.dm-focus-bar', '.dm-focus-menu'].flatMap((selector) => {
+        const el = document.querySelector(`dialog.dm-focus[open] ${selector}`);
+        return el ? [el.offsetHeight, el.offsetWidth] : [null, null];
+      }),
     }));
   };
   const menuClosed = (page, name) => page.waitForSelector('dialog.dm-focus[open]', { state: 'detached', timeout: 8000 }).catch(() => problems.push(`${name} : le menu du message reste ouvert`));
@@ -4540,11 +4546,15 @@ try {
       .catch(() => problems.push(`${M} : l'original cité reste éclairé`));
 
     // Clic droit : la barre d'emojis et le menu ; Échap referme ; « … » au survol ouvre le même.
-    expectSame(M, 'menu du clic droit', await messageMenu(page, 4), { emojis: ['❤️', '😆', '😮', '😢', '😡', '👍'], pressed: [], items: ['Répondre', 'Transférer', 'Copier', 'Signaler'] });
+    expectSame(M, 'menu du clic droit', await messageMenu(page, 4), {
+      emojis: ['❤️', '😆', '😮', '😢', '😡', '👍'], pressed: [], items: ['Répondre', 'Copier', 'Transférer', 'Signaler'],
+      // Comme l'app : l'heure en tête ; barre de 54 px (7 cases de 41 px et 6 px de chaque côté) ; menu de 250 px.
+      time: 'Aujourd\'hui à 09:58', sizes: [54, 299, 32 + 4 * 46, 250],
+    });
     await chatShot(page, '3-messages-menu-1440.png');
     await page.keyboard.press('Escape');
     await menuClosed(page, `${M} : Échap`);
-    expectSame(M, 'menu du bouton « … »', (await messageMenu(page, 4, '« … »')).items, ['Répondre', 'Transférer', 'Copier', 'Signaler']);
+    expectSame(M, 'menu du bouton « … »', (await messageMenu(page, 4, '« … »')).items, ['Répondre', 'Copier', 'Transférer', 'Signaler']);
     // 👍 posé (message_reactions, comme setReaction), puis retiré depuis la barre, où il est enfoncé.
     let mark = chat.calls.length;
     await menuEmoji(page, '[aria-label="👍"]', `${M} : 👍`);
@@ -4716,7 +4726,7 @@ try {
     const deleteRefusal = /status of 503/;
     expectedConsole.add(deleteRefusal);
     chat.fail = ({ table, method }) => (table === 'messages' && method === 'DELETE' ? { status: 503 } : null);
-    expectSame(M, 'menu d\'un texte envoyé', (await messageMenu(page, 3)).items, ['Répondre', 'Transférer', 'Copier', 'Supprimer']);
+    expectSame(M, 'menu d\'un texte envoyé', await messageMenu(page, 3).then(({ items, time }) => ({ items, time })), { items: ['Répondre', 'Copier', 'Transférer', 'Supprimer'], time: 'Hier à 18:20' });
     await menuChoice(page, 'Supprimer', `${M} : suppression refusée`);
     expectSame(M, 'confirmation sans fichier', [await dialogTitle(page), await page.locator('dialog.alert-dialog[open] .alert-body p').count()], ['Supprimer ce message ?', 0]);
     await alertButton(page, 'Supprimer');
@@ -4786,10 +4796,20 @@ try {
     const body = msgRow(page, 4).locator('.dm-interactive-body');
     const at = await body.boundingBox();
     const touch = { pointerType: 'touch', isPrimary: true, pointerId: 7, clientX: at.x + 20, clientY: at.y + 12 };
+    // Comme l'app : la bulle s'enfonce après 0,11 s d'appui immobile, puis revient quand le menu s'ouvre (0,3 s).
+    await body.evaluate((el) => {
+      window.__press = [];
+      window.__pressStart = performance.now();
+      new MutationObserver(() => window.__press.push([el.classList.contains('is-pressed'), Math.round(performance.now() - window.__pressStart)]))
+        .observe(el, { attributes: true, attributeFilter: ['class'] });
+    });
     await body.dispatchEvent('pointerdown', touch);
     await page.waitForSelector('dialog.dm-focus[open] .dm-focus-menu', { timeout: 4000 }).catch(() => problems.push(`${M} : l'appui long n'ouvre pas le menu`));
     await body.dispatchEvent('pointerup', touch).catch(() => undefined);
-    expectSame(M, 'menu de l\'appui long', await page.$$eval('dialog.dm-focus[open] [role="menuitem"]', (els) => els.map((el) => el.textContent.trim())), ['Répondre', 'Transférer', 'Copier', 'Signaler']);
+    const pressing = await page.evaluate(() => window.__press);
+    expectSame(M, 'bulle enfoncée puis revenue', pressing.map(([on]) => on), [true, false]);
+    if (!(pressing[0]?.[1] >= 100)) problems.push(`${M} : bulle enfoncée trop tôt (${pressing[0]?.[1]} ms)`);
+    expectSame(M, 'menu de l\'appui long', await page.$$eval('dialog.dm-focus[open] [role="menuitem"]', (els) => els.map((el) => el.textContent.trim())), ['Répondre', 'Copier', 'Transférer', 'Signaler']);
     await chatShot(page, '3-messages-menu-telephone.png');
     await menuChoice(page, 'Répondre', `${M} : répondre`);
     expectSame(M, 'barre de réponse', await textOf(page, '.dm-reply-bar-title'), 'Réponse à Agence Démo Lyon');

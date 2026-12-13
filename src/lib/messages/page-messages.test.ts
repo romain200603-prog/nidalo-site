@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Message } from './api';
-import { daySeparatorLabel, floatingDayLabel, keepNumbersTogether, lastSeenLabel, rowTimeLabel, visitCardDate, visitLongDate, visitRowDate } from './format';
+import { daySeparatorLabel, floatingDayLabel, keepNumbersTogether, lastSeenLabel, longPressTimeLabel, rowTimeLabel, visitCardDate, visitLongDate, visitRowDate } from './format';
 import { avatarPalette, conversationFrom, matchesListSearch, type ProfileRow, type ServerInboxRow } from './inbox';
 import { lotsLabel } from './listingBar';
 import { siteThreadDays } from './thread';
@@ -77,6 +77,13 @@ describe('Libellés de temps de la page Messages', () => {
     expect(floatingDayLabel(new Date(2026, 10, 11, 9, 0), NOW)).toBe('Mercredi');
     expect(floatingDayLabel(new Date(2026, 10, 2, 9, 0), NOW)).toBe('Lundi 2 novembre');
     expect(floatingDayLabel(new Date(2025, 10, 12, 9, 0), NOW)).toBe('Mercredi 12 novembre 2025');
+  });
+
+  it('heure en tête du menu de l’appui long, comme l’app (MessageLongPressTime)', () => {
+    expect(longPressTimeLabel(new Date(2026, 10, 13, 14, 16), NOW)).toBe('Aujourd\'hui à 14:16');
+    expect(longPressTimeLabel(new Date(2026, 10, 12, 9, 5), NOW)).toBe('Hier à 09:05');
+    expect(longPressTimeLabel(new Date(2026, 10, 7, 14, 16), NOW)).toBe('Sam. 7 nov. à 14:16');
+    expect(longPressTimeLabel(new Date(2025, 10, 14, 14, 16), NOW)).toBe('Ven. 14 nov. 2025 à 14:16');
   });
 
   it('dates de visite de l’app (VisitDate)', () => {

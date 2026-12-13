@@ -84,6 +84,19 @@ export function floatingDayLabel(date: Date, now: Date = new Date()): string {
 // MARK: - Dates de visite (VisitDate de l'app)
 
 const weekdayDayMonthShort = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+const weekdayDayMonthYearShort = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+
+/**
+ * Heure du message en tête du menu de l'appui long (MessageLongPressTime) : « Aujourd'hui à 14:16 », « Hier à 14:16 »,
+ * puis « Sam. 14 nov. à 14:16 », avec l'année si ce n'est pas celle-ci.
+ */
+export function longPressTimeLabel(date: Date, now: Date = new Date()): string {
+  const days = daysBetween(date, now);
+  if (days === 0) return `Aujourd'hui à ${clock(date)}`;
+  if (days === 1) return `Hier à ${clock(date)}`;
+  const day = (date.getFullYear() === now.getFullYear() ? weekdayDayMonthShort : weekdayDayMonthYearShort).format(date);
+  return `${capitalized(day)} à ${clock(date)}`;
+}
 const hourMinute = (date: Date) => `${date.getHours()}\u00A0h\u00A0${pad(date.getMinutes())}`;
 
 /** « Sam. 21 nov. · 10 h 00 » : carte « Prochaine visite » de la liste (VisitDate.card). */
