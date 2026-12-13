@@ -6,7 +6,7 @@ import { visitErrorMessage } from '../../lib/listing/visits';
 import type { Message } from '../../lib/messages/api';
 import { fileExtension, isMedia, UNSUPPORTED_ATTACHMENT, type Attachment } from '../../lib/messages/content';
 import { signedUrl } from '../../lib/messages/files';
-import { clock, durationLabel, floatingDayLabel, keepNumbersTogether, sizeLabel } from '../../lib/messages/format';
+import { clock, durationLabel, keepNumbersTogether, sizeLabel } from '../../lib/messages/format';
 import { sameId, type Conversation } from '../../lib/messages/inbox';
 import { canForward, canReply, DELETED_QUOTE, firstName, quoteText, replyHeader } from '../../lib/messages/interactions';
 import { contactCardFile, safeFileName, saveFile } from '../../lib/messages/exportFiles';
@@ -140,9 +140,11 @@ export function Thread({
   const [emojiFor, setEmojiFor] = useState<Message | null>(null);
   const [reported, setReported] = useState<Message | null>(null);
   const [toDelete, setToDelete] = useState<Message | null>(null);
-  // Pastille du jour (floatingDayLabel) : seulement pendant un défilement de la personne (molette, doigt, clavier,
-  // barre de défilement), jamais à l'ouverture ni quand la liste descend seule ; elle part 1,2 s après.
-  const [pill, setPill] = useState<{ label: string; shown: boolean } | null>(null);
+  // Pastille du jour comme l'app (DayPill) : celle de chaque jour reste à sa place dans le fil ; passée sous le haut,
+  // elle s'y colle (la pastille flottante, hors du fondu du fil), poussée par celle du jour suivant, et ne se voit que
+  // pendant un défilement de la personne (molette, doigt, clavier, barre de défilement) et 1,5 s après, jamais à
+  // l'ouverture ni quand la liste descend seule. Rangée sur la page à chaque défilement, sans nouveau rendu.
+  const pin = useRef<HTMLParagraphElement>(null);
   const pillTimer = useRef<number | undefined>(undefined);
   const userScroll = useRef(0);
   useEffect(() => () => window.clearTimeout(pillTimer.current), []);
@@ -281,19 +283,40 @@ export function Thread({
     onOpenQuote: openQuote,
   };
   const closeMenu = useCallback(() => setFocused(null), []);
-  /** Jour dont le séparateur est passé sous le haut de la liste (topVisibleDay), sinon le premier. */
-  const showDayPill = (el: HTMLDivElement) => {
-    if (Date.now() - userScroll.current > 1500) return;
-    const top = el.getBoundingClientRect().top;
-    let current = days[0] ?? null;
-    for (const section of el.querySelectorAll<HTMLElement>('[data-day]')) {
-      if (section.getBoundingClientRect().top - top > 10) break;
-      current = days.find((day) => day.key === section.dataset.day) ?? current;
+  /**
+   * Pastilles du fil (DayPillTracker) : celle d'un jour passée au-dessus de la pastille flottante est collée ; la
+   * flottante prend la dernière collée, poussée par la suivante (11 px sous elle et 8 px au-dessus de la suivante, comme
+   * les en-têtes de l'app). Revenue à sa place, la pastille du fil reprend et la flottante part sans fondu : une seule
+   * pastille à la fois.
+   */
+  const trackDays = (el: HTMLDivElement) => {
+    const box = pin.current;
+    const capsule = box?.firstElementChild;
+    if (!box || !(capsule instanceof HTMLElement)) return;
+    const pinTop = box.getBoundingClientRect().top + capsule.offsetTop;
+    let current: HTMLElement | undefined;
+    let nextTop: number | undefined;
+    for (const label of el.querySelectorAll<HTMLElement>('.dm-day-label')) {
+      const top = label.getBoundingClientRect().top;
+      const pinned = top < pinTop - 0.5;
+      label.style.visibility = pinned ? 'hidden' : '';
+      if (pinned) current = label;
+      else if (nextTop === undefined) nextTop = top;
     }
-    if (!current) return;
-    setPill({ label: floatingDayLabel(current.date, new Date()), shown: true });
+    const push = nextTop === undefined ? 0 : Math.min(0, nextTop - 19 - capsule.offsetHeight - pinTop);
+    capsule.style.translate = push < 0 ? `0 ${push}px` : '';
+    if (!current) {
+      window.clearTimeout(pillTimer.current);
+      box.classList.add('is-instant');
+      box.classList.remove('is-shown');
+      return;
+    }
+    if (capsule.textContent !== current.textContent) capsule.textContent = current.textContent;
+    if (Date.now() - userScroll.current > 1500) return;
+    box.classList.remove('is-instant');
+    box.classList.add('is-shown');
     window.clearTimeout(pillTimer.current);
-    pillTimer.current = window.setTimeout(() => setPill((value) => (value ? { ...value, shown: false } : null)), 1200);
+    pillTimer.current = window.setTimeout(() => box.classList.remove('is-shown'), 1500);
   };
   /** « Supprimer » confirmé : pour tout le monde ; un refus le dit sans rien retirer du fil. */
   const removeMessage = async (message: Message) => {
@@ -318,7 +341,7 @@ export function Thread({
 
   return (
     <div className="dm-thread-box">
-    {pill && <p className={`dm-day-pill${pill.shown ? ' is-shown' : ''}`} aria-hidden="true"><span>{pill.label}</span></p>}
+    <p ref={pin} className="dm-day-pill" aria-hidden="true"><span /></p>
     <div
       className="dm-thread"
       ref={scroller}
@@ -328,7 +351,7 @@ export function Thread({
       onKeyDown={markUserScroll}
       onScroll={(event) => {
         const el = event.currentTarget;
-        showDayPill(el);
+        trackDays(el);
         stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM;
         if (el.scrollTop >= NEAR_TOP) armed.current = true;
         // Page demandée : le repère suit le défilement, pour que ce que l'on voit reste en place quand elle arrive.

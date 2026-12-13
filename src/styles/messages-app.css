@@ -406,16 +406,21 @@ a.dm-banner:hover .dm-banner-title { text-decoration: underline; }
 .dm-missing-top .dm-back { display: inline-flex; }
 .dm-pane-missing .dm-thread { -webkit-mask-image: none; mask-image: none; }
 
-/* Fil : séparateur « Aujourd'hui · 10:42 » en texte gris, sans cadre ; pastille du jour en haut pendant le défilement. */
+/* Fil : une pastille par jour à sa place (« Aujourd'hui », « Hier », « Mardi », « Mercredi 11 novembre »), 8 px au-dessus,
+   11 px au-dessous, 22 px après un jour ; collée en haut pendant le défilement, c'est la pastille flottante (DayPill). */
 .dm-thread-box { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; isolation: isolate; }
 /* L'en-tête reste au-dessus du fil : ses menus s'ouvrent par-dessus les messages. */
 .dm-pane-top { position: relative; z-index: 2; }
 .dm-thread-box > .dm-thread { flex: 1; }
-.dm-day-label { align-self: center; margin: 0; padding: 22px 0 7px; border: 0; border-radius: 0; background: none; color: var(--app-text-muted); font-size: 12px; font-weight: 400; line-height: 16px; font-variant-numeric: tabular-nums; }
-.dm-day:first-child .dm-day-label { margin-top: 0; }
-.dm-day-pill { position: absolute; top: 8px; left: 0; right: 0; z-index: 3; display: flex; justify-content: center; margin: 0; pointer-events: none; }
-.dm-day-pill span { padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--app-text-secondary); font-size: 12px; font-weight: 500; line-height: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity 0.3s ease-out; }
-.dm-day-pill.is-shown span { opacity: 1; transition-duration: 0.15s; }
+.dm-day-label { align-self: center; margin: 22px 0 11px; padding: 5px 10px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.85); color: var(--app-text-secondary); font-size: 12px; font-weight: 500; line-height: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dm-day:first-child .dm-day-label { margin-top: 8px; }
+@media (max-width: 1023.98px) { .dm-day-label { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); } }
+/* Coupée au haut du fil quand la pastille suivante la pousse (son ombre reste dans les 6 px du bas). */
+.dm-day-pill { position: absolute; top: 0; left: 0; right: 0; z-index: 3; display: flex; justify-content: center; margin: 0; padding: 8px 0 6px; overflow: hidden; pointer-events: none; }
+.dm-day-pill span { padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--app-text-secondary); font-size: 12px; font-weight: 500; line-height: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transform: translateY(-4px) scale(0.97); transition: opacity 0.35s ease, transform 0.35s ease; }
+/* Retour vif au défilement (0,2 s), départ doux (0,35 s) ; revenue à sa place dans le fil : sans fondu. */
+.dm-day-pill.is-shown span { opacity: 1; transform: none; transition-duration: 0.2s; transition-timing-function: ease-out; }
+.dm-day-pill.is-instant span { transition: none; }
 .dm-thread.is-loading { -webkit-mask-image: none; mask-image: none; }
 .dm-thread.is-loading .account-spinner { display: flex; justify-content: center; padding: 40px 0 0; }
 .dm-thread-empty { margin: 40px 30px 0; color: var(--app-text-muted); font-size: 12px; line-height: 16px; }
@@ -565,7 +570,8 @@ a.dm-banner:hover .dm-banner-title { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) {
   .dm-sheet[open] { animation: alert-fade-in 0.25s ease-out; }
   .dm-sheet { transition: none; }
-  .dm-interactive-body, .dm-day-pill span { transition: none; }
+  .dm-interactive-body { transition: none; }
+  .dm-day-pill span, .dm-day-pill.is-shown span { transform: none; transition: opacity 0.25s ease-in-out; }
 }
 
 /* Joindre (AttachmentMenuSheet) : feuille blanche, cases de 56 et légendes de 11,5 sur deux lignes, lignes larges. */
@@ -646,7 +652,7 @@ a.dm-banner:hover .dm-banner-title { text-decoration: underline; }
 .dm-interactive, .dm-msg.is-out .dm-interactive { max-width: 289px; }
 .dm-msg-context { max-width: calc(100% - 40px); }
 /* Sous l'en-tête et son fondu (16 px), comme la pastille posée dans la zone sûre de l'app. */
-.dm-day-pill { top: 24px; }
+.dm-day-pill { padding-top: 24px; }
 
 .dm-bottom { padding: 8px 9px 8px 14px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--app-border); }
 .dm-composer { gap: 10px; }

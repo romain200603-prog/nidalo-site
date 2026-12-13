@@ -1,4 +1,4 @@
-import { clock, daysBetween, daySeparatorLabel, DISTANT_FUTURE } from './format';
+import { daysBetween, DISTANT_FUTURE, floatingDayLabel } from './format';
 import type { Message } from './api';
 import { contentPreview, type Attachment, type MessageContent } from './content';
 import { isDeletedAccount, sameId, type Conversation, type ListingSnapshot } from './inbox';
@@ -194,7 +194,8 @@ const joins = (previous: SiteThreadItem, next: SiteThreadItem) =>
   isBubble(previous) && isBubble(next) && (previous.senderId ?? '').toLowerCase() === (next.senderId ?? '').toLowerCase();
 
 /**
- * Jours (« Aujourd'hui · 10:42 », « Hier · 18:03 », « Lundi 28 septembre · 09:12 », comme l'app) et suites comme l'app :
+ * Jours comme les pastilles de l'app (MessageTime.floatingDayLabel, sans heure : « Aujourd'hui », « Hier », « Lundi »
+ * jusqu'à une semaine, puis « Mercredi 11 novembre ») et suites comme l'app :
  * des bulles qui se suivent, de la même personne, forment une suite (l'avatar à côté de la dernière) ; une carte (offre,
  * visite) ou une ligne système reste seule.
  */
@@ -210,7 +211,7 @@ export function siteThreadDays(messages: Message[], requests: ConversationVisitR
     const key = dayKey(item.at);
     let day = days[days.length - 1];
     if (!day || day.key !== key) {
-      day = { key, label: `${daySeparatorLabel(item.at, now)} · ${clock(item.at)}`, date: item.at, rows: [] };
+      day = { key, label: floatingDayLabel(item.at, now), date: item.at, rows: [] };
       days.push(day);
     }
     day.rows.push({ item, startsGroup: true, endsGroup: true });

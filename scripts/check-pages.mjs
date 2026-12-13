@@ -3509,7 +3509,7 @@ try {
       await textOf(page, '.dm-banner-link'), await page.getAttribute('a.dm-banner', 'href')],
     ['Appartement 3 pièces', 'Lyon 2e · 62 m²', '238 000 €', 'Voir l’annonce', `/annonce/?id=${homeId(1)}`]);
     // Séparateurs de l'app : le jour et l'heure du premier message (« Aujourd'hui · 09:58 »).
-    expectSame(M, 'jours', await page.$$eval('.dm-day-label', (els) => els.map((el) => el.textContent)), ['Hier · 18:02', 'Aujourd\'hui · 09:58']);
+    expectSame(M, 'jours', await page.$$eval('.dm-day-label', (els) => els.map((el) => el.textContent)), ['Hier', 'Aujourd\'hui']);
     // Comme l'app : ni heure ni coches dans les bulles de texte ; « Vu » sous mon dernier message seulement (l'agence a
     // tout lu jusqu'à 10:45), l'heure et « Vu » lus par les lecteurs d'écran dans la bulle.
     expectSame(M, 'état sous mon dernier message', [await page.locator('.dm-bubble .dm-status').count(), await page.$$eval('.dm-send-status', (els) => els.map((el) => el.textContent)),
@@ -4179,14 +4179,70 @@ try {
         };
       });
       expectSame(M, 'fil', shape, {
-        // Séparateurs de l'app : le jour en toutes lettres et l'heure du premier message du jour.
-        days: ['Dimanche 1 novembre · 09:00', 'Lundi 2 novembre · 00:00', 'Mardi 3 novembre · 00:00', 'Mercredi 4 novembre · 00:00', 'Hier · 20:10'],
+        // Pastilles de l'app (floatingDayLabel) : « Hier », puis le jour de la semaine jusqu'à une semaine, sans heure.
+        days: ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Hier'],
         bottom: 0, overflowX: 0, pageScroll: 0,
         visit: label === '390' ? shape.visit : 340, file: 'Diagnostics_appartement.pdf', fileLine: 'PDF · 1,2 Mo', scrolls: true,
       });
       if (label === '390' && !(shape.visit > 260 && shape.visit <= 340)) problems.push(`${M} : carte de visite de ${shape.visit} px sur téléphone`);
       expectSame(M, 'boutons et champs sans nom', await unnamedControls(page), []);
       await chatShot(page, `3-messages-longue-${label}.png`);
+      // Pastille du jour comme l'app (DayPill) : à sa place dans le fil ; passée en haut, collée (la flottante) pendant un
+      // défilement de la personne, poussée par celle du jour suivant, partie 1,5 s après ; jamais deux à la fois.
+      const pillState = () => page.evaluate(() => {
+        const box = document.querySelector('.dm-day-pill');
+        const capsule = box?.firstElementChild;
+        if (!box || !capsule) return null;
+        const pinTop = box.getBoundingClientRect().top + capsule.offsetTop;
+        const labels = [...document.querySelectorAll('.dm-thread .dm-day-label')].map((el) => ({
+          text: el.textContent, top: el.getBoundingClientRect().top, hidden: getComputedStyle(el).visibility === 'hidden',
+        }));
+        const next = labels.find((day) => day.top >= pinTop - 0.5);
+        return {
+          shown: box.classList.contains('is-shown'), text: capsule.textContent,
+          current: labels.filter((day) => day.top < pinTop - 0.5).at(-1)?.text ?? null,
+          push: Math.round(Number(/(-?[\d.]+)px\s*$/.exec(capsule.style.translate)?.[1] ?? 0)),
+          expectedPush: Math.round(next ? Math.min(0, next.top - 19 - capsule.offsetHeight - pinTop) : 0),
+          wrongHidden: labels.filter((day) => day.hidden !== day.top < pinTop - 0.5).map((day) => day.text), pinTop, labels,
+        };
+      });
+      const settle = async () => {
+        let last = -1;
+        for (let i = 0; i < 40; i += 1) {
+          const top = await page.$eval('.dm-thread', (el) => el.scrollTop);
+          if (top === last) return;
+          last = top;
+          await page.waitForTimeout(50);
+        }
+      };
+      const wheelTo = async (text, offset) => {
+        const before = await pillState();
+        const day = before.labels.find((one) => one.text === text);
+        await page.mouse.wheel(0, Math.round(day.top - (before.pinTop + offset)));
+        await settle();
+        return pillState();
+      };
+      const area = await page.locator('.dm-thread').boundingBox();
+      await page.mouse.move(area.x + area.width / 2, area.y + area.height / 2);
+      let pill = await pillState();
+      expectSame(M, 'pastille du jour à l\'ouverture', pill && { shown: pill.shown, wrongHidden: pill.wrongHidden }, { shown: false, wrongHidden: [] });
+      pill = await wheelTo('Mardi', -10);
+      expectSame(M, 'pastille du jour collée', { shown: pill.shown, text: pill.text, current: pill.current, push: pill.push, wrongHidden: pill.wrongHidden },
+        { shown: true, text: 'Mardi', current: 'Mardi', push: pill.expectedPush, wrongHidden: [] });
+      if (label === '390') await page.screenshot({ path: join(out, '3-messages-longue-390-pastille-collee.png') });
+      pill = await wheelTo('Mercredi', 25);
+      expectSame(M, 'pastille du jour poussée', { shown: pill.shown, text: pill.text, push: pill.push, wrongHidden: pill.wrongHidden },
+        { shown: true, text: 'Mardi', push: pill.expectedPush, wrongHidden: [] });
+      if (!(pill.push <= -10)) problems.push(`${M} : pastille du jour pas poussée par la suivante (${pill.push} px)`);
+      if (label === '390') await page.screenshot({ path: join(out, '3-messages-longue-390-pastille-poussee.png') });
+      await page.waitForTimeout(1700);
+      pill = await pillState();
+      expectSame(M, 'pastille du jour 1,5 s après', { shown: pill.shown, wrongHidden: pill.wrongHidden }, { shown: false, wrongHidden: [] });
+      await page.mouse.wheel(0, -100000);
+      await settle();
+      pill = await pillState();
+      expectSame(M, 'pastille du jour tout en haut', { shown: pill.shown, current: pill.current, wrongHidden: pill.wrongHidden },
+        { shown: false, current: null, wrongHidden: [] });
       await page.close();
       await longContext.close();
     }

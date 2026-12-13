@@ -117,7 +117,7 @@
      pâli) ; reçus gris clair, envoyés bleus (rayon 18, coin de 6), 62 % au plus, l'heure (et les coches) sous le texte,
      dans la bulle ; le jour dans une capsule ——— */
   .dm-main .dm-thread-inner { padding: 28px 24px 8px; }
-  .dm-main .dm-day-pill { top: 8px; }
+  .dm-main .dm-day-pill { padding-top: 8px; }
   .dm-main .dm-day-label { margin: 18px 0 0; padding: 4px 12px; border-radius: 999px; background: var(--app-segment); color: var(--app-text-dark); font-size: 12px; font-weight: 600; line-height: 18px; }
   .dm-main .dm-day:first-child .dm-day-label { margin-top: 0; }
   .dm-main .dm-msg { margin-top: 4px; }
