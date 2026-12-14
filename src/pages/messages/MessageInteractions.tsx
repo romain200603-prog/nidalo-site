@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { showToast } from '../../components/AppToast';
 import { Icon } from '../../components/Icon';
 import type { IconName } from '../../components/iconPaths';
@@ -9,7 +9,7 @@ import { contentPreview } from '../../lib/messages/content';
 import { keepNumbersTogether, longPressTimeLabel } from '../../lib/messages/format';
 import { isDeletedAccount, matchesListSearch, membersLabel, sameId, type Conversation } from '../../lib/messages/inbox';
 import {
-  forwardSendTitle, forwardTargets, MAX_FORWARD_TARGETS, MORE_REACTIONS, myReaction, QUICK_REACTIONS, reactionSummary, toggledTarget,
+  focusBarSize, forwardSendTitle, forwardTargets, MAX_FORWARD_TARGETS, MORE_REACTIONS, myReaction, QUICK_REACTIONS, reactionSummary, toggledTarget,
 } from '../../lib/messages/interactions';
 import { blockedStore, forwardMessage, inboxStore, profileOf, removeMyReaction, threadStore } from '../../lib/messages/store';
 import { senderName } from '../../lib/messages/thread';
@@ -275,8 +275,6 @@ export type FocusedMessage = { message: Message; rect: DOMRect; outgoing: boolea
 export type FocusMenuItem = { label: string; icon: IconName; onSelect: () => void };
 
 const BAR_HEIGHT = 54;
-/** Les 6 emojis et « + » (plus d'emojis), cases de 41 px, 6 px de chaque côté. */
-const BAR_WIDTH = (QUICK_REACTIONS.length + 1) * 41 + 12;
 const ROW_HEIGHT = 46;
 /** Ligne grise de l'heure du message, en haut du menu (« Aujourd'hui à 14:16 »). */
 const TIME_HEIGHT = 32;
@@ -289,7 +287,7 @@ const MARGIN = 12;
  * l'ensemble dépasse en haut, tout descend (la bulle aussi). Alignés sur la bulle : à droite pour un message envoyé.
  */
 export function focusLayout(bubble: { top: number; bottom: number; left: number; right: number; height: number }, rows: number, outgoing: boolean,
-  screen: { width: number; height: number }, destructive = false) {
+  screen: { width: number; height: number }, destructive: boolean, barWidth: number) {
   const menuHeight = TIME_HEIGHT + (rows + (destructive ? 1 : 0)) * ROW_HEIGHT;
   let bubbleY = bubble.top;
   const menuBelow = bubble.bottom + GAP + menuHeight <= screen.height - MARGIN;
@@ -301,20 +299,23 @@ export function focusLayout(bubble: { top: number; bottom: number; left: number;
   const barY = bubbleY - GAP - BAR_HEIGHT;
   const menuY = menuBelow ? bubbleY + bubble.height + GAP : barY - GAP - menuHeight;
   const x = (width: number) => Math.max(MARGIN, Math.min(outgoing ? bubble.right - width : bubble.left, screen.width - MARGIN - width));
-  return { bubbleY, barY, menuY, barX: x(BAR_WIDTH), menuX: x(MENU_WIDTH) };
+  return { bubbleY, barY, menuY, barX: x(barWidth), menuX: x(MENU_WIDTH) };
 }
 
 /**
- * La bulle mise en avant (sa copie, à sa place), la barre des 6 emojis et « + », puis le menu : l'heure du message en
+ * La bulle mise en avant (sa copie, à sa place), la barre des 6 emojis, de l'appareil photo (« Répondre avec une
+ * photo », si l'on peut répondre) et de « + », puis le menu : l'heure du message en
  * gris, Répondre, Copier, Transférer, et « Signaler » (message reçu) ou « Supprimer » (message envoyé) en rouge, chaque
  * ligne sous un trait fin. Un clic à côté ferme tout.
  */
-export function MessageMenu({ focused, myEmoji, items, destructive, onEmoji, onMore, onClose }: {
+export function MessageMenu({ focused, myEmoji, items, destructive, onEmoji, onCamera, onMore, onClose }: {
   focused: FocusedMessage | null;
   myEmoji: string | null;
   items: FocusMenuItem[];
   destructive: FocusMenuItem | null;
   onEmoji: (emoji: string) => void;
+  /** Rond bleu de l'appareil photo : répondre au message avec une photo ; `null` si l'on ne peut pas y répondre. */
+  onCamera: (() => void) | null;
   /** « + » : la page de tous les emojis. */
   onMore: () => void;
   onClose: () => void;
@@ -325,8 +326,9 @@ export function MessageMenu({ focused, myEmoji, items, destructive, onEmoji, onM
     window.addEventListener('resize', onClose);
     return () => window.removeEventListener('resize', onClose);
   }, [focused, onClose]);
+  const bar = focusBarSize(QUICK_REACTIONS.length + (onCamera ? 2 : 1), window.innerWidth);
   const layout = focused
-    ? focusLayout(focused.rect, items.length, focused.outgoing, { width: window.innerWidth, height: window.innerHeight }, destructive !== null)
+    ? focusLayout(focused.rect, items.length, focused.outgoing, { width: window.innerWidth, height: window.innerHeight }, destructive !== null, bar.width)
     : null;
   const time = focused ? longPressTimeLabel(focused.message.createdAt) : '';
   return (
@@ -342,7 +344,7 @@ export function MessageMenu({ focused, myEmoji, items, destructive, onEmoji, onM
           </div>
           <div
             className={`dm-focus-bar${focused.outgoing ? ' is-out' : ''}`}
-            style={{ left: layout.barX, top: layout.barY, width: BAR_WIDTH }}
+            style={{ left: layout.barX, top: layout.barY, width: bar.width, '--dm-cell': `${bar.cell}px` } as CSSProperties}
             role="group"
             aria-label="Réagir"
           >
@@ -358,6 +360,21 @@ export function MessageMenu({ focused, myEmoji, items, destructive, onEmoji, onM
                 <span aria-hidden="true">{emoji}</span>
               </button>
             ))}
+            {onCamera && (
+              <button
+                type="button"
+                className="dm-focus-camera"
+                aria-label="Répondre avec une photo"
+                title="Répondre avec une photo"
+                onClick={(event) => {
+                  // Le menu se ferme tout de suite : l'appareil photo de la barre de saisie s'ouvre dans le même clic.
+                  event.currentTarget.closest('dialog')?.close();
+                  onCamera();
+                }}
+              >
+                <Icon name="camera-fill" />
+              </button>
+            )}
             <button type="button" className="dm-focus-more" aria-label="Plus d'emojis" title="Plus d'emojis" onClick={onMore}>
               <Icon name="plus" />
             </button>

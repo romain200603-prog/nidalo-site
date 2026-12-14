@@ -62,7 +62,7 @@ const contactsManager = (): ContactsManager | null => {
   return manager && typeof manager.select === 'function' ? manager : null;
 };
 
-export function Composer({ conversation, messages, suggestions, onMakeOffer, replyingTo = null, onReplyChange = () => undefined, me = null }: {
+export function Composer({ conversation, messages, suggestions, onMakeOffer, replyingTo = null, onReplyChange = () => undefined, cameraForReply, me = null }: {
   conversation: Conversation;
   /** Réponses rapides selon le contexte (demande de visite, dossier). */
   suggestions: Suggestion[];
@@ -73,6 +73,8 @@ export function Composer({ conversation, messages, suggestions, onMakeOffer, rep
   /** Message auquel on répond (« Réponse à Sophie Martin » au-dessus du champ) ; il part avec le message envoyé. */
   replyingTo?: Message | null;
   onReplyChange?: (message: Message | null) => void;
+  /** Rempli ici : ouvre l'appareil photo pour « Répondre avec une photo » (barre du menu d'un message). */
+  cameraForReply?: { current: ((messageId: string) => void) | null };
   me?: string | null;
 }) {
   const account = useStore(accountStore);
@@ -92,7 +94,24 @@ export function Composer({ conversation, messages, suggestions, onMakeOffer, rep
   useEffect(() => { void loadAccount(); }, []);
   // « Répondre » : le champ prend la main, comme l'app (isComposerFocused).
   const replyId = replyingTo?.id ?? null;
-  useEffect(() => { if (replyId) field.current?.focus(); }, [replyId]);
+  const replyIdRef = useRef(replyId);
+  replyIdRef.current = replyId;
+  // « Répondre avec une photo » : la réponse se prépare sans prendre le curseur (isComposerFocused = false dans l'app).
+  const skipFocusFor = useRef<string | null>(null);
+  useEffect(() => {
+    const skip = replyId !== null && skipFocusFor.current === replyId;
+    skipFocusFor.current = null;
+    if (replyId && !skip) field.current?.focus();
+  }, [replyId]);
+  // Puis l'appareil photo s'ouvre, le même que celui de la barre, dans le clic du menu.
+  useEffect(() => {
+    if (!cameraForReply) return undefined;
+    cameraForReply.current = (messageId) => {
+      if (messageId !== replyIdRef.current) skipFocusFor.current = messageId;
+      cameraInput.current?.click();
+    };
+    return () => { cameraForReply.current = null; };
+  }, [cameraForReply]);
   // Page quittée ou autre conversation : les aperçus locaux sont libérés.
   useEffect(() => () => releasePending(pendingRef.current), []);
 

@@ -11,6 +11,16 @@ export type Reaction = { userId: string; emoji: string; createdAt: Date };
 /** Barre du menu d'un message (MessageReactions.quick). */
 export const QUICK_REACTIONS = ['❤️', '😆', '😮', '😢', '😡', '👍'] as const;
 
+/**
+ * Barre du menu d'un message : une case de 41 px par emoji, appareil photo et « + », 6 px de chaque côté
+ * (cellWidth de MessageFocusOverlay). Sur un écran trop étroit pour elle, les cases rétrécissent pour qu'elle tienne
+ * à 12 px des bords.
+ */
+export function focusBarSize(cells: number, screenWidth: number): { cell: number; width: number } {
+  const cell = Math.max(32, Math.min(41, Math.floor((screenWidth - 24 - 12) / cells)));
+  return { cell, width: cells * cell + 12 };
+}
+
 /** « Plus d'emojis » (MessageReactions.more) : par section, dans l'ordre de l'app. */
 export const MORE_REACTIONS: { title: string; emojis: string[] }[] = [
   { title: 'Immobilier', emojis: ['🏠', '🔑', '📅', '✅', '📄', '💶'] },

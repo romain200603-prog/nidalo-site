@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../../components/Icon';
 import { LoadErrorState, OfflineState } from '../../components/OfflineState';
 import { useStore } from '../../lib/account/session';
@@ -71,6 +71,8 @@ export function ConversationPane({ conversation, thread, offers, visitRequests, 
   const [accepting, setAccepting] = useState(false);
   // Réponse en cours (au-dessus du champ) et message à transférer (demande du 17/11).
   const [replyingTo, setReplyingTo] = useState<Message | null>(null);
+  // « Répondre avec une photo » : la barre de saisie y range de quoi ouvrir son appareil photo.
+  const cameraForReply = useRef<((messageId: string) => void) | null>(null);
   const [forwarding, setForwarding] = useState<Message | null>(null);
   const now = new Date();
   const messages = visibleMessages(thread.messages, conversation.clearedAt, now);
@@ -193,6 +195,7 @@ export function ConversationPane({ conversation, thread, offers, visitRequests, 
           onProposeSlots={setProposing}
           onReply={setReplyingTo}
           onForward={setForwarding}
+          onReplyWithPhoto={(message) => { setReplyingTo(message); cameraForReply.current?.(message.id); }}
         />
       )}
 
@@ -204,6 +207,7 @@ export function ConversationPane({ conversation, thread, offers, visitRequests, 
         onMakeOffer={offerPossible ? () => setScreen({ kind: 'offer', parent: null }) : null}
         replyingTo={canWrite ? replyingTo : null}
         onReplyChange={setReplyingTo}
+        cameraForReply={cameraForReply}
         me={me}
       />
       <ForwardSheet message={forwarding} originId={conversation.id} me={me} onClose={() => setForwarding(null)} />
@@ -391,7 +395,7 @@ function ListingBanner({ listing }: { listing: ListingSnapshot }) {
 
 // MARK: - Bas de la conversation
 
-function BottomBar({ conversation, isBlocked, messages, suggestions, onMakeOffer, replyingTo, onReplyChange, me }: {
+function BottomBar({ conversation, isBlocked, messages, suggestions, onMakeOffer, replyingTo, onReplyChange, cameraForReply, me }: {
   conversation: Conversation;
   isBlocked: boolean;
   messages: Parameters<typeof Composer>[0]['messages'];
@@ -399,6 +403,7 @@ function BottomBar({ conversation, isBlocked, messages, suggestions, onMakeOffer
   onMakeOffer: (() => void) | null;
   replyingTo: Message | null;
   onReplyChange: (message: Message | null) => void;
+  cameraForReply: { current: ((messageId: string) => void) | null };
   me: string | null;
 }) {
   if (isBlocked && conversation.otherUserId) {
@@ -424,6 +429,7 @@ function BottomBar({ conversation, isBlocked, messages, suggestions, onMakeOffer
         onMakeOffer={onMakeOffer}
         replyingTo={replyingTo}
         onReplyChange={onReplyChange}
+        cameraForReply={cameraForReply}
         me={me}
       />
     </div>

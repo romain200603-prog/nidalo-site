@@ -3,7 +3,7 @@ import { messageFrom, messageInsert, type Message } from './api';
 import { textContent } from './content';
 import { conversationFrom, type ServerInboxRow } from './inbox';
 import {
-  canForward, canReply, DELETED_QUOTE, FORWARD_INVALID, forwardSendTitle, forwardTargets, interactionRefusal, myReaction, quoteText,
+  canForward, canReply, DELETED_QUOTE, focusBarSize, FORWARD_INVALID, forwardSendTitle, forwardTargets, interactionRefusal, myReaction, quoteText,
   reactionSummary, replyComposerTitle, replyHeader, REPLY_UNAVAILABLE, toggledReactions, toggledTarget,
 } from './interactions';
 
@@ -139,5 +139,14 @@ describe('Transfert (MessageForwarding)', () => {
     const newer = direct('c-newer', 'a0000000-0000-4000-8000-0000000000c4', 4);
     const targets = forwardTargets([older, origin, withBlocked, newer], 'c-origin', new Set([blocked]));
     expect(targets.map((conversation) => conversation.id)).toEqual(['c-newer', 'c-older']);
+  });
+});
+
+describe('Barre du menu d\'un message (MessageFocusOverlay)', () => {
+  it('cases de 41 px, plus étroites seulement si l\'écran est trop petit', () => {
+    expect(focusBarSize(8, 390)).toEqual({ cell: 41, width: 340 });
+    expect(focusBarSize(7, 1440)).toEqual({ cell: 41, width: 299 });
+    expect(focusBarSize(8, 320)).toEqual({ cell: 35, width: 292 });
+    expect(focusBarSize(7, 320)).toEqual({ cell: 40, width: 292 });
   });
 });

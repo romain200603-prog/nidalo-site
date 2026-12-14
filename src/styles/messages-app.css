@@ -117,8 +117,9 @@
 .dm-focus-copy > * { width: 100%; }
 .dm-focus-bar { position: fixed; display: flex; align-items: center; height: 54px; padding: 0 6px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14); transform-origin: left center; animation: dm-focus-in 0.25s var(--app-ease, ease-out) both; }
 .dm-focus-bar.is-out { transform-origin: right center; }
-.dm-focus-emoji { display: inline-flex; align-items: center; justify-content: center; width: 41px; height: 46px; padding: 0; border: 0; background: none; cursor: pointer; }
-.dm-focus-emoji span { display: inline-flex; align-items: center; justify-content: center; width: 39px; height: 39px; border-radius: 50%; font-size: 28px; line-height: 1; transition: transform 0.12s; }
+/* Cases de 41 px (--dm-cell, plus étroites sur un écran trop petit pour la barre). */
+.dm-focus-emoji { display: inline-flex; align-items: center; justify-content: center; width: var(--dm-cell, 41px); height: 46px; padding: 0; border: 0; background: none; cursor: pointer; }
+.dm-focus-emoji span { display: inline-flex; align-items: center; justify-content: center; width: min(39px, var(--dm-cell, 41px) - 2px); height: min(39px, var(--dm-cell, 41px) - 2px); border-radius: 50%; font-size: 28px; line-height: 1; transition: transform 0.12s; }
 .dm-focus-emoji:hover span { transform: scale(1.12); }
 .dm-focus-emoji[aria-pressed="true"] span { background: var(--m-blue-soft); }
 .dm-focus-menu { position: fixed; display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; background: #FFFFFF; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); transform-origin: top center; animation: dm-focus-menu-in 0.25s var(--app-ease, ease-out) both; }
@@ -515,9 +516,13 @@ a.dm-banner:hover .dm-banner-title { text-decoration: underline; }
 .dm-contact-sheet-body .dm-wide-button { margin-top: 4px; }
 
 /* Appui long : « + » (plus d'emojis), bande grise, « Signaler » ou « Supprimer » en rouge. */
-.dm-focus-more { display: inline-flex; align-items: center; justify-content: center; width: 41px; height: 46px; padding: 0; border: 0; background: none; color: var(--app-text-secondary); cursor: pointer; }
+.dm-focus-more { display: inline-flex; align-items: center; justify-content: center; width: var(--dm-cell, 41px); height: 46px; padding: 0; border: 0; background: none; color: var(--app-text-secondary); cursor: pointer; }
 .dm-focus-more .icon { box-sizing: content-box; width: 16px; height: 16px; padding: 9px; border-radius: 50%; background: var(--app-inset); stroke-width: 2.4; }
 .dm-focus-more:hover .icon { background: var(--app-segment); }
+/* « Répondre avec une photo », entre les emojis et « + » : rond bleu de 34 px, appareil photo blanc plein (camera.fill). */
+.dm-focus-camera { display: inline-flex; align-items: center; justify-content: center; width: var(--dm-cell, 41px); height: 46px; padding: 0; border: 0; background: none; color: #FFFFFF; cursor: pointer; }
+.dm-focus-camera .icon { box-sizing: content-box; width: 22px; height: 22px; padding: 6px; border-radius: 50%; background: var(--app-brand); }
+.dm-focus-camera:hover .icon { filter: brightness(0.92); }
 .dm-focus-menu button.is-destructive { color: var(--red); }
 
 /* Plus d'emojis (EmojiPickerPage) : sections en capitales grises, 7 par ligne, le mien sur un rond bleu clair. */

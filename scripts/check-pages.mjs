@@ -4461,6 +4461,7 @@ try {
       emojis: [...document.querySelectorAll('dialog.dm-focus[open] .dm-focus-emoji')].map((el) => el.textContent),
       pressed: [...document.querySelectorAll('dialog.dm-focus[open] .dm-focus-emoji[aria-pressed="true"]')].map((el) => el.getAttribute('aria-label')),
       items: [...document.querySelectorAll('dialog.dm-focus[open] [role="menuitem"]')].map((el) => el.textContent.trim()),
+      camera: document.querySelector('dialog.dm-focus[open] .dm-focus-camera')?.getAttribute('aria-label') ?? null,
       time: document.querySelector('dialog.dm-focus[open] .dm-focus-time')?.textContent ?? null,
       // Barre puis menu, hauteur et largeur (sans l'animation d'ouverture).
       sizes: ['.dm-focus-bar', '.dm-focus-menu'].flatMap((selector) => {
@@ -4548,8 +4549,9 @@ try {
     // Clic droit : la barre d'emojis et le menu ; Échap referme ; « … » au survol ouvre le même.
     expectSame(M, 'menu du clic droit', await messageMenu(page, 4), {
       emojis: ['❤️', '😆', '😮', '😢', '😡', '👍'], pressed: [], items: ['Répondre', 'Copier', 'Transférer', 'Signaler'],
-      // Comme l'app : l'heure en tête ; barre de 54 px (7 cases de 41 px et 6 px de chaque côté) ; menu de 250 px.
-      time: 'Aujourd\'hui à 09:58', sizes: [54, 299, 32 + 4 * 46, 250],
+      // Comme l'app : l'heure en tête ; barre de 54 px (6 emojis, appareil photo et « + » : 8 cases de 41 px et 6 px de
+      // chaque côté) ; menu de 250 px.
+      camera: 'Répondre avec une photo', time: 'Aujourd\'hui à 09:58', sizes: [54, 8 * 41 + 12, 32 + 4 * 46, 250],
     });
     await chatShot(page, '3-messages-menu-1440.png');
     await page.keyboard.press('Escape');
@@ -4635,6 +4637,22 @@ try {
     expectSame(M, 'réponse au message transféré', await textOf(page, '.dm-reply-bar-preview'), FORWARDED_TEXT);
     await page.click('.dm-reply-bar-cancel');
     await page.waitForSelector('.dm-reply-bar', { state: 'detached', timeout: 8000 }).catch(() => problems.push(`${M} : « Annuler la réponse » sans effet`));
+    // Appareil photo de la barre (« Répondre avec une photo », comme l'app) : le menu se ferme, la réponse se prépare
+    // sans prendre le curseur, et l'appareil photo de la barre de saisie s'ouvre dans le même clic.
+    await messageMenu(page, 4);
+    const [photoReply] = await Promise.all([
+      page.waitForEvent('filechooser', { timeout: 8000 }).catch(() => null),
+      page.click('dialog.dm-focus[open] .dm-focus-camera'),
+    ]);
+    await menuClosed(page, `${M} : répondre avec une photo`);
+    await page.waitForSelector('.dm-reply-bar', { timeout: 8000 }).catch(() => problems.push(`${M} : répondre avec une photo sans barre de réponse`));
+    expectSame(M, 'répondre avec une photo', [
+      photoReply ? await photoReply.element().evaluate((el) => el.dataset.testid) : null,
+      await textOf(page, '.dm-reply-bar-preview'),
+      await page.evaluate(() => document.activeElement?.matches('.dm-composer textarea') ?? false),
+    ], ['dm-camera-input', 'Parfait, je vous confirme la visite pour jeudi à 18h.', false]);
+    await page.click('.dm-reply-bar-cancel');
+    await page.waitForSelector('.dm-reply-bar', { state: 'detached', timeout: 8000 }).catch(() => problems.push(`${M} : réponse avec photo non annulée`));
 
     // « Transférer » : les conversations récentes, sans celle d'origine ; recherche ; le message part dans chacune avec
     // forwarded = true (sans reply_to_id), puis « Message transféré ».

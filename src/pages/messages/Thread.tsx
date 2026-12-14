@@ -97,6 +97,8 @@ type ThreadProps = {
   onProposeSlots: (request: ConversationVisitRequest) => void;
   onReply: (message: Message) => void;
   onForward: (message: Message) => void;
+  /** « Répondre avec une photo » (barre du menu) : la réponse se prépare sans clavier et l'appareil photo s'ouvre. */
+  onReplyWithPhoto: (message: Message) => void;
 };
 
 /** « En bas » : à moins de 120 px du bas, comme l'app (n° 104). */
@@ -118,7 +120,7 @@ type Interactions = {
 };
 
 export function Thread({
-  conversation, messages, offers, requests, me, canWrite, hasOlder, onLoadOlder, onOfferAction, onProposeSlots, onReply, onForward,
+  conversation, messages, offers, requests, me, canWrite, hasOlder, onLoadOlder, onOfferAction, onProposeSlots, onReply, onForward, onReplyWithPhoto,
 }: ThreadProps) {
   const scroller = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
@@ -401,6 +403,11 @@ export function Thread({
           setFocused(null);
           if (message) void react(message.id, emoji);
         }}
+        onCamera={focused && canWrite && canReply(focused.message.content) ? () => {
+          const message = focused.message;
+          setFocused(null);
+          onReplyWithPhoto(message);
+        } : null}
         onMore={() => {
           const message = focused?.message ?? null;
           setFocused(null);
