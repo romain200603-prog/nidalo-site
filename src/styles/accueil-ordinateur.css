@@ -12,13 +12,9 @@
     padding-bottom: 0;
   }
 
-  /* ——— Haut de page : accroche, titre de 54 (deuxième ligne en bleu), sous-titre, question des catégories ——— */
+  /* ——— Haut de page : la question des catégories (accroche, titre et sous-titre de la maquette retirés le 14/12) ——— */
   .home-app .home-hero { display: flex; flex-direction: column; align-items: center; width: var(--home-content); margin: 0 auto; padding-top: 72px; text-align: center; }
-  .home-app .home-hero-pill { display: inline-flex; margin: 0; padding: 6px 12px; border-radius: 999px; background: var(--app-brand-soft); color: var(--app-brand); font: 600 13px/1.5 var(--app-font); }
-  .home-app .home-hero-title { max-width: 900px; margin: 20px 0 18px; color: var(--app-navy); font: 800 54px/1.07 var(--app-font); letter-spacing: -0.025em; }
-  .home-app .home-hero-title span { display: block; color: var(--app-brand); }
-  .home-app .home-hero-text { max-width: 620px; margin: 0; color: var(--app-text-dark); font: 400 18px/1.55 var(--app-font); }
-  .home-app .home-hero-question { margin: 36px 0 14px; color: var(--app-navy); font: 600 15px/1.5 var(--app-font); }
+  .home-app .home-hero-question { margin: 0 0 14px; color: var(--app-navy); font: 600 15px/1.5 var(--app-font); }
 
   /* ——— Carte des catégories : quatre grands pavés (980 au plus) ; une catégorie ouverte, la carte prend toute la
      largeur et ses critères s'ouvrent dessous, sur une ligne (maquette 03) ——— */

@@ -11,21 +11,17 @@ import { listingPath, PATHS, searchModePath } from '../../lib/paths';
 import { hotelPerformanceOf } from '../listing/data';
 
 // Accueil sur ordinateur (≥ 1024 px ; maquettes 01-accueil.html et 03-accueil-categorie-choisie.html) : le haut de la
-// page (accroche, titre, sous-titre, « Que recherchez-vous ? ») et les trois blocs du bas (hôtels, outils, publier).
+// page (« Que recherchez-vous ? » ; l'accroche, le titre et le sous-titre de la maquette sont retirés depuis le 14/12)
+// et les trois blocs du bas (hôtels, outils, publier).
 // HomePage.tsx ne les affiche qu'à partir de 1024 px ; en dessous, rien ne change. Les textes sont ceux de la maquette,
 // gardés seulement quand ils sont vrais pour le site (raccourcis sinon) ; les chiffres de l'hôtel sont ceux de son
 // annonce, et seulement ceux qu'elle donne.
 
-/** Haut de l'accueil : accroche, titre (deuxième ligne en bleu), sous-titre, puis la question des catégories. */
+/** Haut de l'accueil : la question des catégories, seul titre de la page (h1). */
 export function HomeHero() {
   return (
     <div className="home-hero">
-      <p className="home-hero-pill">Vente immobilière, investissement et hôtels</p>
-      <h1 className="home-hero-title">L’immobilier mérite mieux <span>qu’une liste d’annonces.</span></h1>
-      <p className="home-hero-text">
-        Achetez, louez ou investissez entre particuliers et professionnels, avec le rendement locatif calculé pour vous.
-      </p>
-      <h2 className="home-hero-question">Que recherchez-vous ?</h2>
+      <h1 className="home-hero-question">Que recherchez-vous ?</h1>
     </div>
   );
 }

@@ -3192,7 +3192,7 @@ try {
     await page.waitForTimeout(600);
     const computer = screen !== 'téléphone';
     // Titres visibles seulement : les feuilles des champs de la carte (Budget, Type de bien…), fermées, ont aussi un h2.
-    expectSame(H, 'sections', await page.$$eval('.home-app h2', (els) => els.filter((el) => el.getClientRects().length > 0).map((el) => el.textContent)), [...(computer ? ['Que recherchez-vous ?'] : []),
+    expectSame(H, 'sections', await page.$$eval('.home-app h2', (els) => els.filter((el) => el.getClientRects().length > 0).map((el) => el.textContent)), [
       'Opportunités du moment', 'Explorer par ville', ...(signedIn ? ['Vus récemment'] : []), 'Selon votre recherche', 'Nouvelles annonces', 'Baisses de prix',
       ...(computer ? ['Reprenez un hôtel, chiffres à l’appui', 'Tout pour décider, au même endroit', 'Vous vendez ou louez un bien ?'] : [])]);
     // Par section, les cartes telles qu'affichées : [classe, largeur, photo, pastille, cœurs, ancien prix barré] (le
@@ -3268,13 +3268,13 @@ try {
         await page.locator('.topbar').isVisible(), await page.locator('.dhome').count(),
       ], ['NIDΛLO', 'true', 'Nidalo', unread > 0 ? `Notifications, ${unread} non lues` : 'Notifications', unread > 0 ? 1 : 0, false, 0]);
     } else {
-      // Ordinateur : l'en-tête du site porte le logo et la cloche (même libellé, même point rouge) ; le seul h1 est le
-      // titre du haut de page.
+      // Ordinateur : l'en-tête du site porte le logo et la cloche (même libellé, même point rouge) ; le seul h1 est la
+      // question du haut de page (l'accroche, le titre et le sous-titre de la maquette sont retirés).
       expectSame(H, 'haut de page [h1, barre du haut, cloche de l\'en-tête, point rouge, en-tête bleu, accueil de l\'ordinateur]', [
         await page.locator('h1').allTextContents(), await page.locator('.home-app-top').count(),
         await page.getAttribute('.site-header-bell', 'aria-label'), await page.locator('.site-header-dot').count(),
         await page.locator('.topbar').isVisible(), await page.locator('.dhome').count(),
-      ], [['L’immobilier mérite mieux qu’une liste d’annonces.'], 0, unread > 0 ? `Notifications, ${unread} non lues` : 'Notifications', unread > 0 ? 1 : 0, false, 0]);
+      ], [['Que recherchez-vous ?'], 0, unread > 0 ? `Notifications, ${unread} non lues` : 'Notifications', unread > 0 ? 1 : 0, false, 0]);
     }
     if (signedIn) {
       expectSame(H, '« Reprendre ma recherche »', [
